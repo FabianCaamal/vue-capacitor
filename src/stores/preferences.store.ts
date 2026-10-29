@@ -16,7 +16,6 @@ export const usePreferencesStore = defineStore("preferences", {
     setTheme(theme: PreferencesState["theme"]) {
       this.theme = theme;
     },
-
     completeOnboarding() {
       this.onboardingCompleted = true;
     },
