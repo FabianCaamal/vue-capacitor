@@ -5,8 +5,21 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      name: "home",
-      component: () => import("@/views/HomeView.vue"),
+      component: () => import("@/layouts/TabsLayout.vue"),
+      children: [
+        {
+          path: "",
+          name: "home",
+          component: () => import("@/views/HomeView.vue"),
+          meta: { title: "Mi aplicación" },
+        },
+        {
+          path: "my-payments",
+          name: "my-payments",
+          component: () => import("@/views/MyPayments.vue"),
+          meta: { title: "Mis pagos" },
+        },
+      ],
     },
   ],
 });

@@ -52,3 +52,10 @@ pnpm test:unit
 ```sh
 pnpm lint
 ```
+
+make build pnpm build
+make sync-android build + pnpm cap sync android
+make sync-ios build + pnpm cap sync ios
+make sync build + sync de android e ios
+make android sync android + abre Android Studio
+make ios sync iOS + abre Xcode

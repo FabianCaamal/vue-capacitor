@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { kApp } from "konsta/vue";
+
+import { useTheme } from "@/composables/useTheme";
+
+const { isDark } = useTheme();
 </script>
 
 <template>
-  <k-app theme="ios" safe-areas>
+  <kApp theme="ios" :dark="isDark" safe-areas>
     <RouterView />
-  </k-app>
+  </kApp>
 </template>
