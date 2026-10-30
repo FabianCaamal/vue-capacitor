@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { CreditCard, CalendarDays, FileText } from "lucide-vue-next";
-import ContractCard from "@/components/ContractCard.vue";
 import { kCard } from "konsta/vue";
+import { CreditCard, CalendarDays, FileText } from "lucide-vue-next";
+import { ContractCard } from "@/components/core";
 
 const contract = ref({
   number: "JF-2324-09123",
