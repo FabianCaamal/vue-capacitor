@@ -2,7 +2,21 @@
 import { kCheckbox } from "konsta/vue";
 import { ArrowRight, Lock, User } from "lucide-vue-next";
 import { TextInput } from "@/components/core";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { routesNames } from "@/router/routesNames";
+import { useAuthStore } from "@/stores/auth.store";
+
+const router = useRouter();
+const authStore = useAuthStore();
+
+const username = ref("");
+const password = ref("");
+
+function handleLogin() {
+  authStore.login(username.value, password.value);
+  router.push({ name: routesNames.home });
+}
 </script>
 
 <template>
@@ -14,12 +28,14 @@ import { routesNames } from "@/router/routesNames";
 
     <div class="flex flex-col gap-4 w-full">
       <TextInput
+        v-model="username"
         :icon="User"
         label="Nombre de usuario"
         placeholder="Ingresa tu nombre de usuario"
       />
 
       <TextInput
+        v-model="password"
         :icon="Lock"
         label="Contraseña"
         placeholder="Ingresa tu contraseña"
@@ -36,7 +52,9 @@ import { routesNames } from "@/router/routesNames";
 
       <button
         class="bg-primary text-white font-bold py-3 px-4 rounded-button"
-        @click="$router.push({ name: routesNames.home })"
+        :class="{ 'opacity-70 cursor-not-allowed': !username || !password }"
+        :disabled="!username || !password"
+        @click="handleLogin"
       >
         <span class="flex justify-center items-center gap-2">
           Iniciar sesión

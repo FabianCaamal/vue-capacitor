@@ -57,7 +57,9 @@ const actions = [
       <template v-for="action in actions" :key="action.route">
         <kCard class="mx-safe-2!">
           <div class="flex flex-col items-center justify-center gap-1">
-            <div class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent">
+            <div
+              class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
+            >
               <component :is="action.icon" :size="20" />
             </div>
 
