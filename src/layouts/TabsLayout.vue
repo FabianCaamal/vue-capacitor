@@ -8,18 +8,20 @@ const route = useRoute();
 const router = useRouter();
 
 const tabs = [
-  { name: "home", label: "Inicio", icon: House },
+  { name: "home", hideHeader: true, label: "Inicio", icon: House },
   { name: "my-payments", label: "Mis pagos", icon: CreditCard },
   { name: "account-status", label: "Estado", icon: FileText },
   { name: "settings", label: "Configuración", icon: Settings },
 ];
 
-const title = computed(() => (route.meta.title as string | undefined) ?? "Mi aplicación");
+const tabSelected = computed(() => {
+  return tabs.find((t) => t.name === route.name);
+});
 </script>
 
 <template>
-  <kPage class="pb-safe-24">
-    <kNavbar :title="title" />
+  <kPage class="p-safe-24">
+    <kNavbar v-if="!tabSelected?.hideHeader" :title="tabSelected?.label" />
 
     <kTabbar labels icons class="fixed bottom-0 left-0">
       <kToolbarPane>

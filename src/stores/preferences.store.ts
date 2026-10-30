@@ -12,6 +12,7 @@ export const usePreferencesStore = defineStore("preferences", {
     language: "es",
     onboardingCompleted: false,
   }),
+  persist: true,
   actions: {
     setTheme(theme: PreferencesState["theme"]) {
       this.theme = theme;

@@ -15,3 +15,14 @@ export default defineConfig({
     },
   },
 });
+
+/**
+
+@capacitor/privacy-screen
+@capacitor/push-notifications
+@capacitor/network
+@capacitor/device
+@capacitor/share
+@capacitor/splash-screen
+
+ */

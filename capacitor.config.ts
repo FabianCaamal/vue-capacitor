@@ -4,6 +4,14 @@ const config: CapacitorConfig = {
   appId: "com.autofinanciamiento.app",
   appName: "Hyundai-contigo",
   webDir: "dist",
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 0,
+      launchAutoHide: false,
+      backgroundColor: "#0f172a",
+      showSpinner: false,
+    },
+  },
 };
 
 export default config;

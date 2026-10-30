@@ -1,37 +1,70 @@
 <script setup lang="ts">
-import { kBlock, kButton } from "konsta/vue";
+import { ref } from "vue";
+import { CreditCard, CalendarDays, FileText } from "lucide-vue-next";
+import ContractCard from "@/components/ContractCard.vue";
 
-import { usePreferencesStore } from "@/stores/preferences.store";
+const contract = ref({
+  number: "JF-2324-09123",
+  status: "Activo",
+  balance: "$185,320 MXN",
+  nextPayment: "15 Nov 2024",
+  paymentAmount: "$5,200 MXN",
+});
 
-const preferencesStore = usePreferencesStore();
+const actions = [
+  { label: "Mis pagos", icon: CreditCard, route: "/payments" },
+  { label: "Calendario", icon: CalendarDays, route: "/calendar" },
+  {
+    label: "Estado de cuenta",
+    icon: FileText,
+    route: "/account-statement",
+  },
+];
 </script>
 
 <template>
-  <div>
-    <k-block strong>
-      <h2 class="text-xl font-semibold">Bienvenido</h2>
+  <header
+    class="relative h-[25dvh] bg-[linear-gradient(145deg,#164c9b_0%,#07377e_75%,#092c65_100%)] px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-white after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.15))] after:content-['']"
+  >
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.25">
+        <div
+          class="grid h-8 w-11 place-items-center rounded-full border-2 border-white font-extrabold"
+        >
+          H
+        </div>
+        <div class="flex flex-col text-lg leading-5 font-extrabold">
+          HYUNDAI
+          <span>Contigo</span>
+        </div>
+      </div>
+    </div>
 
-      <p class="mt-2">Vue + TypeScript + Capacitor + Konsta UI</p>
-    </k-block>
+    <div class="mt-5.5">
+      <h1 class="m-0 text-3xl leading-[1.2] font-[750]">Hola, Carlos</h1>
+      <p class="mt-0.5 text-sm leading-4 opacity-90">
+        Aquí está la información<br />
+        de tu contrato.
+      </p>
+    </div>
+  </header>
 
-    <k-block class="space-y-4">
-      <p>Idioma: {{ preferencesStore.language }}</p>
+  <main class="relative -top-3.75 z-4 px-4 pb-6">
+    <ContractCard :contract="contract" />
 
-      <p>Tema: {{ preferencesStore.theme }}</p>
+    <section class="mt-3 grid grid-cols-3 gap-2.25">
+      <button
+        v-for="action in actions"
+        :key="action.route"
+        type="button"
+        class="flex h-24 min-w-0 scale-100 flex-col items-center justify-center gap-2.25 rounded-2xl border-0 bg-white text-[#10244a] shadow-[0_4px_12px_rgba(22,50,90,0.08)] transition-transform active:scale-[0.97]"
+      >
+        <div class="grid h-10.5 w-10.5 place-items-center rounded-full bg-[#eaf1fc] text-[#2866bd]">
+          <component :is="action.icon" :size="20" />
+        </div>
 
-      <k-button @click="preferencesStore.setTheme('dark')"> Seleccionar tema oscuro </k-button>
-      <k-button outline @click="preferencesStore.setTheme('light')">
-        Seleccionar tema claro
-      </k-button>
-      <k-button outline @click="preferencesStore.setTheme('system')">
-        Usar tema del sistema
-      </k-button>
-    </k-block>
-
-    <kBlock v-for="i in 10" :key="i">
-      Lorem ipsum dolor sit amet consectetur adipisicing elit. Magni tenetur libero debitis quidem
-      nobis, illo reprehenderit deserunt? Excepturi distinctio suscipit eum molestias architecto est
-      ex impedit, fugit, facilis neque repellat.
-    </kBlock>
-  </div>
+        <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
+      </button>
+    </section>
+  </main>
 </template>

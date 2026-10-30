@@ -18,3 +18,6 @@ android: sync-android
 
 ios: sync-ios
 	pnpm cap open ios
+
+update-assets:
+	pnpm exec capacitor-assets generate --android
