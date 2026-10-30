@@ -36,7 +36,7 @@ import carImg from "@/assets/images/car.png";
   width: 100%;
   min-height: 100vh;
   overflow: hidden;
-  background: #fff;
+  background: var(--app-bg-page);
   isolation: isolate;
 }
 
@@ -49,12 +49,7 @@ import carImg from "@/assets/images/car.png";
   top: 0px;
   z-index: 5;
 
-  background: linear-gradient(
-    180deg,
-    #0a3d91 0%,
-    rgba(10, 61, 145, 0.9) 80%,
-    rgba(10, 61, 145, 0) 100%
-  );
+  background: var(--app-header-gradient);
 
   &__wave {
     position: absolute;
@@ -63,7 +58,7 @@ import carImg from "@/assets/images/car.png";
     left: -15%;
     bottom: -100px;
     border-radius: 50% 50% 0 0;
-    background: rgba(35, 91, 165, 0.35);
+    background: var(--app-wave);
     transform: rotate(-8deg);
   }
 
@@ -99,7 +94,7 @@ import carImg from "@/assets/images/car.png";
   left: -10%;
   width: 120%;
   min-height: 100%;
-  border-radius: 50% 50% 0 0 / 70px 70px 0 0;
-  background: #fff;
+  border-radius: 50% 50% 0 0 / var(--app-auth-curve) var(--app-auth-curve) 0 0;
+  background: var(--app-bg-page);
 }
 </style>

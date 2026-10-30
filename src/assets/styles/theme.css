@@ -1,0 +1,43 @@
+/*
+ * Expone los tokens de tokens.css como utilidades de Tailwind
+ * (bg-page, text-fg, border-line, rounded-field, ...).
+ * `inline` hace que la utilidad use var(--app-*) en tiempo de ejecución,
+ * por lo que cambia sola con la clase .dark, sin necesidad de variantes dark:.
+ */
+@theme inline {
+  --color-brand: var(--app-brand);
+  --color-accent: var(--app-accent);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-on-brand: var(--app-on-brand);
+
+  --color-page: var(--app-bg-page);
+  --color-surface: var(--app-surface);
+  --color-surface-muted: var(--app-surface-muted);
+
+  --color-fg: var(--app-fg);
+  --color-fg-muted: var(--app-fg-muted);
+  --color-fg-placeholder: var(--app-fg-placeholder);
+
+  --color-line: var(--app-line);
+  --color-line-soft: var(--app-line-soft);
+  --color-divider: var(--app-divider);
+
+  --color-field: var(--app-field-bg);
+  --color-focus: var(--app-focus);
+
+  --color-success: var(--app-success);
+  --color-success-dot: var(--app-success-dot);
+  --color-success-soft: var(--app-success-soft);
+  --color-check: var(--app-check);
+  --color-check-soft: var(--app-check-soft);
+
+  --radius-field: var(--app-radius-field);
+  --radius-button: var(--app-radius-button);
+  --radius-pill: var(--app-radius-pill);
+
+  --font-app: var(--app-font-sans);
+}
+
+@utility bg-hero {
+  background: var(--app-hero-gradient);
+}

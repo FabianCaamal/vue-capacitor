@@ -1,0 +1,101 @@
+/*
+ * Design tokens de la app.
+ * Única fuente de verdad para colores, tipografía, radios y gradientes.
+ * Tema claro en :root; tema oscuro en .dark (clase que aplica useTheme sobre <html>).
+ * Para cambiar un valor, hazlo aquí: los componentes solo consumen var(--app-*)
+ * o las utilidades de Tailwind definidas en theme.css.
+ */
+
+:root {
+  /* Marca */
+  --app-brand: #0a3d91;
+  --app-brand-rgb: 10 61 145;
+  --app-accent: #2463b8;
+  --app-accent-soft: #edf3fc;
+  --app-wave: rgb(35 91 165 / 0.35);
+  --app-header-gradient: linear-gradient(
+    180deg,
+    var(--app-brand) 0%,
+    rgb(var(--app-brand-rgb) / 0.9) 80%,
+    rgb(var(--app-brand-rgb) / 0) 100%
+  );
+  --app-hero-gradient: linear-gradient(145deg, #164c9b 0%, #07377e 75%, #092c65 100%);
+  --app-hero-fade: rgb(255 255 255 / 0.15);
+  --app-on-brand: #fff;
+
+  /* Superficies */
+  --app-bg-page: #fff;
+  --app-surface: #fff;
+  --app-surface-muted: #f9fafb;
+
+  /* Texto */
+  --app-fg: #0f1a44;
+  --app-fg-muted: #4b5563;
+  --app-fg-placeholder: #94a0b8;
+
+  /* Bordes / divisores */
+  --app-line: #dde4f3;
+  --app-line-soft: rgb(191 219 254 / 0.4);
+  --app-divider: #dfe4ee;
+
+  /* Campos de formulario */
+  --app-field-bg: #f1f5fb;
+  --app-focus: #3b5bdb;
+  --app-focus-ring: rgb(59 91 219 / 0.18);
+
+  /* Estados */
+  --app-success: #079b55;
+  --app-success-dot: #16b96d;
+  --app-success-soft: #dcf5e8;
+  --app-check: #16a34a;
+  --app-check-soft: #bbf7d0;
+
+  /* Tipografía */
+  --app-font-sans:
+    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Radios y medidas */
+  --app-radius-field: 16px;
+  --app-radius-button: 24px;
+  --app-radius-pill: 20px;
+  --app-field-height: 56px;
+  --app-auth-curve: 60px;
+}
+
+.dark {
+  /* Marca (se oscurece un poco para no deslumbrar sobre fondos negros) */
+  --app-brand: #0a2f6e;
+  --app-brand-rgb: 10 47 110;
+  --app-accent: #6ea0f0;
+  --app-accent-soft: #16233b;
+  --app-wave: rgb(35 91 165 / 0.3);
+  --app-hero-gradient: linear-gradient(145deg, #0f3573 0%, #052a60 75%, #061f48 100%);
+  --app-hero-fade: rgb(0 0 0 / 0.35);
+
+  /* Superficies */
+  --app-bg-page: #000;
+  --app-surface: #1c1c1d;
+  --app-surface-muted: #121212;
+
+  /* Texto */
+  --app-fg: #f2f4fa;
+  --app-fg-muted: #9ca3b5;
+  --app-fg-placeholder: #6b7388;
+
+  /* Bordes / divisores */
+  --app-line: #2c2f3a;
+  --app-line-soft: rgb(255 255 255 / 0.1);
+  --app-divider: #353947;
+
+  /* Campos de formulario */
+  --app-field-bg: #1c1c1d;
+  --app-focus: #7b93ff;
+  --app-focus-ring: rgb(123 147 255 / 0.28);
+
+  /* Estados */
+  --app-success: #34d399;
+  --app-success-dot: #34d399;
+  --app-success-soft: #0f2e22;
+  --app-check: #4ade80;
+  --app-check-soft: #123524;
+}

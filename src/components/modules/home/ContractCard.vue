@@ -20,7 +20,7 @@ const copyContract = async () => {
 </script>
 
 <template>
-  <kCard>
+  <kCard class="mx-safe-0">
     <div class="flex items-center justify-between">
       <div class="flex flex-col gap-0.75">
         <span class="text-2xs">Contrato</span>
@@ -30,7 +30,7 @@ const copyContract = async () => {
 
           <button
             type="button"
-            class="flex rounded-md border-0 bg-[#edf3fc] p-1.25 text-[#2463b8]"
+            class="flex rounded-md border-0 bg-accent-soft p-1.25 text-accent"
             @click="copyContract"
           >
             <Copy :size="14" />
@@ -41,9 +41,9 @@ const copyContract = async () => {
       <div class="relative flex flex-col gap-0.75 hairline-l pl-4.5">
         <span class="text-2xs">Estatus</span>
         <div
-          class="flex items-center gap-1.5 rounded-[20px] bg-[#dcf5e8] px-2.75 py-1 text-2xs font-bold text-[#079b55]"
+          class="flex items-center gap-1.5 rounded-pill bg-success-soft px-2.75 py-1 text-2xs font-bold text-success"
         >
-          <i class="h-1.75 w-1.75 rounded-full bg-[#16b96d]"></i>
+          <i class="h-1.75 w-1.75 rounded-full bg-success-dot"></i>
           {{ props.contract.status }}
         </div>
       </div>

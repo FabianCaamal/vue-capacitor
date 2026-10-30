@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { kCard } from "konsta/vue";
 import { CreditCard, CalendarDays, FileText } from "lucide-vue-next";
-import { ContractCard } from "@/components/core";
+import ContractCard from "@/components/modules/home/ContractCard.vue";
 
 const contract = ref({
   number: "JF-2324-09123",
@@ -25,12 +25,12 @@ const actions = [
 
 <template>
   <section
-    class="relative h-[25dvh] bg-[linear-gradient(145deg,#164c9b_0%,#07377e_75%,#092c65_100%)] px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-white after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.15))] after:content-['']"
+    class="relative h-[23dvh] bg-hero px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-on-brand after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,var(--app-hero-fade))] after:content-['']"
   >
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2.25">
         <div
-          class="grid h-8 w-11 place-items-center rounded-full border-2 border-white font-extrabold"
+          class="grid h-8 w-11 place-items-center rounded-full border-2 border-on-brand font-extrabold"
         >
           H
         </div>
@@ -50,14 +50,14 @@ const actions = [
     </div>
   </section>
 
-  <section class="relative -top-8 z-4 px-4 pb-6">
+  <section class="relative -top-8 z-4 px-safe-2 pb-6">
     <ContractCard :contract="contract" />
 
     <section class="mt-3 grid grid-cols-3 gap-1">
       <template v-for="action in actions" :key="action.route">
         <kCard class="mx-safe-2!">
           <div class="flex flex-col items-center justify-center gap-1">
-            <div class="grid h-10.5 w-10.5 place-items-center rounded-full text-[#2866bd]">
+            <div class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent">
               <component :is="action.icon" :size="20" />
             </div>
 

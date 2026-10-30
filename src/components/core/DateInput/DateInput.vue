@@ -53,54 +53,42 @@ function onInput(e: InputEvent) {
 
 <style scoped>
 .field {
-  --navy: #0f1a44;
-  --surface: #f1f5fb;
-  --border: #dde4f3;
-  --divider: #dfe4ee;
-  --placeholder: #94a0b8;
-  --focus: #3b5bdb;
-
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  font-family:
-    "Inter",
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--app-font-sans);
 }
 
 .field__label {
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--app-fg);
 }
 
 .field__control {
   display: flex;
   align-items: center;
-  height: 56px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
+  height: var(--app-field-height);
+  background: var(--app-field-bg);
+  border: 1.5px solid var(--app-line);
+  border-radius: var(--app-radius-field);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
 }
 
 .field__control:focus-within {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgb(59 91 219 / 0.18);
+  border-color: var(--app-focus);
+  box-shadow: 0 0 0 3px var(--app-focus-ring);
 }
 
 .field__icon {
   display: grid;
   place-items: center;
-  width: 56px;
+  width: var(--app-field-height);
   height: 100%;
-  color: var(--navy);
+  color: var(--app-fg);
   flex-shrink: 0;
 }
 
@@ -113,10 +101,10 @@ function onInput(e: InputEvent) {
   outline: none;
   font: inherit;
   font-size: 1.0625rem;
-  color: var(--navy);
+  color: var(--app-fg);
   /* Divisor vertical más corto que el alto total */
   background-color: transparent;
-  background-image: linear-gradient(var(--divider), var(--divider));
+  background-image: linear-gradient(var(--app-divider), var(--app-divider));
   background-size: 1.5px 60%;
   background-position: left center;
   background-repeat: no-repeat;
@@ -124,6 +112,6 @@ function onInput(e: InputEvent) {
 }
 
 .field__input::placeholder {
-  color: var(--placeholder);
+  color: var(--app-fg-placeholder);
 }
 </style>

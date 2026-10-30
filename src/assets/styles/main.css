@@ -1,2 +1,4 @@
 @import 'tailwindcss';
 @import 'konsta/vue/theme.css';
+@import './tokens.css';
+@import './theme.css';

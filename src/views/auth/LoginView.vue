@@ -1,5 +1,48 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { kCheckbox } from "konsta/vue";
+import { ArrowRight, Lock, User } from "lucide-vue-next";
+import { TextInput } from "@/components/core";
+import { routesNames } from "@/router/routesNames";
+</script>
 
 <template>
-  <div>LoginView</div>
+  <div class="mb-10">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-fg">¡Bienvenido!</h1>
+      <p class="text-fg-muted">Accede a tu cuenta para continuar</p>
+    </div>
+
+    <div class="flex flex-col gap-4 w-full">
+      <TextInput
+        :icon="User"
+        label="Nombre de usuario"
+        placeholder="Ingresa tu nombre de usuario"
+      />
+
+      <TextInput
+        :icon="Lock"
+        label="Contraseña"
+        placeholder="Ingresa tu contraseña"
+        type="password"
+      />
+
+      <div class="border border-line-soft bg-surface-muted rounded-xl p-4">
+        <div class="flex items-center gap-4">
+          <kCheckbox component="div" name="demo-media-checkbox" />
+
+          <span class="text-fg-muted">No soy un robot</span>
+        </div>
+      </div>
+
+      <button
+        class="bg-primary text-white font-bold py-3 px-4 rounded-button"
+        @click="$router.push({ name: routesNames.home })"
+      >
+        <span class="flex justify-center items-center gap-2">
+          Iniciar sesión
+          <ArrowRight :size="18" />
+        </span>
+      </button>
+    </div>
+  </div>
 </template>

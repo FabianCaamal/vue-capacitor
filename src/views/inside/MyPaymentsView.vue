@@ -78,9 +78,9 @@ const porcentaje = computed(() => Math.round(progreso.value * 100));
       >
         <template #media>
           <div
-            class="flex items-center justify-center w-7 h-7 bg-green-200 text-white rounded-full"
+            class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full"
           >
-            <CheckIcon class="w-4 h-4 text-green-600" />
+            <CheckIcon class="w-4 h-4 text-check" />
           </div>
         </template>
       </kListItem>
