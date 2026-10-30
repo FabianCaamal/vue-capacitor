@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { CreditCard, CalendarDays, FileText } from "lucide-vue-next";
 import ContractCard from "@/components/ContractCard.vue";
+import { kCard } from "konsta/vue";
 
 const contract = ref({
   number: "JF-2324-09123",
@@ -23,7 +24,7 @@ const actions = [
 </script>
 
 <template>
-  <header
+  <section
     class="relative h-[25dvh] bg-[linear-gradient(145deg,#164c9b_0%,#07377e_75%,#092c65_100%)] px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-white after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.15))] after:content-['']"
   >
     <div class="flex items-center justify-between">
@@ -47,24 +48,23 @@ const actions = [
         de tu contrato.
       </p>
     </div>
-  </header>
+  </section>
 
-  <main class="relative -top-3.75 z-4 px-4 pb-6">
+  <section class="relative -top-8 z-4 px-4 pb-6">
     <ContractCard :contract="contract" />
 
-    <section class="mt-3 grid grid-cols-3 gap-2.25">
-      <button
-        v-for="action in actions"
-        :key="action.route"
-        type="button"
-        class="flex h-24 min-w-0 scale-100 flex-col items-center justify-center gap-2.25 rounded-2xl border-0 bg-white text-[#10244a] shadow-[0_4px_12px_rgba(22,50,90,0.08)] transition-transform active:scale-[0.97]"
-      >
-        <div class="grid h-10.5 w-10.5 place-items-center rounded-full bg-[#eaf1fc] text-[#2866bd]">
-          <component :is="action.icon" :size="20" />
-        </div>
+    <section class="mt-3 grid grid-cols-3 gap-1">
+      <template v-for="action in actions" :key="action.route">
+        <kCard class="mx-safe-2!">
+          <div class="flex flex-col items-center justify-center gap-1">
+            <div class="grid h-10.5 w-10.5 place-items-center rounded-full text-[#2866bd]">
+              <component :is="action.icon" :size="20" />
+            </div>
 
-        <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
-      </button>
+            <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
+          </div>
+        </kCard>
+      </template>
     </section>
-  </main>
+  </section>
 </template>
