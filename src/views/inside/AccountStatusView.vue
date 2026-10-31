@@ -1,55 +1,55 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { kBlock, kBlockTitle, kButton, kCard, kList, kListItem } from "konsta/vue";
-import { CheckIcon, Download } from "lucide-vue-next";
+import { computed } from 'vue'
+import { kBlock, kBlockTitle, kButton, kCard, kList, kListItem } from 'konsta/vue'
+import { CheckIcon, Download } from 'lucide-vue-next'
 
-type MovementType = "payment";
+type MovementType = 'payment'
 
 interface Movement {
-  id: number;
-  type: MovementType;
-  title: string;
-  date: string;
-  amount: string;
-  balance: string;
+  id: number
+  type: MovementType
+  title: string
+  date: string
+  amount: string
+  balance: string
 }
 
 const summary = {
-  currentBalance: "$ 185,320",
-  currency: "MXN",
+  currentBalance: '$ 185,320',
+  currency: 'MXN',
   progress: 0.63,
-  paidTotal: "$ 314,680",
-  planTotal: "$ 500,000",
-};
+  paidTotal: '$ 314,680',
+  planTotal: '$ 500,000',
+}
 
 const movements: Movement[] = [
   {
     id: 1,
-    type: "payment",
-    title: "Pago mensualidad",
-    date: "15 Oct 2026",
-    amount: "- $ 5,200.00",
-    balance: "Saldo $ 185,320.00",
+    type: 'payment',
+    title: 'Pago mensualidad',
+    date: '15 Oct 2026',
+    amount: '- $ 5,200.00',
+    balance: 'Saldo $ 185,320.00',
   },
   {
     id: 2,
-    type: "payment",
-    title: "Pago mensualidad",
-    date: "15 Sep 2026",
-    amount: "- $ 5,200.00",
-    balance: "Saldo $ 190,520.00",
+    type: 'payment',
+    title: 'Pago mensualidad',
+    date: '15 Sep 2026',
+    amount: '- $ 5,200.00',
+    balance: 'Saldo $ 190,520.00',
   },
   {
     id: 3,
-    type: "payment",
-    title: "Pago mensualidad",
-    date: "15 Ago 2026",
-    amount: "- $ 5,200.00",
-    balance: "Saldo $ 195,720.00",
+    type: 'payment',
+    title: 'Pago mensualidad',
+    date: '15 Ago 2026',
+    amount: '- $ 5,200.00',
+    balance: 'Saldo $ 195,720.00',
   },
-];
+]
 
-const progressPercent = computed(() => Math.round(summary.progress * 100));
+const progressPercent = computed(() => Math.round(summary.progress * 100))
 </script>
 
 <template>

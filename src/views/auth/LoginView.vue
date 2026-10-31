@@ -1,27 +1,32 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { kBlockFooter, kCheckbox } from 'konsta/vue'
+import { kBlockFooter, kCheckbox, kPreloader } from 'konsta/vue'
 import { ArrowRight, Lock, User } from 'lucide-vue-next'
 import { TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
-import { usePreferencesStore } from '@/stores/preferences.store'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const preferencesStore = usePreferencesStore()
 
-const username = ref('')
-const password = ref('')
+const isLoading = ref(false)
+const form = ref({
+  username: '',
+  password: '',
+})
 
-function handleLogin() {
-  authStore.login(username.value, password.value)
-  router.push({ name: routesNames.home })
+const disabled = computed(() => !form.value.username || !form.value.password || isLoading.value)
 
-  setTimeout(() => {
-    preferencesStore.setPageTransition('slide')
-  }, 1000)
+async function handleLogin() {
+  try {
+    isLoading.value = true
+
+    await authStore.login(form.value.username, form.value.password)
+    router.push({ name: routesNames.home })
+  } finally {
+    isLoading.value = false
+  }
 }
 </script>
 
@@ -32,16 +37,16 @@ function handleLogin() {
       <p class="text-fg-muted">Accede a tu cuenta para continuar</p>
     </div>
 
-    <div class="flex flex-col gap-4 w-full mb-4">
+    <form class="flex flex-col gap-4 w-full mb-4" @submit.prevent="handleLogin">
       <TextInput
-        v-model="username"
+        v-model="form.username"
         :icon="User"
         label="Nombre de usuario"
         placeholder="Ingresa tu nombre de usuario"
       />
 
       <TextInput
-        v-model="password"
+        v-model="form.password"
         :icon="Lock"
         label="Contraseña"
         placeholder="Ingresa tu contraseña"
@@ -58,16 +63,17 @@ function handleLogin() {
 
       <button
         class="bg-primary text-white font-bold py-3 px-4 rounded-button"
-        :class="{ 'opacity-70 cursor-not-allowed': !username || !password }"
-        :disabled="!username || !password"
-        @click="handleLogin"
+        :class="{ 'opacity-70 cursor-not-allowed': disabled }"
+        :disabled="disabled"
+        type="submit"
       >
         <span class="flex justify-center items-center gap-2">
-          Iniciar sesión
-          <ArrowRight :size="18" />
+          {{ isLoading ? 'Iniciando...' : 'Iniciar sesión' }}
+          <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
+          <ArrowRight v-else :size="18" />
         </span>
       </button>
-    </div>
+    </form>
 
     <kBlockFooter class="mt-4 text-center">
       ¿No tienes cuenta?

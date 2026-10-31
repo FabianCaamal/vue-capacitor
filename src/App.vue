@@ -8,7 +8,7 @@ import { usePageTransition, type TransitionDirection } from '@/composables/usePa
 const { isDark } = useTheme()
 const { transitionName } = usePageTransition()
 
-const direction = ref<TransitionDirection>('forward')
+const direction = ref<TransitionDirection>('back')
 </script>
 
 <template>

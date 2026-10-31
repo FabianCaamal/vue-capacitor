@@ -23,10 +23,10 @@ const copyContract = async () => {
   <kCard class="mx-safe-0">
     <div class="flex items-center justify-between gap-3">
       <div class="flex min-w-0 flex-col gap-0.75">
-        <span class="text-2xs">Contrato</span>
+        <span class="text-xs">Contrato</span>
 
         <div class="flex items-center gap-1.75">
-          <strong class="min-w-0 text-sm break-all">{{ props.contract.number }}</strong>
+          <strong class="min-w-0 text-lg break-all">{{ props.contract.number }}</strong>
 
           <button
             type="button"
@@ -39,7 +39,7 @@ const copyContract = async () => {
       </div>
 
       <div class="relative flex shrink-0 flex-col gap-0.75 hairline-l pl-4.5">
-        <span class="text-2xs">Estatus</span>
+        <span class="text-xs">Estatus</span>
         <div
           class="flex items-center gap-1.5 rounded-pill bg-success-soft px-2.75 py-1 text-2xs font-bold text-success"
         >

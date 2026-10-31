@@ -14,7 +14,7 @@ export const usePreferencesStore = defineStore('preferences', {
     theme: 'system',
     language: 'es',
     onboardingCompleted: false,
-    pageTransition: 'fade',
+    pageTransition: 'zoom',
   }),
   persist: true,
   actions: {

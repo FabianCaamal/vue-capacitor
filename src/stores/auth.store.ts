@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { authService } from '@/services/authService'
 
 interface AuthState {
   isAuthenticated: boolean
@@ -13,12 +14,11 @@ export const useAuthStore = defineStore('auth', {
     password: '',
   }),
   // La contraseña solo vive en memoria: no se escribe en el almacenamiento local
-  persist: { pick: ['isAuthenticated', 'username'] },
   actions: {
     // Validación temporal: sustituir por la autenticación real cuando exista el backend
-    login(username: string, password: string) {
-      this.username = username
-      this.password = password
+    async login(username: string, password: string) {
+      const response = await authService.login(username, password)
+      this.username = response.username
       this.isAuthenticated = true
     },
     logout() {
