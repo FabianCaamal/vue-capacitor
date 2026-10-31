@@ -53,7 +53,7 @@ const progressPercent = computed(() => Math.round(summary.progress * 100));
 </script>
 
 <template>
-  <div>
+  <div class="mx-auto w-full max-w-3xl">
     <kCard>
       <div class="space-y-5">
         <div>

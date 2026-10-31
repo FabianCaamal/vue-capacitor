@@ -26,32 +26,34 @@ const actions = [
 <template>
   <div>
     <section
-      class="relative h-[23dvh] bg-hero px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-on-brand after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,var(--app-hero-fade))] after:content-['']"
+      class="relative min-h-[23dvh] bg-hero px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] pb-12 text-on-brand after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,var(--app-hero-fade))] after:content-['']"
     >
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.25">
-          <div
-            class="grid h-8 w-11 place-items-center rounded-full border-2 border-on-brand font-extrabold"
-          >
-            H
-          </div>
-          <div class="flex flex-col text-lg leading-5 font-extrabold">
-            HYUNDAI
-            <span>Contigo</span>
+      <div class="mx-auto w-full max-w-3xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.25">
+            <div
+              class="grid h-8 w-11 place-items-center rounded-full border-2 border-on-brand font-extrabold"
+            >
+              H
+            </div>
+            <div class="flex flex-col text-lg leading-5 font-extrabold">
+              HYUNDAI
+              <span>Contigo</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="mt-5.5">
-        <h1 class="m-0 text-3xl leading-[1.2] font-[750]">Hola, Carlos</h1>
-        <p class="mt-0.5 text-sm leading-4 opacity-90">
-          Aquí está la información<br />
-          de tu contrato.
-        </p>
+        <div class="mt-5.5">
+          <h1 class="m-0 text-3xl leading-[1.2] font-[750]">Hola, Carlos</h1>
+          <p class="mt-0.5 text-sm leading-4 opacity-90">
+            Aquí está la información<br />
+            de tu contrato.
+          </p>
+        </div>
       </div>
     </section>
 
-    <section class="relative -top-8 z-4 px-safe-2 pb-6">
+    <section class="relative -top-8 z-4 mx-auto w-full max-w-3xl px-safe-2 pb-6">
       <ContractCard :contract="contract" />
 
       <section class="mt-3 grid grid-cols-3 gap-1">

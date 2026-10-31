@@ -43,7 +43,7 @@ const porcentaje = computed(() => Math.round(progreso.value * 100))
 </script>
 
 <template>
-  <div>
+  <div class="mx-auto w-full max-w-3xl">
     <kBlock strong inset class="py-safe-1! px-safe-1!">
       <kSegmented rounded>
         <kSegmentedButton :active="activeSegmented === 1" @click="() => (activeSegmented = 1)">

@@ -25,8 +25,10 @@ import carImg from "@/assets/images/car.png";
     </header>
 
     <!-- Hoja blanca con el contenido; crece con el formulario -->
-    <main class="auth-sheet px-safe-8 pb-safe-10 md:max-w-4xl">
-      <RouterView />
+    <main class="auth-sheet pb-safe-10">
+      <div class="mx-auto w-full max-w-xl">
+        <RouterView />
+      </div>
     </main>
   </div>
 </template>
@@ -138,7 +140,9 @@ import carImg from "@/assets/images/car.png";
   margin: calc(var(--auth-overlap) * -1) -10% 0;
   padding-top: 1.5rem;
   // Compensa el margen negativo lateral (10% del ancho del layout)
-  padding-inline: calc(10% + 2rem);
+  // Respeta el notch en horizontal sin perder el padding base
+  padding-left: calc(10% + max(2rem, env(safe-area-inset-left)));
+  padding-right: calc(10% + max(2rem, env(safe-area-inset-right)));
   background: var(--app-bg-page);
   border-radius: 50% 50% 0 0 / var(--app-auth-curve) var(--app-auth-curve) 0 0;
 }

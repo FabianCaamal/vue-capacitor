@@ -26,7 +26,7 @@ function handleLogout() {
 </script>
 
 <template>
-  <div>
+  <div class="mx-auto w-full max-w-3xl">
     <kBlockTitle>Apariencia</kBlockTitle>
     <kList strong inset>
       <kListItem title="Modo oscuro" footer="Activa el tema oscuro con un switch.">
