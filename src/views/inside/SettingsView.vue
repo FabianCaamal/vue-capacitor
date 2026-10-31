@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { kBlock, kBlockTitle, kButton, kList, kListItem, kToggle } from "konsta/vue";
+import { computed } from 'vue'
+import { kBlock, kBlockTitle, kButton, kList, kListItem, kToggle } from 'konsta/vue'
 
-import { useRouter } from "vue-router";
-import { useTheme } from "@/composables/useTheme";
-import { routesNames } from "@/router/routesNames";
-import { useAuthStore } from "@/stores/auth.store";
-import { usePreferencesStore } from "@/stores/preferences.store";
+import { useRouter } from 'vue-router'
+import { useTheme } from '@/composables/useTheme'
+import { routesNames } from '@/router/routesNames'
+import { useAuthStore } from '@/stores/auth.store'
+import { usePreferencesStore } from '@/stores/preferences.store'
 
-const router = useRouter();
-const authStore = useAuthStore();
-const preferencesStore = usePreferencesStore();
-const { isDark } = useTheme();
+const router = useRouter()
+const authStore = useAuthStore()
+const preferencesStore = usePreferencesStore()
+const { isDark } = useTheme()
 
 const darkMode = computed({
   get: () => isDark.value,
-  set: (enabled: boolean) => preferencesStore.setTheme(enabled ? "dark" : "light"),
-});
+  set: (enabled: boolean) => preferencesStore.setTheme(enabled ? 'dark' : 'light'),
+})
 
 function handleLogout() {
-  preferencesStore.setPageTransition("zoom");
-  authStore.logout();
-  router.push({ name: routesNames.login });
+  preferencesStore.setPageTransition('zoom')
+  authStore.logout()
+  router.push({ name: routesNames.login })
 }
 </script>
 
