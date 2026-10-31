@@ -1,72 +1,74 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { kCard } from "konsta/vue";
-import { CreditCard, CalendarDays, FileText } from "lucide-vue-next";
-import ContractCard from "@/components/modules/home/ContractCard.vue";
+import { ref } from 'vue'
+import { kCard } from 'konsta/vue'
+import { CreditCard, CalendarDays, FileText } from 'lucide-vue-next'
+import ContractCard from '@/components/modules/home/ContractCard.vue'
 
 const contract = ref({
-  number: "JF-2324-09123",
-  status: "Activo",
-  balance: "$185,320 MXN",
-  nextPayment: "15 Nov 2024",
-  paymentAmount: "$5,200 MXN",
-});
+  number: 'JF-2324-09123',
+  status: 'Activo',
+  balance: '$185,320 MXN',
+  nextPayment: '15 Nov 2024',
+  paymentAmount: '$5,200 MXN',
+})
 
 const actions = [
-  { label: "Mis pagos", icon: CreditCard, route: "/payments" },
-  { label: "Calendario", icon: CalendarDays, route: "/calendar" },
+  { label: 'Mis pagos', icon: CreditCard, route: '/payments' },
+  { label: 'Calendario', icon: CalendarDays, route: '/calendar' },
   {
-    label: "Estado de cuenta",
+    label: 'Estado de cuenta',
     icon: FileText,
-    route: "/account-statement",
+    route: '/account-statement',
   },
-];
+]
 </script>
 
 <template>
-  <section
-    class="relative h-[23dvh] bg-hero px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-on-brand after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,var(--app-hero-fade))] after:content-['']"
-  >
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2.25">
-        <div
-          class="grid h-8 w-11 place-items-center rounded-full border-2 border-on-brand font-extrabold"
-        >
-          H
-        </div>
-        <div class="flex flex-col text-lg leading-5 font-extrabold">
-          HYUNDAI
-          <span>Contigo</span>
+  <div>
+    <section
+      class="relative h-[23dvh] bg-hero px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] text-on-brand after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,var(--app-hero-fade))] after:content-['']"
+    >
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.25">
+          <div
+            class="grid h-8 w-11 place-items-center rounded-full border-2 border-on-brand font-extrabold"
+          >
+            H
+          </div>
+          <div class="flex flex-col text-lg leading-5 font-extrabold">
+            HYUNDAI
+            <span>Contigo</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="mt-5.5">
-      <h1 class="m-0 text-3xl leading-[1.2] font-[750]">Hola, Carlos</h1>
-      <p class="mt-0.5 text-sm leading-4 opacity-90">
-        Aquí está la información<br />
-        de tu contrato.
-      </p>
-    </div>
-  </section>
-
-  <section class="relative -top-8 z-4 px-safe-2 pb-6">
-    <ContractCard :contract="contract" />
-
-    <section class="mt-3 grid grid-cols-3 gap-1">
-      <template v-for="action in actions" :key="action.route">
-        <kCard class="mx-safe-2!">
-          <div class="flex flex-col items-center justify-center gap-1">
-            <div
-              class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
-            >
-              <component :is="action.icon" :size="20" />
-            </div>
-
-            <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
-          </div>
-        </kCard>
-      </template>
+      <div class="mt-5.5">
+        <h1 class="m-0 text-3xl leading-[1.2] font-[750]">Hola, Carlos</h1>
+        <p class="mt-0.5 text-sm leading-4 opacity-90">
+          Aquí está la información<br />
+          de tu contrato.
+        </p>
+      </div>
     </section>
-  </section>
+
+    <section class="relative -top-8 z-4 px-safe-2 pb-6">
+      <ContractCard :contract="contract" />
+
+      <section class="mt-3 grid grid-cols-3 gap-1">
+        <template v-for="action in actions" :key="action.route">
+          <kCard class="mx-safe-2!">
+            <div class="flex flex-col items-center justify-center gap-1">
+              <div
+                class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
+              >
+                <component :is="action.icon" :size="20" />
+              </div>
+
+              <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
+            </div>
+          </kCard>
+        </template>
+      </section>
+    </section>
+  </div>
 </template>
