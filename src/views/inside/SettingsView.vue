@@ -1,55 +1,59 @@
 <script setup lang="ts">
-import { kBlock, kBlockTitle, kButton, kSegmented, kSegmentedButton } from 'konsta/vue'
+import { computed } from "vue";
+import { kBlock, kBlockTitle, kButton, kList, kListItem, kToggle } from "konsta/vue";
 
-import { useRouter } from 'vue-router'
-import { routesNames } from '@/router/routesNames'
-import { useAuthStore } from '@/stores/auth.store'
-import { pageTransitionOptions } from '@/composables/usePageTransition'
-import { usePreferencesStore } from '@/stores/preferences.store'
+import { useRouter } from "vue-router";
+import { useTheme } from "@/composables/useTheme";
+import { routesNames } from "@/router/routesNames";
+import { useAuthStore } from "@/stores/auth.store";
+import { usePreferencesStore } from "@/stores/preferences.store";
 
-const router = useRouter()
-const authStore = useAuthStore()
-const preferencesStore = usePreferencesStore()
+const router = useRouter();
+const authStore = useAuthStore();
+const preferencesStore = usePreferencesStore();
+const { isDark } = useTheme();
+
+const darkMode = computed({
+  get: () => isDark.value,
+  set: (enabled: boolean) => preferencesStore.setTheme(enabled ? "dark" : "light"),
+});
 
 function handleLogout() {
-  preferencesStore.setPageTransition('zoom')
-  authStore.logout()
-  router.push({ name: routesNames.login })
+  preferencesStore.setPageTransition("zoom");
+  authStore.logout();
+  router.push({ name: routesNames.login });
 }
 </script>
 
 <template>
   <div>
-    <k-block strong>
-      <h2 class="text-xl font-semibold">Bienvenido</h2>
+    <kBlockTitle>Apariencia</kBlockTitle>
+    <kList strong inset>
+      <kListItem title="Modo oscuro" footer="Activa el tema oscuro con un switch.">
+        <template #after>
+          <kToggle
+            :checked="darkMode"
+            @change="darkMode = ($event.target as HTMLInputElement).checked"
+          />
+        </template>
+      </kListItem>
+      <kListItem
+        title="Tema actual"
+        :after="isDark ? 'Oscuro' : 'Claro'"
+        footer="El switch reemplaza la selección manual de tema."
+      />
+    </kList>
 
-      <p class="mt-2">Vue + TypeScript + Capacitor + Konsta UI</p>
-    </k-block>
+    <kBlockTitle>Preferencias</kBlockTitle>
+    <kList strong inset>
+      <kListItem title="Idioma" :after="preferencesStore.language.toUpperCase()" />
+      <kListItem title="Transición" :after="preferencesStore.pageTransition" />
+    </kList>
 
-    <kBlockTitle>Animación de transición</kBlockTitle>
-    <k-block>
-      <kSegmented strong rounded>
-        <kSegmentedButton
-          v-for="option in pageTransitionOptions"
-          :key="option.value"
-          :active="preferencesStore.pageTransition === option.value"
-          @click="preferencesStore.setPageTransition(option.value)"
-        >
-          {{ option.label }}
-        </kSegmentedButton>
-      </kSegmented>
-    </k-block>
-
-    <k-block class="space-y-4">
-      <p>Idioma: {{ preferencesStore.language }}</p>
-
-      <p>Tema: {{ preferencesStore.theme }}</p>
-
-      <k-button @click="preferencesStore.setTheme('dark')"> Seleccionar tema oscuro </k-button>
-      <k-button outline @click="preferencesStore.setTheme('light')">
-        Seleccionar tema claro
-      </k-button>
-      <k-button outline @click="handleLogout"> Cerrar sesión </k-button>
-    </k-block>
+    <kBlock class="pt-2">
+      <kButton outline rounded class="k-color-brand-red" @click="handleLogout">
+        Cerrar sesión
+      </kButton>
+    </kBlock>
   </div>
 </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { kCheckbox } from 'konsta/vue'
-import { ArrowRight } from 'lucide-vue-next'
-import { routesNames } from '@/router/routesNames'
-import { DateInput, TextInput } from '@/components/core'
+import { kCheckbox } from "konsta/vue";
+import { ArrowRight } from "lucide-vue-next";
+import { routesNames } from "@/router/routesNames";
+import { DateInput, TextInput } from "@/components/core";
 </script>
 
 <template>
@@ -35,5 +35,15 @@ import { DateInput, TextInput } from '@/components/core'
         </span>
       </button>
     </div>
+
+    <kBlockFooter class="mt-4! text-center">
+      ¿Ya tienes cuenta?
+      <button
+        class="ml-1 font-semibold text-brand"
+        @click="$router.push({ name: routesNames.login })"
+      >
+        Inicia sesión
+      </button>
+    </kBlockFooter>
   </div>
 </template>

@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { kCheckbox } from 'konsta/vue'
-import { ArrowRight, Lock, User } from 'lucide-vue-next'
-import { TextInput } from '@/components/core'
-import { routesNames } from '@/router/routesNames'
-import { useAuthStore } from '@/stores/auth.store'
-import { usePreferencesStore } from '@/stores/preferences.store'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { kCheckbox } from "konsta/vue";
+import { ArrowRight, Lock, User } from "lucide-vue-next";
+import { TextInput } from "@/components/core";
+import { routesNames } from "@/router/routesNames";
+import { useAuthStore } from "@/stores/auth.store";
+import { usePreferencesStore } from "@/stores/preferences.store";
 
-const router = useRouter()
-const authStore = useAuthStore()
-const preferencesStore = usePreferencesStore()
+const router = useRouter();
+const authStore = useAuthStore();
+const preferencesStore = usePreferencesStore();
 
-const username = ref('')
-const password = ref('')
+const username = ref("");
+const password = ref("");
 
 function handleLogin() {
-  authStore.login(username.value, password.value)
-  router.push({ name: routesNames.home })
+  authStore.login(username.value, password.value);
+  router.push({ name: routesNames.home });
 
   setTimeout(() => {
-    preferencesStore.setPageTransition('slide')
-  }, 1000)
+    preferencesStore.setPageTransition("slide");
+  }, 1000);
 }
 </script>
 
@@ -32,7 +32,7 @@ function handleLogin() {
       <p class="text-fg-muted">Accede a tu cuenta para continuar</p>
     </div>
 
-    <div class="flex flex-col gap-4 w-full">
+    <div class="flex flex-col gap-4 w-full mb-4">
       <TextInput
         v-model="username"
         :icon="User"
@@ -68,5 +68,15 @@ function handleLogin() {
         </span>
       </button>
     </div>
+
+    <kBlockFooter class="mt-4 text-center">
+      ¿Ya tienes cuenta?
+      <button
+        class="ml-1 font-semibold text-brand"
+        @click="$router.push({ name: routesNames.register })"
+      >
+        Inicia sesión
+      </button>
+    </kBlockFooter>
   </div>
 </template>

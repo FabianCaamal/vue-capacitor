@@ -81,7 +81,6 @@ function onTouchEnd(e: TouchEvent) {
 
 <template>
   <kPage
-    class="p-safe-24"
     @touchstart.passive="onTouchStart"
     @touchend.passive="onTouchEnd"
     @touchcancel.passive="touchStart = null"
