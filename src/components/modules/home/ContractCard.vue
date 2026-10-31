@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { kCard } from "konsta/vue";
-import { Copy } from "lucide-vue-next";
+import { kCard } from 'konsta/vue'
+import { Copy } from 'lucide-vue-next'
 
 interface Contract {
-  number: string;
-  status: string;
-  balance: string;
-  nextPayment: string;
-  paymentAmount: string;
+  number: string
+  status: string
+  balance: string
+  nextPayment: string
+  paymentAmount: string
 }
 
 const props = defineProps<{
-  contract: Contract;
-}>();
+  contract: Contract
+}>()
 
 const copyContract = async () => {
-  await navigator.clipboard.writeText(props.contract.number);
-};
+  await navigator.clipboard.writeText(props.contract.number)
+}
 </script>
 
 <template>

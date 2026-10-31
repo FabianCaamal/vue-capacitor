@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import bgImage from "@/assets/images/bg-login.png";
-import carImg from "@/assets/images/car.png";
+import bgImage from '@/assets/images/bg-login.png'
+import carImg from '@/assets/images/car.png'
 </script>
 
 <template>

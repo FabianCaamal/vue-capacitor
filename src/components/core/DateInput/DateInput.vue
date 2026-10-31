@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import { Calendar } from "lucide-vue-next";
-import { useId } from "vue";
+import { Calendar } from 'lucide-vue-next'
+import { useId } from 'vue'
 
 defineProps({
-  label: { type: String, default: "Fecha de nacimiento" },
-  placeholder: { type: String, default: "DD/MM/AAAA" },
-});
+  label: { type: String, default: 'Fecha de nacimiento' },
+  placeholder: { type: String, default: 'DD/MM/AAAA' },
+})
 
 // Valor en formato DD/MM/AAAA
-const model = defineModel({ type: String, default: "" });
-const id = useId();
+const model = defineModel({ type: String, default: '' })
+const id = useId()
 
 function formatear(valor: string) {
-  const d = valor.replace(/\D/g, "").slice(0, 8);
-  if (d.length <= 2) return d;
-  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
-  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+  const d = valor.replace(/\D/g, '').slice(0, 8)
+  if (d.length <= 2) return d
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
 }
 
 function onInput(e: InputEvent) {
-  const target = e.target as HTMLInputElement;
-  const formateado = formatear(target.value);
+  const target = e.target as HTMLInputElement
+  const formateado = formatear(target.value)
 
-  target.value = formateado;
-  model.value = formateado;
+  target.value = formateado
+  model.value = formateado
 }
 </script>
 

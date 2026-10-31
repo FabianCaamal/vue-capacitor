@@ -51,8 +51,7 @@
   --app-check-soft: #bbf7d0;
 
   /* Tipografía */
-  --app-font-sans:
-    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --app-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Radios y medidas */
   --app-radius-field: 16px;

@@ -1,25 +1,25 @@
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import persistedStatePlugin from "pinia-plugin-persistedstate";
-import { splashService } from "./native/splash.native";
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import persistedStatePlugin from 'pinia-plugin-persistedstate'
+import { splashService } from './native/splash.native'
 
-import App from "./App.vue";
-import router from "./router";
-import "./assets/styles/main.css";
+import App from './App.vue'
+import router from './router'
+import './assets/styles/main.css'
 
 async function bootstrap() {
-  const app = createApp(App);
+  const app = createApp(App)
 
-  const pinia = createPinia();
-  pinia.use(persistedStatePlugin);
+  const pinia = createPinia()
+  pinia.use(persistedStatePlugin)
 
-  app.use(pinia);
-  app.use(router);
+  app.use(pinia)
+  app.use(router)
 
-  await router.isReady();
-  app.mount("#app");
+  await router.isReady()
+  app.mount('#app')
 
-  await splashService.hide();
+  await splashService.hide()
 }
 
-bootstrap();
+bootstrap()

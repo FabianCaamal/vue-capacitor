@@ -1,9 +1,9 @@
 // Login view
-export const LoginView = () => import("./auth/LoginView.vue");
-export const RegisterView = () => import("./auth/RegisterView.vue");
+export const LoginView = () => import('./auth/LoginView.vue')
+export const RegisterView = () => import('./auth/RegisterView.vue')
 
 // Inside views
-export const HomeView = () => import("./inside/HomeView.vue");
-export const MyPaymentsView = () => import("./inside/MyPaymentsView.vue");
-export const AccountStatusView = () => import("./inside/AccountStatusView.vue");
-export const SettingsView = () => import("./inside/SettingsView.vue");
+export const HomeView = () => import('./inside/HomeView.vue')
+export const MyPaymentsView = () => import('./inside/MyPaymentsView.vue')
+export const AccountStatusView = () => import('./inside/AccountStatusView.vue')
+export const SettingsView = () => import('./inside/SettingsView.vue')

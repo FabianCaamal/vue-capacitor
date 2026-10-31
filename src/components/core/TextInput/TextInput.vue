@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { useId } from "vue";
-import { FileText } from "lucide-vue-next";
+import { useId } from 'vue'
+import { FileText } from 'lucide-vue-next'
 
 defineProps<{
-  label: string;
-  placeholder: string;
-  icon?: unknown;
-}>();
+  label: string
+  placeholder: string
+  icon?: unknown
+}>()
 
-const model = defineModel({ type: String, default: "" });
-const id = useId();
+const model = defineModel({ type: String, default: '' })
+const id = useId()
 </script>
 
 <template>

@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { kBlock, kBlockTitle, kButton, kSegmented, kSegmentedButton } from "konsta/vue";
+import { kBlock, kBlockTitle, kButton, kSegmented, kSegmentedButton } from 'konsta/vue'
 
-import { useRouter } from "vue-router";
-import { routesNames } from "@/router/routesNames";
-import { useAuthStore } from "@/stores/auth.store";
-import { pageTransitionOptions } from "@/composables/usePageTransition";
-import { usePreferencesStore } from "@/stores/preferences.store";
+import { useRouter } from 'vue-router'
+import { routesNames } from '@/router/routesNames'
+import { useAuthStore } from '@/stores/auth.store'
+import { pageTransitionOptions } from '@/composables/usePageTransition'
+import { usePreferencesStore } from '@/stores/preferences.store'
 
-const router = useRouter();
-const authStore = useAuthStore();
-const preferencesStore = usePreferencesStore();
+const router = useRouter()
+const authStore = useAuthStore()
+const preferencesStore = usePreferencesStore()
 
 function handleLogout() {
-  preferencesStore.setPageTransition("zoom");
-  authStore.logout();
-  router.push({ name: routesNames.login });
+  preferencesStore.setPageTransition('zoom')
+  authStore.logout()
+  router.push({ name: routesNames.login })
 }
 </script>
 

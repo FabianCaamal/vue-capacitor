@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { kCheckbox } from "konsta/vue";
-import { ArrowRight } from "lucide-vue-next";
-import { routesNames } from "@/router/routesNames";
-import { DateInput, TextInput } from "@/components/core";
+import { kCheckbox } from 'konsta/vue'
+import { ArrowRight } from 'lucide-vue-next'
+import { routesNames } from '@/router/routesNames'
+import { DateInput, TextInput } from '@/components/core'
 </script>
 
 <template>
