@@ -1,100 +1,145 @@
 <script setup lang="ts">
-import bgImage from '@/assets/images/bg-login.png'
-import carImg from '@/assets/images/car.png'
+import bgImage from "@/assets/images/bg-login.png";
+import carImg from "@/assets/images/car.png";
 </script>
 
 <template>
-  <div class="login-background">
-    <main class="absolute z-10 px-safe-8 pb-safe-10 bottom-0 w-full">
+  <div class="auth-layout">
+    <!-- Hero: cabecera azul + escenario + auto -->
+    <header class="auth-hero">
+      <img :src="bgImage" alt="" class="auth-hero__scenery" />
+      <div class="auth-hero__header"></div>
+
+      <div class="auth-hero__brand">
+        <div class="auth-hero__logo">
+          <span class="auth-hero__oval">H</span>
+          <span class="auth-hero__name">
+            HYUNDAI
+            <strong>Contigo</strong>
+          </span>
+        </div>
+        <p class="auth-hero__tagline">AUTOFINANCIAMIENTO DHM</p>
+      </div>
+
+      <img :src="carImg" alt="car" class="auth-hero__car" />
+    </header>
+
+    <!-- Hoja blanca con el contenido; crece con el formulario -->
+    <main class="auth-sheet px-safe-8 pb-safe-10 md:max-w-4xl">
       <RouterView />
     </main>
-
-    <!-- Cabecera azul -->
-    <div class="background-header">
-      <div class="background-header__wave"></div>
-      <div class="background-header__light"></div>
-    </div>
-
-    <!-- Escenario intermedio -->
-    <div class="background-scenery">
-      <img :src="bgImage" alt="image" />
-      <img
-        :src="carImg"
-        alt="car"
-        class="w-[70vw] absolute z-1 bottom-2 left-1/2 -translate-x-1/2"
-      />
-    </div>
-
-    <!-- Fondo blanco del contenido -->
-    <div class="background-content"></div>
   </div>
 </template>
 
 <style lang="scss">
-.login-background {
+.auth-layout {
+  --auth-hero-height: clamp(280px, 45dvh, 460px);
+  --auth-overlap: clamp(2rem, 8vw, 3.5rem);
+
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  min-height: 100vh;
-  overflow: hidden;
+  min-height: 100dvh;
+  overflow-x: hidden;
   background: var(--app-bg-page);
   isolation: isolate;
 }
 
-// Cabecera azul
-.background-header {
-  position: absolute;
+.auth-hero {
+  position: relative;
+  flex: none;
   width: 100%;
-  height: 22dvh;
-  left: 0px;
-  top: 0px;
-  z-index: 5;
-
-  background: var(--app-header-gradient);
-
-  &__wave {
-    position: absolute;
-    width: 130%;
-    height: 180px;
-    left: -15%;
-    bottom: -100px;
-    border-radius: 50% 50% 0 0;
-    background: var(--app-wave);
-    transform: rotate(-8deg);
-  }
-
-  &__light {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(
-        155deg,
-        transparent 55%,
-        rgba(255, 255, 255, 0.035) 55%,
-        rgba(255, 255, 255, 0.035) 72%,
-        transparent 72%
-      ),
-      linear-gradient(165deg, transparent 70%, rgba(0, 25, 75, 0.08) 70%);
-  }
-}
-
-// Escenario intermedio
-.background-scenery {
-  position: absolute;
-  top: 5rem;
-  left: 0;
-  width: 100%;
-  height: 300px;
+  height: var(--auth-hero-height);
   overflow: hidden;
+  background: var(--app-bg-page);
+
+  &__scenery {
+    position: absolute;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: 80%;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+
+  &__header {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 65%;
+    background: var(--app-header-gradient);
+  }
+
+  &__brand {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + clamp(2.5rem, 7dvh, 4rem));
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--app-on-brand);
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__oval {
+    display: grid;
+    place-items: center;
+    width: clamp(3.5rem, 15vw, 5rem);
+    aspect-ratio: 2 / 1;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-size: clamp(1.1rem, 5vw, 1.6rem);
+    font-weight: 700;
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(1.1rem, 5.5vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1;
+
+    strong {
+      font-size: 1.25em;
+      font-weight: 700;
+    }
+  }
+
+  &__tagline {
+    font-size: clamp(0.6rem, 2.6vw, 0.85rem);
+    letter-spacing: 0.3em;
+    text-align: center;
+  }
+
+  &__car {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--auth-overlap) * 0.4);
+    z-index: 1;
+    width: clamp(220px, 78vw, 420px);
+    max-height: 60%;
+    object-fit: contain;
+    transform: translateX(-50%);
+  }
 }
 
-// Superficie blanca del formulario
-.background-content {
-  position: absolute;
-  top: 20rem;
-  left: -10%;
-  width: 120%;
-  min-height: 100%;
-  border-radius: 50% 50% 0 0 / var(--app-auth-curve) var(--app-auth-curve) 0 0;
+.auth-sheet {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  margin: calc(var(--auth-overlap) * -1) -10% 0;
+  padding-top: 1.5rem;
+  // Compensa el margen negativo lateral (10% del ancho del layout)
+  padding-inline: calc(10% + 2rem);
   background: var(--app-bg-page);
+  border-radius: 50% 50% 0 0 / var(--app-auth-curve) var(--app-auth-curve) 0 0;
 }
 </style>
