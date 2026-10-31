@@ -1,0 +1,50 @@
+/* Transiciones de vista: pt-{slide|fade|zoom}-{forward|back} */
+
+[class*='pt-'][class*='-enter-active'],
+[class*='pt-'][class*='-leave-active'] {
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+/* Vista saliente fuera del flujo para que se superponga con la entrante */
+.pt-leave-absolute {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* Deslizar */
+.pt-slide-forward-enter-from,
+.pt-slide-back-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.pt-slide-forward-leave-to,
+.pt-slide-back-enter-from {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+/* Desvanecer */
+.pt-fade-forward-enter-from,
+.pt-fade-forward-leave-to,
+.pt-fade-back-enter-from,
+.pt-fade-back-leave-to {
+  opacity: 0;
+}
+
+/* Zoom */
+.pt-zoom-forward-enter-from,
+.pt-zoom-back-leave-to {
+  transform: scale(0.9);
+  opacity: 0;
+}
+
+.pt-zoom-forward-leave-to,
+.pt-zoom-back-enter-from {
+  transform: scale(1.1);
+  opacity: 0;
+}

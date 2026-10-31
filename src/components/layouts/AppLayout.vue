@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { kPage, kNavbar, kTabbar, kTabbarLink, kToolbarPane } from 'konsta/vue'
 import { House, CreditCard, FileText, Settings } from 'lucide-vue-next'
 import { routesNames } from '@/router/routesNames'
+import { usePageTransition, type TransitionDirection } from '@/composables/usePageTransition'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,7 +20,9 @@ const tabSelected = computed(() => {
   return tabs.find((t) => t.name === route.name)
 })
 
-const transitionName = ref('slide-left')
+const { transitionName } = usePageTransition()
+const direction = ref<TransitionDirection>('forward')
+const tabTransitionName = computed(() => transitionName(direction.value))
 
 // Se ejecuta antes del render para que la dirección esté lista cuando inicie la transición
 watch(
@@ -28,7 +31,7 @@ watch(
     const toIndex = tabs.findIndex((t) => t.name === to)
     const fromIndex = tabs.findIndex((t) => t.name === from)
     if (toIndex === -1 || fromIndex === -1) return
-    transitionName.value = toIndex > fromIndex ? 'slide-left' : 'slide-right'
+    direction.value = toIndex > fromIndex ? 'forward' : 'back'
   },
   { flush: 'pre' },
 )
@@ -104,41 +107,13 @@ function onTouchEnd(e: TouchEvent) {
 
     <div class="relative mb-safe-23! overflow-x-clip">
       <RouterView v-slot="{ Component }">
-        <Transition :name="transitionName">
+        <Transition
+          :name="tabTransitionName"
+          :leave-active-class="`${tabTransitionName}-leave-active pt-leave-absolute`"
+        >
           <component :is="Component" :key="route.name" />
         </Transition>
       </RouterView>
     </div>
   </kPage>
 </template>
-
-<style scoped>
-.slide-left-enter-active,
-.slide-left-leave-active,
-.slide-right-enter-active,
-.slide-right-leave-active {
-  transition:
-    transform 0.3s ease,
-    opacity 0.3s ease;
-}
-
-.slide-left-leave-active,
-.slide-right-leave-active {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-}
-
-.slide-left-enter-from,
-.slide-right-leave-to {
-  transform: translateX(100%);
-  opacity: 0;
-}
-
-.slide-left-leave-to,
-.slide-right-enter-from {
-  transform: translateX(-100%);
-  opacity: 0;
-}
-</style>

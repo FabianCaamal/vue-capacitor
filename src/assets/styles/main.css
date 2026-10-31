@@ -2,3 +2,4 @@
 @import 'konsta/vue/theme.css';
 @import './tokens.css';
 @import './theme.css';
+@import './transitions.css';
