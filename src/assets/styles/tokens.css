@@ -50,6 +50,10 @@
   --app-check: #16a34a;
   --app-check-soft: #bbf7d0;
 
+  /* Skeletons */
+  --app-skeleton-base: #e6ebf5;
+  --app-skeleton-shine: #f5f8fd;
+
   /* Tipografía */
   --app-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -97,4 +101,8 @@
   --app-success-soft: #0f2e22;
   --app-check: #4ade80;
   --app-check-soft: #123524;
+
+  /* Skeletons */
+  --app-skeleton-base: #26282f;
+  --app-skeleton-shine: #34373f;
 }

@@ -24,10 +24,10 @@ onMounted(() => {
       <kCard>
         <div class="space-y-5">
           <div>
-            <p class="text-[13px] font-semibold tracking-[0.14em] uppercase">Saldo actual</p>
+            <p class="text-xs font-semibold tracking-[0.14em] uppercase">Saldo actual</p>
 
             <div class="mt-2 flex items-end gap-2 text-primary">
-              <span class="text-[30px] leading-none font-extrabold sm:text-[34px]y">
+              <span class="text-3xl leading-none font-extrabold sm:text-4xl">
                 {{ accountStore.summary.currentBalance }}
               </span>
               <span class="pb-1 text-xl leading-none font-extrabold">{{
@@ -35,7 +35,7 @@ onMounted(() => {
               }}</span>
             </div>
 
-            <p class="mt-3 text-[17px] leading-6 font-medium">Progreso de tu financiamiento</p>
+            <p class="mt-3 text-lg leading-6 font-medium">Progreso de tu financiamiento</p>
           </div>
 
           <div class="flex items-center gap-3">
@@ -45,7 +45,7 @@ onMounted(() => {
                 :style="{ width: `${progressPercent}%` }"
               />
             </div>
-            <span class="min-w-12 text-right text-[18px] font-extrabold text-primary">
+            <span class="min-w-12 text-right text-lg font-extrabold text-primary">
               {{ progressPercent }}%
             </span>
           </div>
@@ -54,15 +54,15 @@ onMounted(() => {
 
           <div class="grid grid-cols-2 gap-4">
             <div class="pr-4 relative hairline-r">
-              <p class="text-[15px] font-medium">Total pagado</p>
-              <p class="mt-1 text-[28px] leading-none font-extrabold text-primary sm:text-[30px]">
+              <p class="text-base font-medium">Total pagado</p>
+              <p class="mt-1 text-2xl leading-none font-extrabold text-primary sm:text-3xl">
                 {{ accountStore.summary.paidTotal }}
               </p>
             </div>
 
             <div class="pl-4">
-              <p class="text-[15px] font-medium">Total del plan</p>
-              <p class="mt-1 text-[28px] leading-none font-extrabold text-primary sm:text-[30px]">
+              <p class="text-base font-medium">Total del plan</p>
+              <p class="mt-1 text-2xl leading-none font-extrabold text-primary sm:text-3xl">
                 {{ accountStore.summary.planTotal }}
               </p>
             </div>
