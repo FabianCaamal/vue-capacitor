@@ -7,7 +7,7 @@ export function useTabTransition(tabs: AppTab[]) {
   const route = useRoute()
   const { transitionName } = usePageTransition()
   const direction = ref<TransitionDirection>('forward')
-  const tabTransitionName = computed(() => transitionName(direction.value))
+  const tabTransitionName = computed(() => transitionName(direction.value, 'slide'))
 
   // Se ejecuta antes del render para que la dirección esté lista cuando inicie la transición
   watch(

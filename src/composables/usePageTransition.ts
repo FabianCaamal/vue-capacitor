@@ -15,8 +15,10 @@ export function usePageTransition() {
   const { pageTransition } = storeToRefs(preferencesStore)
 
   // Los estilos de cada nombre viven en assets/styles/transitions.css
-  const transitionName = (direction: TransitionDirection) =>
-    `pt-${pageTransition.value}-${direction}`
+  const transitionName = (
+    direction: TransitionDirection,
+    transition: PageTransition = pageTransition.value,
+  ) => `pt-${transition}-${direction}`
 
   return { pageTransition, transitionName }
 }

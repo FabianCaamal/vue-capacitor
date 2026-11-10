@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { kPage, kNavbar } from 'konsta/vue'
 import { House, CreditCard, FileText, Settings } from 'lucide-vue-next'
 import type { AppTab } from '@/models/AppTab.js'
-import { usePreferencesStore } from '@/stores/preferences.store'
 import { useTabTransition } from '@/composables/useTabTransition'
 import { useSwipeTabs } from '@/composables/useSwipeTabs'
 import { routesNames } from '@/router/routesNames'
@@ -20,16 +19,8 @@ const appTabs: AppTab[] = [
 const route = useRoute()
 const { tabTransitionName } = useTabTransition(appTabs)
 const { onTouchStart, onTouchEnd, onTouchCancel } = useSwipeTabs(appTabs)
-const preferencesStore = usePreferencesStore()
 
 const tabSelected = computed(() => appTabs.find((t) => t.name === route.name))
-
-onMounted(() => {
-  setTimeout(() => preferencesStore.setPageTransition('slide'), 1_000)
-})
-onUnmounted(() => {
-  preferencesStore.setPageTransition('zoom')
-})
 </script>
 
 <template>

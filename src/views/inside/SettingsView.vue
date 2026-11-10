@@ -19,7 +19,6 @@ const darkMode = computed({
 })
 
 function handleLogout() {
-  preferencesStore.setPageTransition('zoom')
   authStore.logout()
   router.push({ name: routesNames.login })
 }
