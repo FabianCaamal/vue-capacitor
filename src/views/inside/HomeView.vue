@@ -3,12 +3,14 @@ import { onMounted } from 'vue'
 import { kCard } from 'konsta/vue'
 import { Motion } from 'motion-v'
 import { CreditCard, CalendarDays, FileText } from 'lucide-vue-next'
-import { useContractStore } from '@/stores/contract.store'
 
 import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
+import { useAuthStore } from '@/stores/auth.store'
+import { useContractStore } from '@/stores/contract.store'
 
 const contractStore = useContractStore()
+const authStore = useAuthStore()
 
 const actions = [
   { label: 'Mis pagos', icon: CreditCard, route: '/payments' },
@@ -47,7 +49,7 @@ onMounted(() => {
 
         <div class="mt-5.5">
           <h1 class="m-0 text-3xl leading-[1.2] font-[750]">
-            Hola, {{ contractStore.customerName || '...' }}
+            Hola, {{ authStore.username || '...' }}
           </h1>
           <p class="mt-0.5 text-sm leading-4 opacity-90">
             Aquí está la información<br />

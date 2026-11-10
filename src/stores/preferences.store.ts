@@ -7,6 +7,7 @@ interface PreferencesState {
   language: string
   onboardingCompleted: boolean
   pageTransition: PageTransition
+  biometricEnabled: boolean
 }
 
 export const usePreferencesStore = defineStore('preferences', {
@@ -15,6 +16,7 @@ export const usePreferencesStore = defineStore('preferences', {
     language: 'es',
     onboardingCompleted: false,
     pageTransition: 'zoom',
+    biometricEnabled: false,
   }),
   persist: true,
   actions: {
@@ -23,6 +25,9 @@ export const usePreferencesStore = defineStore('preferences', {
     },
     setPageTransition(pageTransition: PageTransition) {
       this.pageTransition = pageTransition
+    },
+    setBiometricEnabled(enabled: boolean) {
+      this.biometricEnabled = enabled
     },
     completeOnboarding() {
       this.onboardingCompleted = true

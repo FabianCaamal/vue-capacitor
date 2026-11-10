@@ -23,6 +23,7 @@
     "@capacitor/privacy-screen": "^2.0.1",
     "@capacitor/push-notifications": "^8.1.3",
     "@capacitor/splash-screen": "^8.0.2",
+    "@capgo/capacitor-native-biometric": "^8.9.1",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.21.0",
     "konsta": "^5.5.0",
