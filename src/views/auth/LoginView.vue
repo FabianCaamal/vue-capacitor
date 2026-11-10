@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { kBlockFooter, kCheckbox, kPreloader } from 'konsta/vue'
 import { ArrowRight, Check, Lock, User } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
-import { TextInput } from '@/components/core'
+import { PasswordInput, TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -18,9 +18,13 @@ const isSuccess = ref(false)
 const form = ref({
   username: '',
   password: '',
+  captcha: false,
 })
 
-const disabled = computed(() => !form.value.username || !form.value.password || isLoading.value)
+const disabled = computed(() => {
+  const { username, password, captcha } = form.value
+  return !username || !password || !captcha || isLoading.value
+})
 
 async function handleLogin() {
   try {
@@ -70,13 +74,13 @@ async function handleLogin() {
     </Motion>
   </Motion>
 
-  <div v-else class="mb-10">
-    <div class="mb-8">
+  <div v-else class="mb-4">
+    <div class="mb-6">
       <h1 class="text-4xl font-bold text-fg">¡Bienvenido!</h1>
       <p class="text-fg-muted">Accede a tu cuenta para continuar</p>
     </div>
 
-    <form class="flex flex-col gap-4 w-full mb-4" @submit.prevent="handleLogin">
+    <form class="flex flex-col gap-3 w-full mb-4" @submit.prevent="handleLogin">
       <TextInput
         v-model="form.username"
         :icon="User"
@@ -84,17 +88,19 @@ async function handleLogin() {
         placeholder="Ingresa tu nombre de usuario"
       />
 
-      <TextInput
+      <PasswordInput
         v-model="form.password"
         :icon="Lock"
         label="Contraseña"
         placeholder="Ingresa tu contraseña"
-        type="password"
       />
 
-      <div class="border border-line-soft bg-surface-muted rounded-xl p-4">
+      <div
+        class="border border-line-soft bg-surface-muted rounded-xl p-4"
+        @click="form.captcha = !form.captcha"
+      >
         <div class="flex items-center gap-4">
-          <kCheckbox component="div" name="demo-media-checkbox" />
+          <kCheckbox component="div" name="demo-media-checkbox" :checked="form.captcha" />
 
           <span class="text-fg-muted">No soy un robot</span>
         </div>

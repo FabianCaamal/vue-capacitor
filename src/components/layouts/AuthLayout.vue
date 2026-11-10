@@ -26,7 +26,7 @@ import carImg from '@/assets/images/car.png'
 
     <!-- Hoja blanca con el contenido; crece con el formulario -->
     <main class="auth-sheet pb-safe-10">
-      <div class="mx-auto w-full max-w-xl">
+      <div class="mx-auto w-full max-w-xl h-full">
         <RouterView />
       </div>
     </main>
@@ -35,15 +35,17 @@ import carImg from '@/assets/images/car.png'
 
 <style lang="scss">
 .auth-layout {
-  --auth-hero-height: clamp(280px, 45dvh, 460px);
+  --auth-hero-height: clamp(240px, 38dvh, 460px);
   --auth-overlap: clamp(2rem, 8vw, 3.5rem);
 
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100dvh;
   min-height: 100dvh;
   overflow-x: hidden;
+  overflow-y: auto;
   background: var(--app-bg-page);
   isolation: isolate;
 }
@@ -136,7 +138,7 @@ import carImg from '@/assets/images/car.png'
 .auth-sheet {
   position: relative;
   z-index: 3;
-  flex: 1;
+  flex: 1 0 auto;
   margin: calc(var(--auth-overlap) * -1) -10% 0;
   padding-top: 1.5rem;
   // Compensa el margen negativo lateral (10% del ancho del layout)

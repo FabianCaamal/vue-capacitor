@@ -23,6 +23,12 @@ export const routes = [
         component: Views.RegisterView,
         meta: { title: 'Registrarse' },
       },
+      {
+        path: 'biometricos',
+        name: routesNames.loginBiometric,
+        component: Views.LoginBiometricView,
+        meta: { title: 'Biométrico' },
+      },
     ],
   },
   {
