@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { authService } from '@/services/authService'
+import { loadSessionData, resetSessionData } from '@/stores/session'
 
 interface AuthState {
   isAuthenticated: boolean
@@ -21,11 +22,14 @@ export const useAuthStore = defineStore('auth', {
       const response = await authService.login(username, password)
       this.username = response.username
       this.isAuthenticated = true
+      // Sin await: las vistas muestran "Cargando..." mientras llegan los datos
+      void loadSessionData(true)
     },
     logout() {
       this.isAuthenticated = false
       this.username = ''
       this.password = ''
+      resetSessionData()
     },
   },
 })

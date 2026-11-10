@@ -18,7 +18,7 @@ export const routes = [
         meta: { title: 'Iniciar sesión' },
       },
       {
-        path: 'register',
+        path: 'registro',
         name: routesNames.register,
         component: Views.RegisterView,
         meta: { title: 'Registrarse' },
@@ -28,27 +28,28 @@ export const routes = [
   {
     path: '/',
     component: () => import('@/components/layouts/AppLayout.vue'),
+    redirect: { name: routesNames.home },
     children: [
       {
-        path: '',
+        path: 'inicio',
         name: routesNames.home,
         component: Views.HomeView,
         meta: { title: 'Mi aplicación' },
       },
       {
-        path: 'my-payments',
+        path: 'mis-pagos',
         name: routesNames.myPayments,
         component: Views.MyPaymentsView,
         meta: { title: 'Mis pagos' },
       },
       {
-        path: 'account-status',
+        path: 'estado-cuenta',
         name: routesNames.accountStatus,
         component: Views.AccountStatusView,
         meta: { title: 'Estado de la cuenta' },
       },
       {
-        path: 'settings',
+        path: 'ajustes',
         name: routesNames.settings,
         component: Views.SettingsView,
         meta: { title: 'Configuración' },

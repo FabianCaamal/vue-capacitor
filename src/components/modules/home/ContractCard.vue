@@ -1,14 +1,7 @@
 <script setup lang="ts">
+import type { Contract } from '@/models/Contract'
 import { kCard } from 'konsta/vue'
 import { Copy } from 'lucide-vue-next'
-
-interface Contract {
-  number: string
-  status: string
-  balance: string
-  nextPayment: string
-  paymentAmount: string
-}
 
 const props = defineProps<{
   contract: Contract

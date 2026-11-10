@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted } from 'vue'
 import { kCard } from 'konsta/vue'
 import { CreditCard, CalendarDays, FileText } from 'lucide-vue-next'
-import ContractCard from '@/components/modules/home/ContractCard.vue'
+import { useContractStore } from '@/stores/contract.store'
 
-const contract = ref({
-  number: 'JF-2324-09123',
-  status: 'Activo',
-  balance: '$185,320 MXN',
-  nextPayment: '15 Nov 2024',
-  paymentAmount: '$5,200 MXN',
-})
+import ContractCard from '@/components/modules/home/ContractCard.vue'
+import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
+
+const contractStore = useContractStore()
 
 const actions = [
   { label: 'Mis pagos', icon: CreditCard, route: '/payments' },
@@ -21,6 +18,10 @@ const actions = [
     route: '/account-statement',
   },
 ]
+
+onMounted(() => {
+  contractStore.load().catch(() => {})
+})
 </script>
 
 <template>
@@ -44,7 +45,9 @@ const actions = [
         </div>
 
         <div class="mt-5.5">
-          <h1 class="m-0 text-3xl leading-[1.2] font-[750]">Hola, Carlos</h1>
+          <h1 class="m-0 text-3xl leading-[1.2] font-[750]">
+            Hola, {{ contractStore.customerName || '...' }}
+          </h1>
           <p class="mt-0.5 text-sm leading-4 opacity-90">
             Aquí está la información<br />
             de tu contrato.
@@ -54,23 +57,29 @@ const actions = [
     </section>
 
     <section class="relative -top-8 z-4 mx-auto w-full max-w-3xl px-safe-2 pb-6">
-      <ContractCard :contract="contract" />
+      <template v-if="contractStore.isLoading">
+        <HomeSkeletonLoader />
+      </template>
 
-      <section class="mt-3 grid grid-cols-3 gap-1">
-        <template v-for="action in actions" :key="action.route">
-          <kCard class="mx-safe-2!">
-            <div class="flex flex-col items-center justify-center gap-1">
-              <div
-                class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
-              >
-                <component :is="action.icon" :size="20" />
+      <template v-else>
+        <ContractCard :contract="contractStore.contract" />
+
+        <section class="mt-3 grid grid-cols-3 gap-1">
+          <template v-for="action in actions" :key="action.route">
+            <kCard class="mx-safe-2!">
+              <div class="flex flex-col items-center justify-center gap-1">
+                <div
+                  class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
+                >
+                  <component :is="action.icon" :size="20" />
+                </div>
+
+                <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
               </div>
-
-              <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
-            </div>
-          </kCard>
-        </template>
-      </section>
+            </kCard>
+          </template>
+        </section>
+      </template>
     </section>
   </div>
 </template>
