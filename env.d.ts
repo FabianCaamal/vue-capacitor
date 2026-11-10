@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 
-declare const __APP_VERSION__: string;
+declare const __APP_VERSION__: string
 
 interface ImportMetaEnv {
-  readonly VITE_PREFIX: string;
-  readonly VITE_PRODUCTION: "true" | "false";
+  readonly VITE_PREFIX: string
+  readonly VITE_PRODUCTION: 'true' | 'false'
 
-  readonly VITE_BASE_API: string;
+  readonly VITE_BASE_API: string
 }

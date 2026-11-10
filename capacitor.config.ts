@@ -1,17 +1,17 @@
-import type { CapacitorConfig } from "@capacitor/cli";
+import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: "com.autofinanciamiento.app",
-  appName: "Hyundai-contigo",
-  webDir: "dist",
+  appId: 'com.autofinanciamiento.app',
+  appName: 'Hyundai-contigo',
+  webDir: 'dist',
   plugins: {
     SplashScreen: {
       launchShowDuration: 0,
       launchAutoHide: false,
-      backgroundColor: "#0f172a",
+      backgroundColor: '#0f172a',
       showSpinner: false,
     },
   },
-};
+}
 
-export default config;
+export default config

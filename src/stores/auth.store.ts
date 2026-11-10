@@ -13,6 +13,7 @@ export const useAuthStore = defineStore('auth', {
     username: '',
     password: '',
   }),
+  persist: import.meta.env.VITE_PERSIST === 'true',
   // La contraseña solo vive en memoria: no se escribe en el almacenamiento local
   actions: {
     // Validación temporal: sustituir por la autenticación real cuando exista el backend
