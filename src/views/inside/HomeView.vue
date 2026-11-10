@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { kCard } from 'konsta/vue'
+import { Motion } from 'motion-v'
 import { CreditCard, CalendarDays, FileText } from 'lucide-vue-next'
 import { useContractStore } from '@/stores/contract.store'
 
@@ -62,21 +63,33 @@ onMounted(() => {
       </template>
 
       <template v-else>
-        <ContractCard :contract="contractStore.contract" />
+        <Motion
+          :initial="{ opacity: 0, y: 16 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :transition="{ duration: 0.4, delay: 0 }"
+        >
+          <ContractCard :contract="contractStore.contract" />
+        </Motion>
 
         <section class="mt-3 grid grid-cols-3 gap-1">
-          <template v-for="action in actions" :key="action.route">
-            <kCard class="mx-safe-2!">
-              <div class="flex flex-col items-center justify-center gap-1">
-                <div
-                  class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
-                >
-                  <component :is="action.icon" :size="20" />
-                </div>
+          <template v-for="(action, index) in actions" :key="action.route">
+            <Motion
+              :initial="{ opacity: 0, y: 16 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.4, delay: 0.1 + index * 0.08 }"
+            >
+              <kCard class="mx-safe-2!">
+                <div class="flex flex-col items-center justify-center gap-1">
+                  <div
+                    class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
+                  >
+                    <component :is="action.icon" :size="20" />
+                  </div>
 
-                <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
-              </div>
-            </kCard>
+                  <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
+                </div>
+              </kCard>
+            </Motion>
           </template>
         </section>
       </template>

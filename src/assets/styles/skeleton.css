@@ -5,6 +5,10 @@
  */
 
 @keyframes skeleton-shimmer {
+  from {
+    background-position-x: 200%;
+  }
+
   to {
     background-position-x: -200%;
   }
@@ -19,7 +23,8 @@
     transparent 70%
   );
   background-size: 200% 100%;
-  background-position-x: 100%;
+  background-repeat: no-repeat;
+  background-position-x: 200%;
   animation: skeleton-shimmer 1.4s linear infinite;
   border-radius: 0.375rem;
 }
