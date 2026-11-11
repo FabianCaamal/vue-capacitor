@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import type { Contract } from '@/models/Contract'
 import { kCard } from 'konsta/vue'
 import { Copy } from 'lucide-vue-next'
+import type { Contract } from '@/models/Contract'
+import { clipboardService } from '@/native/clipboard.native'
 
-const props = defineProps<{
-  contract: Contract
-}>()
+const props = defineProps<{ contract: Contract }>()
 
 const copyContract = async () => {
-  await navigator.clipboard.writeText(props.contract.number)
+  clipboardService.writeToClipboard(props.contract.number)
 }
 </script>
 

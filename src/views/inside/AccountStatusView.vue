@@ -89,12 +89,23 @@ onMounted(() => {
             v-for="payment in accountStore.movements"
             :key="payment.id"
             :title="payment.title"
-            :footer="payment.date"
-            :after="payment.amount"
           >
             <template #media>
               <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
                 <CheckIcon class="w-4 h-4 text-check" />
+              </div>
+            </template>
+
+            <template #after>
+              <div class="text-green-600 font-bold">
+                <span>{{ payment.amount }}</span>
+              </div>
+            </template>
+
+            <template #footer>
+              <div class="flex justify-between">
+                <span>{{ payment.date }}</span>
+                <span>{{ payment.balance }}</span>
               </div>
             </template>
           </kListItem>
