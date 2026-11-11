@@ -25,7 +25,6 @@ export const usePaymentsStore = defineStore('payments', {
     },
   }),
   actions: {
-    // Reutiliza la petición en curso y no vuelve a consultar si ya hay datos (salvo force)
     load(force = false) {
       if (pending) return pending
       if (this.isLoaded && !force) return Promise.resolve()

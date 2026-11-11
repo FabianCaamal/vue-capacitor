@@ -73,7 +73,7 @@ onMounted(() => {
           <ContractCard :contract="contractStore.contract" />
         </Motion>
 
-        <section class="mt-3 grid grid-cols-3 gap-1">
+        <section class="mt-3 grid grid-cols-3">
           <template v-for="(action, index) in actions" :key="action.route">
             <Motion
               :initial="{ opacity: 0, y: 16 }"

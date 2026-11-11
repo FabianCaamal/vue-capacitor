@@ -1,5 +1,4 @@
 import { computed, onScopeDispose, ref, watchEffect } from 'vue'
-
 import { usePreferencesStore } from '@/stores/preferences.store'
 
 export function useTheme() {

@@ -9,7 +9,6 @@ export const privacyService = {
     await PrivacyScreen.enable({
       android: {
         preventScreenshots: true,
-        // 'none' evita que el aviso de privacidad se superponga al diálogo biométrico
         privacyModeOnActivityHidden: 'none',
       },
     })

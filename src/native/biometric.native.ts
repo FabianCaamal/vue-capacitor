@@ -16,7 +16,6 @@ const kindByBiometryType: Record<BiometryType, BiometricKind> = {
 }
 
 export const biometricService = {
-  // Tipo de biometría del dispositivo; solo para mostrar en la UI, la disponibilidad se decide con isAvailable()
   async getKind(): Promise<BiometricKind> {
     if (!Capacitor.isNativePlatform()) return 'none'
 

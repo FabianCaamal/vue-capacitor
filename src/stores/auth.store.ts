@@ -13,7 +13,7 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: false,
     username: '',
   }),
-  // persist: import.meta.env.VITE_PERSIST === 'true',
+  persist: import.meta.env.VITE_PERSIST === 'true',
   actions: {
     async login(username: string, password: string) {
       const response = await authService.login(username, password)

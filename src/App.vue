@@ -9,11 +9,11 @@ import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePreferencesStore } from '@/stores/preferences.store'
 
-const { isDark } = useTheme()
-const { transitionName } = usePageTransition()
 const router = useRouter()
 const authStore = useAuthStore()
 const preferences = usePreferencesStore()
+const { isDark } = useTheme()
+const { transitionName } = usePageTransition()
 
 onMounted(async () => {
   if (preferences.biometricEnabled || authStore.isAuthenticated) {
