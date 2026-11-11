@@ -59,3 +59,21 @@ make sync-ios build + pnpm cap sync ios
 make sync build + sync de android e ios
 make android sync android + abre Android Studio
 make ios sync iOS + abre Xcode
+
+## Visor de estado de cuenta
+
+El botón «Ver estado de cuenta» abre una pantalla completa con un PDF de ejemplo
+desde `src/data/CURP.pdf`. El icono de carpeta permite probar otro PDF o un
+archivo Excel `.xlsx` local; los archivos se procesan en el dispositivo y no
+se envían a un servicio externo. El visor PDF permite cambiar de página y el
+visor Excel permite cambiar de hoja y consultar las filas por páginas.
+
+La vista Excel muestra valores de celdas, no reproduce todo el formato de Excel
+ni recalcula fórmulas. Los archivos `.xls`, los documentos protegidos y la
+descarga desde una API aún no están implementados. Cuando se defina el origen
+real, hay que sustituir el ejemplo por el documento obtenido de forma segura.
+
+**Antes de distribuir la aplicación**, reemplaza el PDF de ejemplo por uno sin
+datos personales: Vite lo incluye en la compilación y Capacitor lo empaqueta en
+la aplicación. Para probar cambios nativos, ejecuta `make sync-android` o
+`make sync-ios` y verifica la visualización en cada plataforma.

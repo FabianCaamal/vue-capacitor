@@ -32,6 +32,12 @@ export const routes = [
     ],
   },
   {
+    path: '/estado-cuenta/documento',
+    name: routesNames.accountStatementDocument,
+    component: Views.AccountStatementDocumentView,
+    meta: { title: 'Estado de cuenta' },
+  },
+  {
     path: '/',
     component: () => import('@/components/layouts/AppLayout.vue'),
     redirect: { name: routesNames.home },

@@ -6,5 +6,6 @@ export const routesNames = {
   home: 'home',
   myPayments: 'myPayments',
   accountStatus: 'accountStatus',
+  accountStatementDocument: 'accountStatementDocument',
   settings: 'settings',
 }

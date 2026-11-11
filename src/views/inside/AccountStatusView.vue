@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { Motion } from 'motion-v'
 import { kBlock, kBlockTitle, kButton, kCard, kList, kListItem } from 'konsta/vue'
-import { CheckIcon, Download } from 'lucide-vue-next'
+import { CheckIcon, FileText } from 'lucide-vue-next'
 import { useAccountStatementStore } from '@/stores/accountStatement.store'
 import AccountSkeletonLoader from '@/components/modules/accountStatus/AccountSkeletonLoader.vue'
+import { routesNames } from '@/router/routesNames'
 
+const router = useRouter()
 const accountStore = useAccountStatementStore()
 
 const progressPercent = computed(() => Math.round((accountStore.summary?.progress ?? 0) * 100))
+
+const clickAccountStatement = () => {
+  router.push({ name: routesNames.accountStatementDocument })
+}
 
 onMounted(() => {
   accountStore.load().catch(() => {})
@@ -118,9 +125,9 @@ onMounted(() => {
         :transition="{ duration: 0.4, delay: 0.2 }"
       >
         <kBlock>
-          <kButton large rounded>
-            <Download class="h-5 w-5 mr-3" />
-            <span>Descargar estado de cuenta</span>
+          <kButton large rounded @click="clickAccountStatement">
+            <FileText class="h-5 w-5 mr-3" />
+            <span>Ver estado de cuenta</span>
           </kButton>
         </kBlock>
       </Motion>
