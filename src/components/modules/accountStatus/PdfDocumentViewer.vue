@@ -115,28 +115,30 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <div
-      v-if="document"
-      class="flex items-center justify-center gap-4 border-b border-(--app-line) p-2"
-    >
-      <button
-        type="button"
-        class="p-2 text-(--app-accent) disabled:opacity-40"
-        :disabled="pageNumber <= 1"
-        @click="pageNumber--"
-      >
-        Anterior
-      </button>
-      <span>Página {{ pageNumber }} de {{ document.numPages }}</span>
-      <button
-        type="button"
-        class="p-2 text-(--app-accent) disabled:opacity-40"
-        :disabled="pageNumber >= document.numPages"
-        @click="pageNumber++"
-      >
-        Siguiente
-      </button>
-    </div>
+    <template v-if="document">
+      <div class="flex items-center justify-center gap-4 border-b border-(--app-line) p-2">
+        <button
+          type="button"
+          class="p-2 text-(--app-accent) disabled:opacity-40"
+          :disabled="pageNumber <= 1"
+          @click="pageNumber--"
+        >
+          Anterior
+        </button>
+
+        <span>Página {{ pageNumber }} de {{ document.numPages }}</span>
+
+        <button
+          type="button"
+          class="p-2 text-(--app-accent) disabled:opacity-40"
+          :disabled="pageNumber >= document.numPages"
+          @click="pageNumber++"
+        >
+          Siguiente
+        </button>
+      </div>
+    </template>
+
     <div class="min-h-0 flex-1 overflow-auto bg-(--app-surface-muted)">
       <p v-if="loading" class="p-4" role="status">Cargando PDF...</p>
       <p v-if="error" class="p-4 text-red-600" role="alert">{{ error }}</p>
