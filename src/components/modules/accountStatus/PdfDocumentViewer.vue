@@ -116,7 +116,10 @@ onBeforeUnmount(() => {
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <template v-if="document">
-      <div class="flex items-center justify-center gap-4 border-b border-(--app-line) p-2">
+      <div
+        v-if="document.numPages > 1"
+        class="flex items-center justify-center gap-4 border-b border-(--app-line) p-2"
+      >
         <button
           type="button"
           class="p-2 text-(--app-accent) disabled:opacity-40"
@@ -139,10 +142,10 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
-    <div class="min-h-0 flex-1 overflow-auto bg-(--app-surface-muted)">
+    <div class="min-h-0 flex-1 overflow-auto">
       <p v-if="loading" class="p-4" role="status">Cargando PDF...</p>
       <p v-if="error" class="p-4 text-red-600" role="alert">{{ error }}</p>
-      <div ref="container" class="mx-auto w-full max-w-4xl">
+      <div ref="container" class="mx-auto w-full max-w-4xl mt-4">
         <canvas ref="canvas" class="block" aria-label="Página del documento PDF" />
       </div>
     </div>

@@ -1,23 +1,20 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
-import { useRouter } from 'vue-router'
-import { ChevronLeftIcon, Download, EllipsisVertical, Share2 } from 'lucide-vue-next'
-import { kLink, kList, kListItem, kNavbar, kPage, kPopover } from 'konsta/vue'
+import { Download, EllipsisVertical, Share2 } from 'lucide-vue-next'
+import { kLink, kList, kListItem, kNavbar, kNavbarBackLink, kPage, kPopover } from 'konsta/vue'
 
-import { routesNames } from '@/router/routesNames'
 import PdfDocumentViewer from '@/components/modules/accountStatus/PdfDocumentViewer.vue'
 import SpreadsheetViewer from '@/components/modules/accountStatus/SpreadsheetViewer.vue'
 import samplePdfUrl from '@/data/Google.pdf?url'
 
-const router = useRouter()
+const viewerKey = ref(0)
+const popoverOpened = ref(false)
+const selectionError = ref(false)
+const popoverTargetRef = ref<HTMLElement>()
+const documentName = ref('16 de junio, 2024')
 const documentType = ref<'pdf' | 'xlsx'>('pdf')
 const documentSource = shallowRef<string | File>(samplePdfUrl)
 const spreadsheetFile = shallowRef<File | null>(null)
-const documentName = ref('16 de junio, 2024')
-const selectionError = ref(false)
-const viewerKey = ref(0)
-const popoverTargetRef = ref<HTMLElement>()
-const popoverOpened = ref(false)
 
 const openPopover = (targetRef: HTMLElement) => {
   popoverTargetRef.value = targetRef
@@ -34,13 +31,11 @@ const popoverItems = [
   <kPage>
     <kNavbar title="Estado de cuenta" :subtitle="documentName" class="top-0 sticky">
       <template #left>
-        <kLink navbar @click="router.push({ name: routesNames.accountStatus })">
-          <ChevronLeftIcon />
-        </kLink>
+        <kNavbarBackLink text="Back" @click="() => $router.back()" />
       </template>
 
       <template #right>
-        <kLink navbar class="popover-navbar-link" @click="openPopover($event.currentTarget)">
+        <kLink icon-only @click="openPopover($event.currentTarget)">
           <EllipsisVertical />
         </kLink>
       </template>
