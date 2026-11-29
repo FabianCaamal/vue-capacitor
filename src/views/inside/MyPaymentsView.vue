@@ -83,7 +83,7 @@ onMounted(() => {
           >
             <template #media>
               <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
-                <CheckIcon class="w-4 h-4 text-check" />
+                <CheckIcon class="w-4 h-4 text-white" />
               </div>
             </template>
           </kListItem>
