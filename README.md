@@ -47,6 +47,30 @@ pnpm build
 pnpm test:unit
 ```
 
+## CAPTCHA en el inicio de sesión
+
+El formulario usa el widget de Cloudflare Turnstile, sin librerías adicionales.
+Para probarlo, añade a `.env.local` la clave pública de prueba de Cloudflare:
+
+```sh
+VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+```
+
+Reinicia Vite después de cambiarla. Esta clave siempre supera el desafío y es
+solo para pruebas. Para un widget real, crea uno en Cloudflare y configura su
+sitekey pública y sus dominios autorizados. No incluyas la clave secreta en
+variables `VITE_` ni en la aplicación.
+
+**Esto todavía no protege el inicio de sesión:** la autenticación sigue siendo
+simulada y el token no se envía ni se valida en un servidor. Al integrar la API,
+envía el token junto con las credenciales y exige que el servidor lo verifique
+con [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+antes de autenticar. Valida también el origen esperado y rechaza tokens inválidos
+o expirados. La verificación biométrica actual también es simulada.
+
+Para Android e iOS, configura los orígenes correspondientes y verifica el widget
+en dispositivos reales siguiendo las [indicaciones para WebView](https://developers.cloudflare.com/turnstile/get-started/mobile-implementation/).
+
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh

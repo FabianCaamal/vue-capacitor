@@ -1,32 +1,38 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { kBlockFooter, kCheckbox, kPreloader } from 'konsta/vue'
+import { kBlockFooter, kPreloader } from 'konsta/vue'
 import { ArrowRight, Check, Lock, User } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
 import { PasswordInput, TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
+import TurnstileWidget from '@/components/core/TurnstileWidget.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
 
 const SUCCESS_DISPLAY_MS = 1600
+const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
 
 const isLoading = ref(false)
 const isSuccess = ref(false)
+const loginError = ref('')
+const captchaToken = ref('')
+const captcha = ref<InstanceType<typeof TurnstileWidget> | null>(null)
 const form = ref({
   username: '',
   password: '',
-  captcha: false,
 })
 
 const disabled = computed(() => {
-  const { username, password, captcha } = form.value
-  return !username || !password || !captcha || isLoading.value
+  const { username, password } = form.value
+  return !username || !password || !captchaToken.value || isLoading.value
 })
 
 async function handleLogin() {
+  if (disabled.value) return
+  loginError.value = ''
   try {
     isLoading.value = true
 
@@ -34,6 +40,11 @@ async function handleLogin() {
     isSuccess.value = true
     await new Promise((resolve) => setTimeout(resolve, SUCCESS_DISPLAY_MS))
     await router.push({ name: routesNames.home })
+  } catch (error) {
+    console.error('No se pudo iniciar sesión:', error)
+    isSuccess.value = false
+    loginError.value = 'No se pudo iniciar sesión. Inténtalo de nuevo.'
+    captcha.value?.reset()
   } finally {
     isLoading.value = false
   }
@@ -95,16 +106,8 @@ async function handleLogin() {
         placeholder="Ingresa tu contraseña"
       />
 
-      <div
-        class="border border-line-soft bg-surface-muted rounded-xl p-4"
-        @click="form.captcha = !form.captcha"
-      >
-        <div class="flex items-center gap-4">
-          <kCheckbox component="div" name="demo-media-checkbox" :checked="form.captcha" />
-
-          <span class="text-fg-muted">No soy un robot</span>
-        </div>
-      </div>
+      <TurnstileWidget ref="captcha" :site-key="turnstileSiteKey" @token="captchaToken = $event" />
+      <p v-if="loginError" role="alert" class="text-sm text-fg-muted">{{ loginError }}</p>
 
       <button
         class="bg-primary text-white font-bold py-3 px-4 rounded-button"
