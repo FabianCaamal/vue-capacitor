@@ -49,5 +49,3 @@ import { DateInput, TextInput } from '@/components/core'
     </div>
   </div>
 </template>
-
-<style scoped src="./auth-form.css"></style>

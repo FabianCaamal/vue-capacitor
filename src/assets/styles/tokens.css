@@ -40,8 +40,15 @@
 
   /* Campos de formulario */
   --app-field-bg: #f1f5fb;
+  --app-field-gap: 12px;
+  --app-field-label-size: 1.125rem;
+  --app-field-input-size: 1.0625rem;
+  --app-field-border-width: 1.5px;
   --app-focus: #3b5bdb;
   --app-focus-ring: rgb(59 91 219 / 0.18);
+  --app-auth-field-height: 4rem;
+  --app-auth-radius: 0.9rem;
+  --app-auth-submit-bg: #003366;
 
   /* Estados */
   --app-success: #079b55;

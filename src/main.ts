@@ -7,6 +7,7 @@ import { privacyService } from './native/privacy.native'
 import App from './App.vue'
 import router from './router'
 import './assets/styles/main.css'
+import './assets/styles/components.scss'
 
 async function bootstrap() {
   const app = createApp(App)

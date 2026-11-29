@@ -38,6 +38,7 @@ async function handleLogin() {
 
     await authStore.login(form.value.username, form.value.password)
     isSuccess.value = true
+
     await new Promise((resolve) => setTimeout(resolve, SUCCESS_DISPLAY_MS))
     await router.push({ name: routesNames.home })
   } catch (error) {
@@ -109,11 +110,7 @@ async function handleLogin() {
       <TurnstileWidget ref="captcha" :site-key="turnstileSiteKey" @token="captchaToken = $event" />
       <p v-if="loginError" role="alert" class="text-sm text-fg-muted">{{ loginError }}</p>
 
-      <button
-        class="auth-form__submit"
-        :disabled="disabled"
-        type="submit"
-      >
+      <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">
           {{ isLoading ? 'Iniciando...' : 'Ingresar' }}
           <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
@@ -137,5 +134,3 @@ async function handleLogin() {
     </div>
   </div>
 </template>
-
-<style scoped src="./auth-form.css"></style>

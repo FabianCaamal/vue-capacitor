@@ -1,0 +1,80 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-field-gap);
+  width: 100%;
+  font-family: var(--app-font-sans);
+}
+
+.field__label {
+  font-size: var(--app-field-label-size);
+  font-weight: 700;
+  color: var(--app-fg);
+}
+
+.field__control {
+  display: flex;
+  align-items: center;
+  height: var(--app-field-height);
+  background: var(--app-field-bg);
+  border: var(--app-field-border-width) solid var(--app-line);
+  border-radius: var(--app-radius-field);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.field__icon {
+  display: grid;
+  place-items: center;
+  width: var(--app-field-height);
+  height: 100%;
+  color: var(--app-fg);
+  flex-shrink: 0;
+}
+
+.field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px 0 20px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font: inherit;
+  font-size: var(--app-field-input-size);
+  color: var(--app-fg);
+  background-color: transparent;
+  background-image: linear-gradient(var(--app-divider), var(--app-divider));
+  background-size: var(--app-field-border-width) 60%;
+  background-position: left center;
+  background-repeat: no-repeat;
+}
+
+.field__visibility-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--app-field-height);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus);
+    outline-offset: -4px;
+    border-radius: var(--app-radius-field);
+  }
+}
+
+.field__control:focus-within {
+  border-color: var(--app-focus);
+  box-shadow: 0 0 0 3px var(--app-focus-ring);
+}
+
+.field__input::placeholder {
+  color: var(--app-fg-placeholder);
+}

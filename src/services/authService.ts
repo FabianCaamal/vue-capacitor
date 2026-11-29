@@ -8,7 +8,7 @@ export const authService = {
       {
         username,
         lastLogin: new Date().toISOString(),
-        token: crypto.randomUUID(),
+        token: crypto?.randomUUID?.() ?? 'XXXXXXXXX-XXXX-XXXX',
       },
       600,
     )
