@@ -9,6 +9,7 @@ function isHorizontalGestureTarget(target: EventTarget | null) {
   let el = target instanceof HTMLElement ? target : null
   while (el) {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return true
+    if (el.hasAttribute('data-horizontal-gesture')) return true
     if (el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible') {
       return true
     }

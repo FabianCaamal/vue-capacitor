@@ -3,11 +3,11 @@ import { onMounted } from 'vue'
 import { kCard } from 'konsta/vue'
 import { Motion } from 'motion-v'
 import { CreditCard, CalendarDays, FileText } from 'lucide-vue-next'
+import { useAuthStore } from '@/stores/auth.store'
+import { useContractStore } from '@/stores/contract.store'
 
 import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
-import { useAuthStore } from '@/stores/auth.store'
-import { useContractStore } from '@/stores/contract.store'
 
 const contractStore = useContractStore()
 const authStore = useAuthStore()
@@ -73,7 +73,7 @@ onMounted(() => {
           <ContractCard :contract="contractStore.contract" />
         </Motion>
 
-        <section class="mt-3 grid grid-cols-3">
+        <section class="my-3 grid grid-cols-3">
           <template v-for="(action, index) in actions" :key="action.route">
             <Motion
               :initial="{ opacity: 0, y: 16 }"

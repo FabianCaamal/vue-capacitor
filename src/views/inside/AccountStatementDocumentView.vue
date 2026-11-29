@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
+import { useRouter } from 'vue-router'
 import { Download, EllipsisVertical, Share2 } from 'lucide-vue-next'
 import { kLink, kList, kListItem, kNavbar, kNavbarBackLink, kPage, kPopover } from 'konsta/vue'
 
 import PdfDocumentViewer from '@/components/modules/accountStatus/PdfDocumentViewer.vue'
 import SpreadsheetViewer from '@/components/modules/accountStatus/SpreadsheetViewer.vue'
 import samplePdfUrl from '@/data/Google.pdf?url'
+
+const $router = useRouter()
 
 const viewerKey = ref(0)
 const popoverOpened = ref(false)
