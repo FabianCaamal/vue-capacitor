@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { kBlockFooter, kPreloader } from 'konsta/vue'
-import { ArrowRight, Check, Lock, User } from 'lucide-vue-next'
+import { kPreloader } from 'konsta/vue'
+import { Check, Lock, User } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
 import { PasswordInput, TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
@@ -85,45 +85,43 @@ async function handleLogin() {
     </Motion>
   </Motion>
 
-  <div v-else class="mb-4">
-    <div class="mb-6">
-      <h1 class="text-4xl font-bold text-fg">¡Bienvenido!</h1>
-      <p class="text-fg-muted">Accede a tu cuenta para continuar</p>
+  <div v-else class="auth-form">
+    <div class="auth-form__intro">
+      <h1>Inicia sesión</h1>
+      <p>Consulta tu contrato y tus pagos de forma segura.</p>
     </div>
 
-    <form class="flex flex-col gap-3 w-full mb-4" @submit.prevent="handleLogin">
+    <form class="auth-form__fields" @submit.prevent="handleLogin">
       <TextInput
         v-model="form.username"
         :icon="User"
         label="Nombre de usuario"
-        placeholder="Ingresa tu nombre de usuario"
+        placeholder="Nombre de usuario"
       />
 
       <PasswordInput
         v-model="form.password"
         :icon="Lock"
         label="Contraseña"
-        placeholder="Ingresa tu contraseña"
+        placeholder="Contraseña"
       />
 
       <TurnstileWidget ref="captcha" :site-key="turnstileSiteKey" @token="captchaToken = $event" />
       <p v-if="loginError" role="alert" class="text-sm text-fg-muted">{{ loginError }}</p>
 
       <button
-        class="bg-primary text-white font-bold py-3 px-4 rounded-button"
-        :class="{ 'opacity-70 cursor-not-allowed': disabled }"
+        class="auth-form__submit"
         :disabled="disabled"
         type="submit"
       >
         <span class="flex justify-center items-center gap-2">
-          {{ isLoading ? 'Iniciando...' : 'Iniciar sesión' }}
+          {{ isLoading ? 'Iniciando...' : 'Ingresar' }}
           <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
-          <ArrowRight v-else :size="18" />
         </span>
       </button>
     </form>
 
-    <kBlockFooter class="mt-4 text-center">
+    <div class="auth-form__alternate">
       ¿No tienes cuenta?
       <button
         class="ml-1 font-semibold text-primary"
@@ -131,6 +129,13 @@ async function handleLogin() {
       >
         Regístrate
       </button>
-    </kBlockFooter>
+    </div>
+
+    <div class="auth-form__security">
+      <Lock :size="22" aria-hidden="true" />
+      <p>Tus datos están protegidos<br />con altos estándares de seguridad.</p>
+    </div>
   </div>
 </template>
+
+<style scoped src="./auth-form.css"></style>

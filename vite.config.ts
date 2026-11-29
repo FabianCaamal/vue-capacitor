@@ -8,21 +8,10 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueJsx(), vueDevTools(), tailwindcss()],
+  plugins: [vue(), vueJsx(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
 })
-
-/**
-
-@capacitor/privacy-screen
-@capacitor/push-notifications
-@capacitor/network
-@capacitor/device
-@capacitor/share
-@capacitor/splash-screen
-
- */

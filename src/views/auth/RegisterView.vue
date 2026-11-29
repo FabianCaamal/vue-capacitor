@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { kBlockFooter, kCheckbox } from 'konsta/vue'
-import { ArrowRight } from 'lucide-vue-next'
+import { kCheckbox } from 'konsta/vue'
+import { Lock } from 'lucide-vue-next'
 import { routesNames } from '@/router/routesNames'
 import { DateInput, TextInput } from '@/components/core'
 </script>
 
 <template>
-  <div class="mb-10">
-    <div class="mb-8">
-      <h1 class="text-4xl font-bold text-fg">¡Bienvenido!</h1>
-      <p class="text-fg-muted">Accede a tu cuenta para continuar</p>
+  <div class="auth-form">
+    <div class="auth-form__intro">
+      <h1>Regístrate</h1>
+      <p>Ingresa los datos de tu contrato para continuar.</p>
     </div>
 
-    <div class="flex flex-col gap-4 w-full">
-      <TextInput label="Folio de contrato" placeholder="Ingresa tu folio" />
+    <div class="auth-form__fields">
+      <TextInput label="Folio de contrato" placeholder="Folio de contrato" />
 
-      <DateInput label="Fecha de nacimiento" placeholder="Selecciona tu fecha" />
+      <DateInput label="Fecha de nacimiento" placeholder="Fecha de nacimiento (DD/MM/AAAA)" />
 
       <div class="border border-line-soft bg-surface-muted rounded-xl p-4">
         <div class="flex items-center gap-4">
@@ -26,17 +26,14 @@ import { DateInput, TextInput } from '@/components/core'
       </div>
 
       <button
-        class="bg-primary text-white font-bold py-3 px-4 rounded-button"
+        class="auth-form__submit"
         @click="$router.push({ name: routesNames.home })"
       >
-        <span class="flex justify-center items-center gap-2">
-          Registrarse
-          <ArrowRight :size="18" />
-        </span>
+        Registrarse
       </button>
     </div>
 
-    <kBlockFooter class="mt-4! text-center">
+    <div class="auth-form__alternate">
       ¿Ya tienes cuenta?
       <button
         class="ml-1 font-semibold text-primary"
@@ -44,6 +41,13 @@ import { DateInput, TextInput } from '@/components/core'
       >
         Inicia sesión
       </button>
-    </kBlockFooter>
+    </div>
+
+    <div class="auth-form__security">
+      <Lock :size="22" aria-hidden="true" />
+      <p>Tus datos están protegidos<br />con altos estándares de seguridad.</p>
+    </div>
   </div>
 </template>
+
+<style scoped src="./auth-form.css"></style>
