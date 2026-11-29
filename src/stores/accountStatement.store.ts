@@ -24,6 +24,11 @@ export const useAccountStatementStore = defineStore('accountStatement', {
       planTotal: '0',
     },
   }),
+  getters: {
+    progressPercent({ summary }: AccountStatementState): number {
+      return Math.round(summary.progress * 100)
+    },
+  },
   actions: {
     load(force = false) {
       if (pending) return pending

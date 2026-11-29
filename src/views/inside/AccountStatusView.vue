@@ -1,20 +1,49 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Motion } from 'motion-v'
-import { kBlock, kBlockTitle, kButton, kCard, kList, kListItem } from 'konsta/vue'
-import { CheckIcon, FileText } from 'lucide-vue-next'
+import { kBlock, kBlockTitle, kButton, kList, kListItem } from 'konsta/vue'
+import { FileText } from 'lucide-vue-next'
 import { routesNames } from '@/router/routesNames'
 import { useAccountStatementStore } from '@/stores/accountStatement.store'
-import AccountSkeletonLoader from '@/components/modules/accountStatus/AccountSkeletonLoader.vue'
 
-const router = useRouter()
+import AccountSkeletonLoader from '@/components/modules/accountStatus/AccountSkeletonLoader.vue'
+import AccountInfoCard from '@/components/modules/accountStatus/AccountInfoCard.vue'
+
+const $router = useRouter()
 const accountStore = useAccountStatementStore()
 
-const progressPercent = computed(() => Math.round((accountStore.summary?.progress ?? 0) * 100))
+const movementList = computed(() => {
+  return [
+    {
+      title: 'Mensualidades',
+      after: '$237,772.03',
+    },
+    {
+      title: 'Pagos realizados',
+      after: '- $893,625.00',
+      afterClass: 'text-red-500',
+    },
+    {
+      title: 'Saldo al corte',
+      after: '$1,234,567.89',
+      afterClass: 'font-bold!',
+    },
+    {
+      title: 'Saldo por vencer',
+      after: '$456,789.00',
+      afterClass: 'font-bold',
+    },
+    {
+      title: 'Saldo total',
+      after: '$2,345,678.90',
+      afterClass: 'font-bold',
+    },
+  ]
+})
 
 const clickAccountStatement = () => {
-  router.push({ name: routesNames.accountStatementDocument })
+  $router.push({ name: routesNames.accountStatementDocument })
 }
 
 onMounted(() => {
@@ -34,54 +63,7 @@ onMounted(() => {
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.4, delay: 0 }"
       >
-        <kCard>
-          <div class="space-y-5">
-            <div>
-              <p class="text-xs font-semibold tracking-[0.14em] uppercase">Saldo actual</p>
-
-              <div class="mt-2 flex items-end gap-2 text-primary">
-                <span class="text-3xl leading-none font-extrabold sm:text-4xl">
-                  {{ accountStore.summary.currentBalance }}
-                </span>
-                <span class="pb-1 text-xl leading-none font-extrabold">
-                  {{ accountStore.summary.currency }}
-                </span>
-              </div>
-
-              <p class="mt-3 text-lg leading-6 font-medium">Progreso de tu financiamiento</p>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <div class="h-5 flex-1 overflow-hidden rounded-full bg-[#d8e7ff]">
-                <div
-                  class="h-full rounded-full bg-primary"
-                  :style="{ width: `${progressPercent}%` }"
-                />
-              </div>
-              <span class="min-w-12 text-right text-lg font-extrabold text-primary">
-                {{ progressPercent }}%
-              </span>
-            </div>
-
-            <div class="h-px relative hairline-b" />
-
-            <div class="grid grid-cols-2 gap-4">
-              <div class="pr-4 relative hairline-r">
-                <p class="text-base font-medium">Total pagado</p>
-                <p class="mt-1 text-2xl leading-none font-extrabold text-primary sm:text-3xl">
-                  {{ accountStore.summary.paidTotal }}
-                </p>
-              </div>
-
-              <div class="pl-4">
-                <p class="text-base font-medium">Total del plan</p>
-                <p class="mt-1 text-2xl leading-none font-extrabold text-primary sm:text-3xl">
-                  {{ accountStore.summary.planTotal }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </kCard>
+        <AccountInfoCard />
       </Motion>
 
       <Motion
@@ -89,31 +71,14 @@ onMounted(() => {
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.4, delay: 0.1 }"
       >
-        <kBlockTitle>Movimientos</kBlockTitle>
+        <kBlockTitle>Resumen de movimientos</kBlockTitle>
 
         <kList strong inset>
-          <kListItem
-            v-for="payment in accountStore.movements"
-            :key="payment.id"
-            :title="payment.title"
-          >
-            <template #media>
-              <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
-                <CheckIcon class="w-4 h-4 text-white" />
-              </div>
-            </template>
-
+          <kListItem v-for="(movement, index) in movementList" :key="index" :title="movement.title">
             <template #after>
-              <div class="text-green-600 font-bold">
-                <span>{{ payment.amount }}</span>
-              </div>
-            </template>
-
-            <template #footer>
-              <div class="flex justify-between">
-                <span>{{ payment.date }}</span>
-                <span>{{ payment.balance }}</span>
-              </div>
+              <span :class="movement.afterClass">
+                {{ movement.after }}
+              </span>
             </template>
           </kListItem>
         </kList>
