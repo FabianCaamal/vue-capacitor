@@ -7,17 +7,22 @@
  */
 
 :root {
-  /* Marca */
-  --app-brand: #0a3d91;
-  --app-brand-rgb: 10 61 145;
+  /*
+   * Cambia --app-brand para actualizar los fondos y textos primarios en ambos temas.
+   * Usa bg-primary o text-primary en Tailwind y text-on-brand sobre fondos primarios.
+   * El fondo de la página se configura con --app-bg-page.
+   */
+  --app-brand: #003366;
   --app-accent: #2463b8;
+  /* Color del focus para los tabs */
+  --app-tab-active: #2463b8;
   --app-accent-soft: #edf3fc;
   --app-wave: rgb(35 91 165 / 0.35);
   --app-header-gradient: linear-gradient(
     180deg,
     var(--app-brand) 0%,
-    rgb(var(--app-brand-rgb) / 0.9) 80%,
-    rgb(var(--app-brand-rgb) / 0) 100%
+    color-mix(in srgb, var(--app-brand) 90%, transparent) 80%,
+    transparent 100%
   );
   --app-hero-gradient: linear-gradient(145deg, #164c9b 0%, #07377e 75%, #092c65 100%);
   --app-hero-fade: rgb(255 255 255 / 0.15);
@@ -48,7 +53,6 @@
   --app-focus-ring: rgb(59 91 219 / 0.18);
   --app-auth-field-height: 4rem;
   --app-auth-radius: 0.9rem;
-  --app-auth-submit-bg: #003366;
 
   /* Estados */
   --app-success: #079b55;
@@ -73,10 +77,9 @@
 }
 
 .dark {
-  /* Marca (se oscurece un poco para no deslumbrar sobre fondos negros) */
-  --app-brand: #0a2f6e;
-  --app-brand-rgb: 10 47 110;
+  /* Acentos de marca */
   --app-accent: #6ea0f0;
+  --app-tab-active: #6ea0f0;
   --app-accent-soft: #16233b;
   --app-wave: rgb(35 91 165 / 0.3);
   --app-hero-gradient: linear-gradient(145deg, #0f3573 0%, #052a60 75%, #061f48 100%);

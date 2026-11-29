@@ -16,6 +16,7 @@ const router = useRouter()
         v-for="tab in tabs"
         :key="tab.name"
         :active="route.name === tab.name"
+        :colors="{ textActiveIos: 'text-(color:--app-tab-active)' }"
         :label="tab.label"
         class="max-w-96!"
         @click="router.push({ name: tab.name })"

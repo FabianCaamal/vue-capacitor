@@ -5,6 +5,7 @@
  * por lo que cambia sola con la clase .dark, sin necesidad de variantes dark:.
  */
 @theme inline {
+  --color-primary: var(--app-brand);
   --color-brand: var(--app-brand);
   --color-accent: var(--app-accent);
   --color-accent-soft: var(--app-accent-soft);
@@ -40,4 +41,11 @@
 
 @utility bg-hero {
   background: var(--app-hero-gradient);
+}
+
+@layer utilities {
+  /* Aclara el mismo primario para que el texto se lea sobre superficies oscuras. */
+  .dark .text-primary {
+    color: color-mix(in srgb, var(--app-brand) 35%, white);
+  }
 }

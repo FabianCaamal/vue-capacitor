@@ -43,9 +43,9 @@ onMounted(() => {
                 <span class="text-3xl leading-none font-extrabold sm:text-4xl">
                   {{ accountStore.summary.currentBalance }}
                 </span>
-                <span class="pb-1 text-xl leading-none font-extrabold">{{
-                  accountStore.summary.currency
-                }}</span>
+                <span class="pb-1 text-xl leading-none font-extrabold">
+                  {{ accountStore.summary.currency }}
+                </span>
               </div>
 
               <p class="mt-3 text-lg leading-6 font-medium">Progreso de tu financiamiento</p>
@@ -54,7 +54,7 @@ onMounted(() => {
             <div class="flex items-center gap-3">
               <div class="h-5 flex-1 overflow-hidden rounded-full bg-[#d8e7ff]">
                 <div
-                  class="h-full rounded-full bg-blue-500"
+                  class="h-full rounded-full bg-primary"
                   :style="{ width: `${progressPercent}%` }"
                 />
               </div>

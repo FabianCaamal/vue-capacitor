@@ -69,7 +69,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: #003366;
+  fill: var(--app-brand);
 }
 
 .login-hero__brand {
