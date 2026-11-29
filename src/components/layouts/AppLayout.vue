@@ -29,9 +29,11 @@ const tabSelected = computed(() => appTabs.find((t) => t.name === route.name))
     @touchend.passive="onTouchEnd"
     @touchcancel.passive="onTouchCancel"
   >
-    <kNavbar v-if="!tabSelected?.hideHeader" :title="tabSelected?.label" />
-
-    <AppTabbar :tabs="appTabs" />
+    <kNavbar v-if="!tabSelected?.hideHeader" bg-class="bg-brand">
+      <template #title>
+        <span class="text-white">{{ tabSelected?.label }}</span>
+      </template>
+    </kNavbar>
 
     <div class="relative mb-safe-23! overflow-x-clip">
       <RouterView v-slot="{ Component }">
@@ -43,5 +45,7 @@ const tabSelected = computed(() => appTabs.find((t) => t.name === route.name))
         </Transition>
       </RouterView>
     </div>
+
+    <AppTabbar :tabs="appTabs" />
   </kPage>
 </template>

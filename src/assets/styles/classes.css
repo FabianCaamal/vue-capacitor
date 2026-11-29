@@ -1,3 +1,7 @@
 .bg-check-soft {
   background-color: var(--app-success);
 }
+
+.bg-brand {
+  background-color: var(--app-brand);
+}

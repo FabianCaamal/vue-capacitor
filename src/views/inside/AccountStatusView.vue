@@ -23,7 +23,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
+  <div class="mx-auto w-full max-w-3xl pt-4">
     <template v-if="accountStore.isLoading">
       <AccountSkeletonLoader />
     </template>
