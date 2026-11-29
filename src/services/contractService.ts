@@ -1,5 +1,6 @@
 import { mockData } from '@/helpers/mock'
 import type { ContractResponse } from '@/models/Contract'
+import carImage from '@/assets/images/car.png'
 
 export const contractService = {
   getContract() {
@@ -11,6 +12,7 @@ export const contractService = {
         balance: '$185,320 MXN',
         nextPayment: '15 Nov 2026',
         paymentAmount: '$5,200 MXN',
+        image: carImage,
       },
     })
   },

@@ -4,6 +4,7 @@ export interface Contract {
   balance: string
   nextPayment: string
   paymentAmount: string
+  image: string
 }
 
 export interface ContractResponse {

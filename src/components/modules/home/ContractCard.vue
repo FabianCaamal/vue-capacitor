@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { kCard } from 'konsta/vue'
 import { Copy } from 'lucide-vue-next'
 import type { Contract } from '@/models/Contract'
 import { clipboardService } from '@/native/clipboard.native'
@@ -12,50 +11,42 @@ const copyContract = async () => {
 </script>
 
 <template>
-  <kCard class="mx-safe-0">
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex min-w-0 flex-col gap-0.75">
-        <span class="text-xs">Contrato</span>
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div class="flex min-w-0 items-center gap-1.5">
+        <span class="text-fg-muted">Contrato</span>
+        <strong class="min-w-0 text-lg break-all">{{ props.contract.number }}</strong>
 
-        <div class="flex items-center gap-1.75">
-          <strong class="min-w-0 text-lg break-all">{{ props.contract.number }}</strong>
-
-          <button
-            type="button"
-            class="flex shrink-0 rounded-md border-0 bg-accent-soft p-1.25 text-accent"
-            @click="copyContract"
-          >
-            <Copy :size="14" />
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label="Copiar número de contrato"
+          class="flex shrink-0 rounded-md border-0 bg-accent-soft p-1.25 text-accent"
+          @click="copyContract"
+        >
+          <Copy :size="14" />
+        </button>
       </div>
 
-      <div class="relative flex shrink-0 flex-col gap-0.75 hairline-l pl-4.5">
-        <span class="text-xs">Estatus</span>
-        <div
-          class="flex items-center gap-1.5 rounded-pill bg-success-soft px-2.75 py-1 text-2xs font-bold text-success"
-        >
-          <i class="h-1.75 w-1.75 rounded-full bg-success-dot"></i>
-          {{ props.contract.status }}
-        </div>
+      <div class="rounded-pill bg-success-soft px-3 py-1.5 text-sm font-bold text-success">
+        {{ props.contract.status }}
       </div>
     </div>
 
-    <div class="my-3 h-px hairline-b relative"></div>
+    <div class="my-5 h-px bg-divider"></div>
 
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex min-w-0 flex-1 flex-col gap-0.75">
-        <span class="text-xs">Saldo actual</span>
-        <strong class="text-lg">
+    <div class="flex items-center gap-3">
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <span class="text-sm text-fg-muted">Saldo actual</span>
+        <strong class="text-lg leading-tight sm:text-2xl">
           {{ props.contract.balance }}
         </strong>
       </div>
 
-      <div class="relative flex min-w-0 flex-1 flex-col gap-0.5 hairline-l pl-4.5">
-        <span class="text-xs">Próximo pago</span>
-        <strong class="text-sm">{{ props.contract.nextPayment }}</strong>
-        <strong class="text-sm">{{ props.contract.paymentAmount }}</strong>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5 border-l border-divider pl-4">
+        <span class="text-sm text-fg-muted">Próximo pago</span>
+        <strong class="text-base leading-tight">{{ props.contract.nextPayment }}</strong>
+        <strong class="text-base leading-tight">{{ props.contract.paymentAmount }}</strong>
       </div>
     </div>
-  </kCard>
+  </div>
 </template>

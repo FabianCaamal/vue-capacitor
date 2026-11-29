@@ -35,7 +35,10 @@ const tabSelected = computed(() => appTabs.find((t) => t.name === route.name))
       </template>
     </kNavbar>
 
-    <div class="relative mb-safe-23! overflow-x-clip">
+    <div
+      class="relative overflow-x-clip"
+      :class="{ 'mb-safe-23!': route.name !== routesNames.home }"
+    >
       <RouterView v-slot="{ Component }">
         <Transition
           :name="tabTransitionName"

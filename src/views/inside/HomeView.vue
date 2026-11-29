@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { kCard } from 'konsta/vue'
+import { onMounted, ref, watch } from 'vue'
 import { Motion } from 'motion-v'
-import { CreditCard, CalendarDays, FileText } from 'lucide-vue-next'
+import { CreditCard, CalendarDays, FileText, User } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth.store'
 import { useContractStore } from '@/stores/contract.store'
 
@@ -11,15 +10,26 @@ import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue
 
 const contractStore = useContractStore()
 const authStore = useAuthStore()
+const imageLoaded = ref(false)
+const imageError = ref(false)
+
+watch(
+  () => contractStore.contract.image,
+  () => {
+    imageLoaded.value = false
+    imageError.value = false
+  },
+  { flush: 'sync' },
+)
 
 const actions = [
-  { label: 'Mis pagos', icon: CreditCard, route: '/payments' },
-  { label: 'Calendario', icon: CalendarDays, route: '/calendar' },
+  { label: 'Mis pagos', icon: CreditCard },
+  { label: 'Calendario', icon: CalendarDays },
   {
     label: 'Estado de cuenta',
     icon: FileText,
-    route: '/account-statement',
   },
+  { label: 'Mis datos', icon: User },
 ]
 
 onMounted(() => {
@@ -28,38 +38,55 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
+  <div class="flex min-h-dvh flex-col bg-surface">
     <section
-      class="relative min-h-[23dvh] bg-hero px-6.25 pt-[calc(env(safe-area-inset-top)+16px)] pb-12 text-on-brand after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-18.75 after:w-full after:bg-[linear-gradient(to_bottom,transparent,var(--app-hero-fade))] after:content-['']"
+      class="home-hero relative min-h-75 px-6 pt-[calc(env(safe-area-inset-top)+48px)] text-on-brand"
     >
-      <div class="mx-auto w-full max-w-3xl">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.25">
-            <div
-              class="grid h-8 w-11 place-items-center rounded-full border-2 border-on-brand font-extrabold"
-            >
-              H
-            </div>
-            <div class="flex flex-col text-lg leading-5 font-extrabold">
-              HYUNDAI
-              <span>Contigo</span>
-            </div>
-          </div>
+      <div class="relative mx-auto w-full max-w-3xl">
+        <h1 class="m-0 text-3xl leading-[1.2] font-bold">
+          Hola, {{ authStore.username || '...' }} 👋
+        </h1>
+        <p class="mt-3 text-lg leading-6 opacity-90">
+          Aquí está la información<br />
+          de tu contrato.
+        </p>
+      </div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 max-w-3xl">
+        <div
+          v-if="
+            contractStore.isLoading || (contractStore.contract.image && !imageLoaded && !imageError)
+          "
+          role="status"
+          class="skeleton absolute right-2 bottom-0 z-10 h-28 w-[70%] max-w-85 rounded-2xl"
+        >
+          <span class="sr-only">Cargando imagen del vehículo</span>
         </div>
-
-        <div class="mt-5.5">
-          <h1 class="m-0 text-3xl leading-[1.2] font-[750]">
-            Hola, {{ authStore.username || '...' }}
-          </h1>
-          <p class="mt-0.5 text-sm leading-4 opacity-90">
-            Aquí está la información<br />
-            de tu contrato.
-          </p>
-        </div>
+        <img
+          v-if="contractStore.contract.image"
+          v-show="!contractStore.isLoading && imageLoaded && !imageError"
+          :key="contractStore.contract.image"
+          alt="Vehículo del contrato"
+          class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85"
+          :src="contractStore.contract.image"
+          @load="imageLoaded = true"
+          @error="imageError = true"
+        />
+        <p
+          v-if="
+            !contractStore.isLoading &&
+            (imageError || (contractStore.isLoaded && !contractStore.contract.image))
+          "
+          role="alert"
+          class="absolute right-2 bottom-4 z-10 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
+        >
+          No se pudo cargar la imagen del vehículo.
+        </p>
       </div>
     </section>
 
-    <section class="relative -top-8 z-4 mx-auto w-full max-w-3xl px-safe-2 pb-6">
+    <section
+      class="relative mx-auto -mt-5 w-full max-w-3xl flex-1 rounded-t-[28px] bg-surface px-5 pt-20 pb-safe-23 text-fg"
+    >
       <template v-if="contractStore.isLoading">
         <HomeSkeletonLoader />
       </template>
@@ -73,24 +100,19 @@ onMounted(() => {
           <ContractCard :contract="contractStore.contract" />
         </Motion>
 
-        <section class="my-3 grid grid-cols-3">
-          <template v-for="(action, index) in actions" :key="action.route">
+        <section class="mt-5 grid grid-cols-4 gap-1.5 sm:gap-3">
+          <template v-for="(action, index) in actions" :key="index">
             <Motion
               :initial="{ opacity: 0, y: 16 }"
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.4, delay: 0.1 + index * 0.08 }"
             >
-              <kCard class="mx-safe-2!">
-                <div class="flex flex-col items-center justify-center gap-1">
-                  <div
-                    class="grid h-10.5 w-10.5 place-items-center rounded-full text-accent bg-accent-soft"
-                  >
-                    <component :is="action.icon" :size="20" />
-                  </div>
-
-                  <span class="text-center text-2xs font-[650]">{{ action.label }}</span>
-                </div>
-              </kCard>
+              <div
+                class="flex h-full min-h-30 flex-col items-center justify-center gap-3 rounded-2xl border border-line-soft px-1 py-4"
+              >
+                <component :is="action.icon" :size="32" class="text-accent" />
+                <span class="text-center text-xs leading-4 font-semibold">{{ action.label }}</span>
+              </div>
             </Motion>
           </template>
         </section>
@@ -98,3 +120,11 @@ onMounted(() => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.home-hero {
+  background:
+    radial-gradient(ellipse at 70% 100%, rgb(0 167 215 / 65%), transparent 60%),
+    var(--app-hero-gradient);
+}
+</style>

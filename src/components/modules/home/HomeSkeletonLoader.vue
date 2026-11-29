@@ -1,12 +1,8 @@
-<script setup lang="ts">
-import { kCard } from 'konsta/vue'
-</script>
-
 <template>
   <div role="status" aria-busy="true" aria-live="polite">
     <span class="sr-only">Cargando...</span>
 
-    <kCard class="mx-safe-0" aria-hidden="true">
+    <div aria-hidden="true">
       <div class="flex items-center justify-between gap-3">
         <div class="flex flex-col gap-2">
           <div class="skeleton h-3 w-14"></div>
@@ -31,15 +27,17 @@ import { kCard } from 'konsta/vue'
           <div class="skeleton h-4 w-20"></div>
         </div>
       </div>
-    </kCard>
+    </div>
 
-    <section class="mt-3 grid grid-cols-3 gap-1" aria-hidden="true">
-      <kCard v-for="n in 3" :key="n" class="mx-safe-2!">
-        <div class="flex flex-col items-center justify-center gap-2">
-          <div class="skeleton h-10.5 w-10.5 rounded-full"></div>
-          <div class="skeleton h-3 w-14"></div>
-        </div>
-      </kCard>
+    <section class="mt-5 grid grid-cols-4 gap-1.5 sm:gap-3" aria-hidden="true">
+      <div
+        v-for="n in 4"
+        :key="n"
+        class="flex min-h-30 flex-col items-center justify-center gap-3 rounded-2xl border border-line-soft px-1 py-4"
+      >
+        <div class="skeleton h-8 w-8 rounded-md"></div>
+        <div class="skeleton h-3 w-full max-w-14"></div>
+      </div>
     </section>
   </div>
 </template>

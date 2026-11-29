@@ -20,6 +20,7 @@ export const useContractStore = defineStore('contract', {
       status: '',
       nextPayment: '',
       paymentAmount: '',
+      image: '',
     },
     isLoading: false,
     isLoaded: false,
