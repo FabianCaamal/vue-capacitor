@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { kBlock, kBlockTitle, kButton, kList, kListItem, kToggle } from 'konsta/vue'
+import { kBlockTitle, kList, kListItem, kToggle } from 'konsta/vue'
+import { LogOut } from 'lucide-vue-next'
 
 import { useRouter } from 'vue-router'
 import { useTheme } from '@/composables/useTheme'
@@ -49,10 +50,24 @@ function handleLogout() {
       <kListItem title="Transición" :after="preferencesStore.pageTransition" />
     </kList>
 
-    <kBlock class="pt-2">
-      <kButton outline rounded class="k-color-brand-red" @click="handleLogout">
-        Cerrar sesión
-      </kButton>
-    </kBlock>
+    <kBlockTitle>Cuenta</kBlockTitle>
+    <kList strong inset>
+      <kListItem link @click="handleLogout">
+        <template #media>
+          <div
+            class="flex h-9 w-9 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400"
+          >
+            <LogOut :size="18" :stroke-width="2" />
+          </div>
+        </template>
+
+        <template #title>
+          <div class="flex flex-col">
+            <span class="font-semibold text-red-600 dark:text-red-400">Cerrar sesión</span>
+            <span class="text-fg-muted text-xs">Salir de tu cuenta en este dispositivo</span>
+          </div>
+        </template>
+      </kListItem>
+    </kList>
   </div>
 </template>

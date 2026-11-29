@@ -72,7 +72,7 @@ async function handleLogin() {
         :animate="{ scale: 1, rotate: 0 }"
         :transition="{ type: 'spring', stiffness: 300, damping: 14, delay: 0.35 }"
       >
-        <Check :size="48" :stroke-width="3" />
+        <Check :size="48" :stroke-width="3" class="text-white" />
       </Motion>
     </Motion>
 

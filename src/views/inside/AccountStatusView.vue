@@ -4,9 +4,9 @@ import { useRouter } from 'vue-router'
 import { Motion } from 'motion-v'
 import { kBlock, kBlockTitle, kButton, kCard, kList, kListItem } from 'konsta/vue'
 import { CheckIcon, FileText } from 'lucide-vue-next'
+import { routesNames } from '@/router/routesNames'
 import { useAccountStatementStore } from '@/stores/accountStatement.store'
 import AccountSkeletonLoader from '@/components/modules/accountStatus/AccountSkeletonLoader.vue'
-import { routesNames } from '@/router/routesNames'
 
 const router = useRouter()
 const accountStore = useAccountStatementStore()
@@ -124,8 +124,8 @@ onMounted(() => {
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.4, delay: 0.2 }"
       >
-        <kBlock>
-          <kButton large rounded @click="clickAccountStatement">
+        <kBlock class="flex gap-2">
+          <kButton class="rounded-lg" large @click="clickAccountStatement">
             <FileText class="h-5 w-5 mr-3" />
             <span>Ver estado de cuenta</span>
           </kButton>
