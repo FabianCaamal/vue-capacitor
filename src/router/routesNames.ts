@@ -8,4 +8,4 @@ export const routesNames = {
   accountStatus: 'accountStatus',
   accountStatementDocument: 'accountStatementDocument',
   settings: 'settings',
-}
+} as const

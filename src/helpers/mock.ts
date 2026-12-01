@@ -1,8 +1,7 @@
-export function mockData<T>(data: T, timeout = 2_500): Promise<T> {
+import { awaitFunction } from './awaitFunction'
+
+export async function mockData<T>(data: T, timeout = 2_500): Promise<T> {
   console.log(data)
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(data)
-    }, timeout)
-  })
+  await awaitFunction(timeout)
+  return data
 }

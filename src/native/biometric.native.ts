@@ -1,19 +1,8 @@
 import { Capacitor } from '@capacitor/core'
-import { BiometryType, NativeBiometric } from '@capgo/capacitor-native-biometric'
+import { NativeBiometric } from '@capgo/capacitor-native-biometric'
+import { kindByBiometryType } from '@/utils/biometricMap'
 
 export type BiometricKind = 'face' | 'fingerprint' | 'other' | 'none'
-
-const kindByBiometryType: Record<BiometryType, BiometricKind> = {
-  [BiometryType.NONE]: 'none',
-  [BiometryType.FACE_ID]: 'face',
-  [BiometryType.FACE_AUTHENTICATION]: 'face',
-  [BiometryType.TOUCH_ID]: 'fingerprint',
-  [BiometryType.FINGERPRINT]: 'fingerprint',
-  // Android con varios sensores, iris o solo PIN/patrón del dispositivo
-  [BiometryType.IRIS_AUTHENTICATION]: 'other',
-  [BiometryType.MULTIPLE]: 'other',
-  [BiometryType.DEVICE_CREDENTIAL]: 'other',
-}
 
 export const biometricService = {
   async getKind(): Promise<BiometricKind> {
