@@ -87,15 +87,19 @@ make ios sync iOS + abre Xcode
 ## Visor de estado de cuenta
 
 El botón «Ver estado de cuenta» abre una pantalla completa con un PDF de ejemplo
-desde `src/data/Google.pdf`. El icono de carpeta permite probar otro PDF o un
-archivo Excel `.xlsx` local; los archivos se procesan en el dispositivo y no
-se envían a un servicio externo. El visor PDF permite cambiar de página y el
+desde `src/data/Google.pdf`. El visor PDF permite cambiar de página y el
 visor Excel permite cambiar de hoja y consultar las filas por páginas.
 
 La vista Excel muestra valores de celdas, no reproduce todo el formato de Excel
 ni recalcula fórmulas. Los archivos `.xls`, los documentos protegidos y la
-descarga desde una API aún no están implementados. Cuando se defina el origen
+selección de archivos y descarga desde una API aún no están implementados. Cuando se defina el origen
 real, hay que sustituir el ejemplo por el documento obtenido de forma segura.
+
+«Enviar por correo» adjunta el documento mostrado: en Android abre las aplicaciones
+compatibles con correo y adjuntos; en iOS abre el menú de compartir del sistema,
+que también puede mostrar otras aplicaciones. En web se informa que la función
+solo está disponible en la aplicación móvil. El archivo compartido se copia a la
+caché privada de la aplicación, que el sistema puede eliminar cuando sea necesario.
 
 **Antes de distribuir la aplicación**, reemplaza el PDF de ejemplo por uno sin
 datos personales: Vite lo incluye en la compilación y Capacitor lo empaqueta en

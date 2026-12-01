@@ -57,9 +57,10 @@ la inspección de la implementación actual.
   suficiente para autenticar.
 - El visor de documentos usa PDF.js para PDF y ExcelJS para `.xlsx`; estos
   archivos se procesan localmente. La selección de documentos/API remota y la
-  descarga/compartición reales no están implementadas. La pantalla importa su
+  descarga no están implementadas. La pantalla importa su
   PDF de ejemplo desde `src/data/Google.pdf`; verifica el archivo antes de
-  cambiar la referencia.
+  cambiar la referencia. Permite compartir el archivo en iOS y enviarlo mediante
+  aplicaciones de correo compatibles en Android, pero no en web.
 - Los adaptadores de `src/native/` envuelven capacidades de Capacitor. Comprueba
   la disponibilidad nativa antes de asumir que una función se comporta igual en
   navegador, Android e iOS.

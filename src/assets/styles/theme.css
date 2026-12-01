@@ -32,6 +32,8 @@
   --color-check: var(--app-check);
   --color-check-soft: var(--app-check-soft);
 
+  --color-brand-red: #dc2626;
+
   --radius-field: var(--app-radius-field);
   --radius-button: var(--app-radius-button);
   --radius-pill: var(--app-radius-pill);
