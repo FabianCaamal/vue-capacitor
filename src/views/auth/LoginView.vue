@@ -7,7 +7,7 @@ import { Motion } from 'motion-v'
 import { PasswordInput, TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
-import TurnstileWidget from '@/components/core/TurnstileWidget.vue'
+import TurnstileWidget from '@/components/core/TurnstileWidget/TurnstileWidget.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()

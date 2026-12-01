@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import TurnstileWidget from '../TurnstileWidget.vue'
+import TurnstileWidget from '../TurnstileWidget/TurnstileWidget.vue'
 
 describe('TurnstileWidget', () => {
   afterEach(() => {
