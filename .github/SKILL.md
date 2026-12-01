@@ -64,6 +64,32 @@ la inspección de la implementación actual.
   la disponibilidad nativa antes de asumir que una función se comporta igual en
   navegador, Android e iOS.
 
+## Jerarquía de `<script setup>`
+
+Organiza el contenido de cada bloque `<script setup>` en este orden. Conserva
+las secciones aunque alguna no aplique; no agregues código innecesario para
+llenarlas:
+
+1. Imports de librerías externas y del framework.
+2. Imports de funciones, APIs y helpers internos.
+3. Imports de componentes Vue.
+4. Declaraciones de `defineProps`, `defineEmits` y `defineModel`.
+5. Inicialización de stores.
+6. Inicialización de composables.
+7. Variables temporales no reactivas.
+8. Estados reactivos (`ref`, `reactive`, `shallowRef`).
+9. Valores computados (`computed`).
+10. Funciones y handlers.
+11. Observadores reactivos (`watch`, `watchEffect`).
+12. Hooks de ciclo de vida del componente, como `onMounted` y
+    `onBeforeUnmount`, al final.
+
+Agrupa las declaraciones de una misma categoría. Si alguna dependencia del
+componente requiere una excepción, mantén el orden general y haz que la
+dependencia sea clara. Usa
+`src/components/modules/accountStatus/PdfDocumentViewer.vue` como ejemplo de
+organización.
+
 ## Convenciones para cambios
 
 1. Identifica el flujo y los tests relevantes antes de editar. Sigue el patrón

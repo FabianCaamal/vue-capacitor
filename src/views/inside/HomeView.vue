@@ -99,6 +99,7 @@ onMounted(() => {
             >
               <div
                 class="flex h-full min-h-30 flex-col items-center justify-center gap-3 rounded-2xl border border-line-soft px-1 py-4"
+                @click="action.routeName && $router.push({ name: action.routeName })"
               >
                 <component :is="action.icon" :size="32" class="text-accent" />
                 <span class="text-center text-xs leading-4 font-semibold">{{ action.label }}</span>

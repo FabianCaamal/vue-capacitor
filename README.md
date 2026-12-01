@@ -105,6 +105,6 @@ la aplicación. Para probar cambios nativos, ejecuta `make sync-android` o
 ## Instrucciones para asistentes de IA
 
 Antes de trabajar en este repositorio, consulta [AGENTS.md](./AGENTS.md) y la
-[skill de contexto del proyecto](./.github/skills/vue-capacitor-project/SKILL.md).
+[skill de contexto del proyecto](./.github/SKILL.md).
 La skill resume la arquitectura, los flujos y los límites conocidos; verifica
 siempre los detalles en el código.
