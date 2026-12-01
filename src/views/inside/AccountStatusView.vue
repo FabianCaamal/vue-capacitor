@@ -90,7 +90,7 @@ onMounted(() => {
         :transition="{ duration: 0.4, delay: 0.2 }"
       >
         <kBlock class="flex gap-2">
-          <kButton class="rounded-lg" large @click="clickAccountStatement">
+          <kButton class="rounded-xl" large @click="clickAccountStatement">
             <FileText class="h-5 w-5 mr-3" />
             <span>Ver estado de cuenta</span>
           </kButton>

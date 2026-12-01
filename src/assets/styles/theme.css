@@ -5,7 +5,7 @@
  * por lo que cambia sola con la clase .dark, sin necesidad de variantes dark:.
  */
 @theme inline {
-  --color-primary: var(--app-brand);
+  --color-primary: var(--app-component-primary, var(--app-brand));
   --color-brand: var(--app-brand);
   --color-accent: var(--app-accent);
   --color-accent-soft: var(--app-accent-soft);
@@ -32,8 +32,6 @@
   --color-check: var(--app-check);
   --color-check-soft: var(--app-check-soft);
 
-  --color-brand-red: #dc2626;
-
   --radius-field: var(--app-radius-field);
   --radius-button: var(--app-radius-button);
   --radius-pill: var(--app-radius-pill);
@@ -46,8 +44,13 @@
 }
 
 @layer utilities {
+  .k-color-brand-red {
+    --app-component-primary: var(--app-brand-red);
+    --k-color-ios-primary-shade: color-mix(in srgb, var(--app-brand-red) 85%, black);
+  }
+
   /* Aclara el mismo primario para que el texto se lea sobre superficies oscuras. */
   .dark .text-primary {
-    color: color-mix(in srgb, var(--app-brand) 35%, white);
+    color: var(--app-component-primary, color-mix(in srgb, var(--app-brand) 35%, white));
   }
 }
