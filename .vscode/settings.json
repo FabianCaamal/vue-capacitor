@@ -14,7 +14,7 @@
   "typescript.format.enable": false,
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "oxc.fmt.configPath": ".oxfmtrc.json",
-  "cSpell.words": ["konsta", "lucide", "tailwindcss"],
+  "cSpell.words": ["konsta", "lucide", "pinia", "tailwindcss"],
   "[vue]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },

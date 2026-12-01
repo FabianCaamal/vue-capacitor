@@ -8,6 +8,7 @@ interface PreferencesState {
   onboardingCompleted: boolean
   pageTransition: PageTransition
   biometricEnabled: boolean
+  biometricAvailable: boolean
 }
 
 export const usePreferencesStore = defineStore('preferences', {
@@ -17,6 +18,7 @@ export const usePreferencesStore = defineStore('preferences', {
     onboardingCompleted: false,
     pageTransition: 'zoom',
     biometricEnabled: false,
+    biometricAvailable: false,
   }),
   persist: true,
   actions: {

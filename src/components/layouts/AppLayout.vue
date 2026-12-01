@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { kPage, kNavbar } from 'konsta/vue'
 import { House, CreditCard, FileText, Settings } from 'lucide-vue-next'
@@ -21,10 +21,24 @@ const { tabTransitionName } = useTabTransition(appTabs)
 const { onTouchStart, onTouchEnd, onTouchCancel } = useSwipeTabs(appTabs)
 
 const tabSelected = computed(() => appTabs.find((t) => t.name === route.name))
+
+const pageRef = ref<{ $el: HTMLElement } | null>(null)
+
+// kPage es el contenedor con scroll compartido entre pestañas
+watch(
+  () => route.name,
+  () => {
+    if (pageRef.value?.$el) {
+      pageRef.value.$el.scrollTop = 0
+    }
+  },
+  { flush: 'sync' },
+)
 </script>
 
 <template>
   <kPage
+    ref="pageRef"
     @touchstart.passive="onTouchStart"
     @touchend.passive="onTouchEnd"
     @touchcancel.passive="onTouchCancel"
