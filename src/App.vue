@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { kApp } from 'konsta/vue'
 
+import GlobalLoader from '@/components/GlobalLoader.vue'
 import { useTheme } from '@/composables/useTheme'
 import { usePageTransition } from '@/composables/usePageTransition'
 import { routesNames } from '@/router/routesNames'
@@ -29,5 +30,6 @@ onMounted(async () => {
         <component :is="Component" />
       </Transition>
     </RouterView>
+    <GlobalLoader />
   </kApp>
 </template>

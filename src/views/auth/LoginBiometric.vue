@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { kButton, kDialog, kDialogButton, kPreloader } from 'konsta/vue'
+import { kButton, kDialog, kDialogButton } from 'konsta/vue'
+import { usePageLoading } from '@/composables/usePageLoading'
 import { biometricService, type BiometricKind } from '@/native/biometric.native'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
@@ -10,8 +11,8 @@ import { awaitFunction } from '@/helpers/awaitFunction'
 
 const $router = useRouter()
 const authStore = useAuthStore()
+const pageLoading = usePageLoading()
 
-const isLoading = ref(false)
 const alertErrorOpened = ref(false)
 const alertManyAttemptsOpened = ref(false)
 
@@ -22,11 +23,10 @@ const biometric = computed(() => biometricMap.face)
 
 async function verifyBiometric() {
   try {
-    isLoading.value = true
-
-    await awaitFunction()
+    pageLoading.show()
 
     if (kind.value === 'none') {
+      await awaitFunction()
       throw new Error('No biometric method available')
     }
 
@@ -39,7 +39,7 @@ async function verifyBiometric() {
   } catch (error) {
     processError(error)
   } finally {
-    isLoading.value = false
+    pageLoading.hide()
   }
 }
 function processError(error: unknown) {
@@ -88,12 +88,8 @@ onMounted(async () => {
     </kDialog>
 
     <kButton v-if="biometric" rounded class="h-14" @click="verifyBiometric()">
-      <kPreloader v-if="isLoading" class="text-white w-5 h-5" />
-
-      <template v-else>
-        <component :is="biometric.icon" class="mr-2" />
-        <span>Ingresar con {{ biometric.label }}</span>
-      </template>
+      <component :is="biometric.icon" class="mr-2" />
+      <span>Ingresar con {{ biometric.label }}</span>
     </kButton>
 
     <kButton clear rounded @click="redirectToPassword"> Ingresar con contraseña </kButton>
