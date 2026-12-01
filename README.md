@@ -87,7 +87,7 @@ make ios sync iOS + abre Xcode
 ## Visor de estado de cuenta
 
 El botón «Ver estado de cuenta» abre una pantalla completa con un PDF de ejemplo
-desde `src/data/CURP.pdf`. El icono de carpeta permite probar otro PDF o un
+desde `src/data/Google.pdf`. El icono de carpeta permite probar otro PDF o un
 archivo Excel `.xlsx` local; los archivos se procesan en el dispositivo y no
 se envían a un servicio externo. El visor PDF permite cambiar de página y el
 visor Excel permite cambiar de hoja y consultar las filas por páginas.
@@ -101,3 +101,10 @@ real, hay que sustituir el ejemplo por el documento obtenido de forma segura.
 datos personales: Vite lo incluye en la compilación y Capacitor lo empaqueta en
 la aplicación. Para probar cambios nativos, ejecuta `make sync-android` o
 `make sync-ios` y verifica la visualización en cada plataforma.
+
+## Instrucciones para asistentes de IA
+
+Antes de trabajar en este repositorio, consulta [AGENTS.md](./AGENTS.md) y la
+[skill de contexto del proyecto](./.github/skills/vue-capacitor-project/SKILL.md).
+La skill resume la arquitectura, los flujos y los límites conocidos; verifica
+siempre los detalles en el código.

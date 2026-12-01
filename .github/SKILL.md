@@ -1,0 +1,104 @@
+---
+name: vue-capacitor-project
+description: Contexto, arquitectura, comandos y límites funcionales de vue-capacitor. Cargar antes de responder o modificar este repositorio.
+---
+
+# Guía del proyecto vue-capacitor
+
+Usa esta skill como contexto inicial para cualquier tarea en este repositorio.
+Confirma en el código los detalles que afecten el cambio; esta guía no sustituye
+la inspección de la implementación actual.
+
+## Contexto y stack
+
+- Aplicación móvil/web en Vue 3, TypeScript, Vite y Capacitor 8.
+- UI basada en Konsta UI, Tailwind CSS 4 y estilos propios en `src/assets/styles/`.
+- Estado con Pinia y `pinia-plugin-persistedstate`.
+- Navegación con Vue Router; pruebas unitarias con Vitest y Vue Test Utils.
+- Gestor de paquetes: pnpm. La versión de Node declarada está en `package.json`.
+- `@` es un alias de `src/`, configurado en `vite.config.ts`.
+- App Capacitor: `com.autofinanciamiento.app`, nombre `Hyundai-contigo`; `webDir` es `dist`.
+
+## Estructura principal
+
+- `src/views/`: pantallas de autenticación y secciones internas.
+- `src/components/core/`: componentes reutilizables de bajo nivel.
+- `src/components/modules/`: componentes agrupados por funcionalidad.
+- `src/components/layouts/`: layouts de autenticación y de la app.
+- `src/router/`: rutas con nombre y guardia de autenticación.
+- `src/stores/`: estado Pinia; los stores consumen servicios.
+- `src/services/`: acceso a datos y servicios de dominio.
+- `src/native/`: adaptadores de plugins nativos de Capacitor.
+- `src/models/`: tipos de dominio.
+- `src/helpers/` y `src/composables/`: utilidades y lógica reutilizable de Vue.
+- `android/` y `ios/`: proyectos nativos; `dist/` es salida generada y no es
+  fuente de la app.
+
+## Flujos y límites funcionales
+
+- `src/main.ts` registra Pinia con persistencia y el router, aplica servicios
+  nativos de privacidad y splash, y después monta la aplicación.
+- Las rutas de `src/router/routes.ts` distinguen autenticación, inicio, pagos,
+  estado de cuenta, ajustes y vista del documento. `src/router/index.ts` aplica
+  la redirección según el usuario guardado y la sesión autenticada.
+- El store de autenticación persiste solo `username`; al cerrar sesión limpia
+  los datos de sesión. `src/stores/session.ts` carga en paralelo los stores de
+  contratos, pagos y estado de cuenta.
+- Los servicios de autenticación, contratos, pagos y estado de cuenta devuelven
+  datos simulados mediante `src/helpers/mock.ts`. No describas la autenticación
+  ni esos datos como integración real con backend. `src/services/api.instance.ts`
+  configura Axios, pero comprueba sus usos antes de asumir que una pantalla ya
+  está conectada a esa instancia.
+- El login incluye Cloudflare Turnstile configurable con
+  `VITE_TURNSTILE_SITE_KEY`, pero el token no se valida en servidor. La
+  autenticación no está conectada a un backend. El servicio biométrico consulta
+  el plugin nativo cuando está disponible; no presentes eso como autenticación
+  validada por un servidor. No presentes el CAPTCHA del cliente como protección
+  suficiente para autenticar.
+- El visor de documentos usa PDF.js para PDF y ExcelJS para `.xlsx`; estos
+  archivos se procesan localmente. La selección de documentos/API remota y la
+  descarga/compartición reales no están implementadas. La pantalla importa su
+  PDF de ejemplo desde `src/data/Google.pdf`; verifica el archivo antes de
+  cambiar la referencia.
+- Los adaptadores de `src/native/` envuelven capacidades de Capacitor. Comprueba
+  la disponibilidad nativa antes de asumir que una función se comporta igual en
+  navegador, Android e iOS.
+
+## Convenciones para cambios
+
+1. Identifica el flujo y los tests relevantes antes de editar. Sigue el patrón
+   existente de vista → store → service cuando aplique, y reutiliza componentes,
+   modelos y estilos ya presentes.
+2. Mantén TypeScript tipado y la interfaz en español. Conserva rutas nombradas,
+   tokens de diseño y comportamiento existente salvo que la tarea pida cambiarlo.
+3. No agregues credenciales ni tokens a código, logs, ejemplos o variables
+   `VITE_`. `.env` y `.env.*` están ignorados; no leas ni copies sus valores.
+   Nunca reproduzcas el `console.log` de credenciales que existe actualmente en
+   el servicio de autenticación mock; no añadas logs de datos sensibles.
+4. No afirmes que una integración simulada es real. Para convertir una
+   simulación a integración, define y valida primero el contrato de backend;
+   la verificación de Turnstile debe hacerse en servidor.
+5. Si modificas lógica de negocio, añade o ajusta pruebas puntuales en la
+   ubicación de tests existente. Evita cambios fuera del alcance.
+6. Si cambias la app web y necesitas actualizar proyectos nativos, usa los
+   comandos `make sync-android` o `make sync-ios`; inspecciona el diff para
+   evitar sobrescribir cambios locales en `android/` o `ios/`.
+
+## Comandos
+
+- `pnpm install`: instalar dependencias según el lockfile.
+- `pnpm dev`: servidor Vite con `VITE_PERSIST=true`.
+- `pnpm build`: verificación de tipos y compilación de producción.
+- `pnpm exec vitest run`: ejecutar tests unitarios una sola vez.
+- `pnpm exec vitest run ruta/al/test.spec.ts`: ejecutar un test puntual.
+- `pnpm lint`: ejecuta Oxlint y ESLint con `--fix`; puede modificar archivos.
+  Revisa el diff y, para validación sin auto-fix, usa los linters sin esa opción.
+- `make sync-android` / `make sync-ios`: construir y sincronizar Capacitor.
+- `make android` / `make ios`: sincronizar y abrir el proyecto nativo.
+
+## Fuentes de verdad
+
+Las versiones y scripts vigentes están en `package.json`; las rutas en
+`src/router/`; los flujos funcionales en vistas, stores y servicios. El README
+puede quedar desactualizado: contrasta cualquier afirmación con el código antes
+de usarla como hecho.
