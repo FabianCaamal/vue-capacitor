@@ -1,36 +1,29 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { Motion } from 'motion-v'
-import { CreditCard, CalendarDays, FileText, User } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth.store'
 import { useContractStore } from '@/stores/contract.store'
+import { navbarActions } from '@/utils/navbarActions'
 
 import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
 
-const contractStore = useContractStore()
 const authStore = useAuthStore()
+const contractStore = useContractStore()
+const { contract } = storeToRefs(contractStore)
+
 const imageLoaded = ref(false)
 const imageError = ref(false)
 
 watch(
-  () => contractStore.contract.image,
+  () => contract.value.image,
   () => {
     imageLoaded.value = false
     imageError.value = false
   },
   { flush: 'sync' },
 )
-
-const actions = [
-  { label: 'Mis pagos', icon: CreditCard },
-  { label: 'Calendario', icon: CalendarDays },
-  {
-    label: 'Estado de cuenta',
-    icon: FileText,
-  },
-  { label: 'Mis datos', icon: User },
-]
 
 onMounted(() => {
   contractStore.load().catch(() => {})
@@ -53,28 +46,25 @@ onMounted(() => {
       </div>
       <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 max-w-3xl">
         <div
-          v-if="
-            contractStore.isLoading || (contractStore.contract.image && !imageLoaded && !imageError)
-          "
+          v-if="contractStore.isLoading || (contract.image && !imageLoaded && !imageError)"
           role="status"
           class="skeleton absolute right-2 bottom-0 z-10 h-28 w-[70%] max-w-85 rounded-2xl"
         >
           <span class="sr-only">Cargando imagen del vehículo</span>
         </div>
         <img
-          v-if="contractStore.contract.image"
+          v-if="contract.image"
           v-show="!contractStore.isLoading && imageLoaded && !imageError"
-          :key="contractStore.contract.image"
+          :key="contract.image"
           alt="Vehículo del contrato"
           class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85"
-          :src="contractStore.contract.image"
+          :src="contract.image"
           @load="imageLoaded = true"
           @error="imageError = true"
         />
         <p
           v-if="
-            !contractStore.isLoading &&
-            (imageError || (contractStore.isLoaded && !contractStore.contract.image))
+            !contractStore.isLoading && (imageError || (contractStore.isLoaded && !contract.image))
           "
           role="alert"
           class="absolute right-2 bottom-4 z-10 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
@@ -97,11 +87,11 @@ onMounted(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.4, delay: 0 }"
         >
-          <ContractCard :contract="contractStore.contract" />
+          <ContractCard :contract="contract" />
         </Motion>
 
         <section class="mt-5 grid grid-cols-4 gap-1.5 sm:gap-3">
-          <template v-for="(action, index) in actions" :key="index">
+          <template v-for="(action, index) in navbarActions" :key="index">
             <Motion
               :initial="{ opacity: 0, y: 16 }"
               :animate="{ opacity: 1, y: 0 }"
