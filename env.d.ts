@@ -7,5 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_PRODUCTION: 'true' | 'false'
 
   readonly VITE_BASE_API: string
+  readonly VITE_PERSIST: 'true' | 'false'
   readonly VITE_TURNSTILE_SITE_KEY?: string
 }

@@ -33,7 +33,8 @@ async function verifyBiometric() {
     const isVerified = await biometricService.verify()
 
     if (isVerified) {
-      await authStore.login('Angel', 'form.value.password')
+      // Sin backend: se reenvía el usuario guardado; luego se reemplazará por token/credencial segura
+      await authStore.login(authStore.username, '')
       await $router.replace({ name: routesNames.home })
     }
   } catch (error) {
@@ -55,7 +56,7 @@ function processError(error: unknown) {
   attemptErrors.value++
 }
 function redirectToPassword() {
-  $router.replace({ name: routesNames.login })
+  $router.replace({ name: routesNames.loginPassword })
 }
 
 onMounted(async () => {

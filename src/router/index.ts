@@ -12,7 +12,17 @@ router.beforeEach((to) => {
   const authStore = useAuthStore()
   const isAuthRoute = to.matched.some((record) => record.meta.isAuthSection)
 
+  const hasSavedUser = !!authStore.username
+
   if (!authStore.isAuthenticated && !isAuthRoute) {
+    return { name: hasSavedUser ? routesNames.loginBiometric : routesNames.login }
+  }
+
+  if (
+    !authStore.isAuthenticated &&
+    !hasSavedUser &&
+    (to.name === routesNames.loginBiometric || to.name === routesNames.loginPassword)
+  ) {
     return { name: routesNames.login }
   }
 

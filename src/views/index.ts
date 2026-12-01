@@ -1,6 +1,7 @@
 // Login view
 export const LoginView = () => import('./auth/LoginView.vue')
 export const LoginBiometricView = () => import('./auth/LoginBiometric.vue')
+export const LoginPasswordView = () => import('./auth/LoginPasswordView.vue')
 export const RegisterView = () => import('./auth/RegisterView.vue')
 
 // Inside views

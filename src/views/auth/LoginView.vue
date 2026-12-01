@@ -8,6 +8,7 @@ import { PasswordInput, TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
 import TurnstileWidget from '@/components/core/TurnstileWidget/TurnstileWidget.vue'
+import { awaitFunction } from '@/helpers/awaitFunction'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -39,7 +40,7 @@ async function handleLogin() {
     await authStore.login(form.value.username, form.value.password)
     isSuccess.value = true
 
-    await new Promise((resolve) => setTimeout(resolve, SUCCESS_DISPLAY_MS))
+    await awaitFunction(SUCCESS_DISPLAY_MS)
     await router.push({ name: routesNames.home })
   } catch (error) {
     console.error('No se pudo iniciar sesión:', error)

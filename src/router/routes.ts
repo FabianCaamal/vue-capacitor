@@ -29,6 +29,12 @@ export const routes = [
         component: Views.LoginBiometricView,
         meta: { title: 'Biométrico' },
       },
+      {
+        path: 'password',
+        name: routesNames.loginPassword,
+        component: Views.LoginPasswordView,
+        meta: { title: 'Ingresar contraseña' },
+      },
     ],
   },
   {

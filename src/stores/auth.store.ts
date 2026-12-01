@@ -13,7 +13,8 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: false,
     username: '',
   }),
-  persist: import.meta.env.VITE_PERSIST === 'true',
+  // Solo se guarda el nombre de usuario; la sesión se revalida al reiniciar la app
+  persist: { pick: ['username'] },
   actions: {
     async login(username: string, password: string) {
       const response = await authService.login(username, password)
