@@ -1,5 +1,6 @@
 export interface AuthResponse {
-  username: string
-  lastLogin: string
-  token: string
+  accessToken: string
+  refreshToken: string
+  tokenType: string
+  expiresIn: number
 }

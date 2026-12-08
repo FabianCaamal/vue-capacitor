@@ -44,17 +44,15 @@ la inspección de la implementación actual.
 - El store de autenticación persiste solo `username`; al cerrar sesión limpia
   los datos de sesión. `src/stores/session.ts` carga en paralelo los stores de
   contratos, pagos y estado de cuenta.
-- Los servicios de autenticación, contratos, pagos y estado de cuenta devuelven
-  datos simulados mediante `src/helpers/mock.ts`. No describas la autenticación
-  ni esos datos como integración real con backend. `src/services/api.instance.ts`
-  configura Axios, pero comprueba sus usos antes de asumir que una pantalla ya
-  está conectada a esa instancia.
+- El servicio de autenticación usa Axios para login, refresh y logout; confirma
+  el contrato y la disponibilidad del backend antes de afirmar que funciona.
+  Los servicios de contratos, pagos y estado de cuenta devuelven datos simulados
+  mediante `src/helpers/mock.ts`.
 - El login incluye Cloudflare Turnstile configurable con
   `VITE_TURNSTILE_SITE_KEY`, pero el token no se valida en servidor. La
-  autenticación no está conectada a un backend. El servicio biométrico consulta
-  el plugin nativo cuando está disponible; no presentes eso como autenticación
-  validada por un servidor. No presentes el CAPTCHA del cliente como protección
-  suficiente para autenticar.
+  autenticación envía usuario y contraseña a la API, pero no envía el token
+  de Turnstile. El acceso biométrico está deshabilitado. No presentes el CAPTCHA
+  del cliente como protección suficiente para autenticar.
 - El visor de documentos usa PDF.js para PDF y ExcelJS para `.xlsx`; estos
   archivos se procesan localmente. La selección de documentos/API remota y la
   descarga no están implementadas. La pantalla importa su

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import { usePreferencesStore } from './preferences.store'
 import { authService } from '@/services/authService'
+import { clearTokens } from '@/services/api.instance'
 import { loadSessionData, resetSessionData } from '@/stores/session'
 
 interface AuthState {
@@ -17,23 +17,22 @@ export const useAuthStore = defineStore('auth', {
   persist: { pick: ['username'] },
   actions: {
     async login(username: string, password: string) {
-      const response = await authService.login(username, password)
-      this.username = response.username
+      await authService.login(username, password)
+      this.username = username
       this.isAuthenticated = true
-
-      const preferencesStore = usePreferencesStore()
-      preferencesStore.setBiometricEnabled(true)
 
       void loadSessionData(true)
     },
-    logout() {
+    expireSession() {
+      clearTokens()
       this.isAuthenticated = false
-      this.username = ''
-
-      const preferencesStore = usePreferencesStore()
-      preferencesStore.setBiometricEnabled(false)
-
       resetSessionData()
+    },
+    async logout() {
+      const request = authService.logout()
+      this.isAuthenticated = false
+      resetSessionData()
+      await request
     },
   },
 })

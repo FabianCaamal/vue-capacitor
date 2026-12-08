@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { kPreloader } from 'konsta/vue'
 import { Lock } from 'lucide-vue-next'
 import { PasswordInput } from '@/components/core'
@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import TurnstileWidget from '@/components/core/TurnstileWidget/TurnstileWidget.vue'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
@@ -28,8 +29,7 @@ async function handleLogin() {
     isLoading.value = true
     await authStore.login(authStore.username, password.value)
     await router.push({ name: routesNames.home })
-  } catch (error) {
-    console.error('No se pudo iniciar sesión:', error)
+  } catch {
     loginError.value = 'No se pudo iniciar sesión. Inténtalo de nuevo.'
     captcha.value?.reset()
   } finally {
@@ -43,6 +43,7 @@ async function handleLogin() {
     <div class="auth-form__intro">
       <h1>Hola, {{ authStore.username }}</h1>
       <p>Ingresa tu contraseña para continuar.</p>
+      <p v-if="route.query.expired" role="alert">Tu sesión venció. Inicia sesión nuevamente.</p>
     </div>
 
     <form class="auth-form__fields" @submit.prevent="handleLogin">

@@ -3,6 +3,9 @@ import { createPinia } from 'pinia'
 import persistedStatePlugin from 'pinia-plugin-persistedstate'
 import { splashService } from './native/splash.native'
 import { privacyService } from './native/privacy.native'
+import { setSessionExpiredHandler } from './services/api.instance'
+import { useAuthStore } from './stores/auth.store'
+import { routesNames } from './router/routesNames'
 
 import App from './App.vue'
 import router from './router'
@@ -16,6 +19,10 @@ async function bootstrap() {
   pinia.use(persistedStatePlugin)
 
   app.use(pinia)
+  setSessionExpiredHandler(() => {
+    useAuthStore().expireSession()
+    void router.replace({ name: routesNames.loginPassword, query: { expired: '1' } })
+  })
   app.use(router)
 
   await privacyService.enable().catch(() => {})

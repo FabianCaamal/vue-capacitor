@@ -61,15 +61,47 @@ solo para pruebas. Para un widget real, crea uno en Cloudflare y configura su
 sitekey pública y sus dominios autorizados. No incluyas la clave secreta en
 variables `VITE_` ni en la aplicación.
 
-**Esto todavía no protege el inicio de sesión:** la autenticación sigue siendo
-simulada y el token no se envía ni se valida en un servidor. Al integrar la API,
-envía el token junto con las credenciales y exige que el servidor lo verifique
+**Esto todavía no protege el inicio de sesión:** el token de Turnstile no se
+envía ni se valida en un servidor. Para proteger el login, envía el token junto
+con las credenciales y exige que el servidor lo verifique
 con [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 antes de autenticar. Valida también el origen esperado y rechaza tokens inválidos
-o expirados. La verificación biométrica actual también es simulada.
+o expirados. El acceso biométrico está deshabilitado.
 
 Para Android e iOS, configura los orígenes correspondientes y verifica el widget
 en dispositivos reales siguiendo las [indicaciones para WebView](https://developers.cloudflare.com/turnstile/get-started/mobile-implementation/).
+
+## Servicios y autenticación
+
+Configura `VITE_BASE_API` con el origen de la API. El inicio de sesión usa
+`POST /api/v1/Auth/login` con `username` y `password`; refresh usa
+`POST /api/v1/Auth/refresh` con `refreshToken`. Ambos esperan `accessToken`,
+`refreshToken`, `tokenType` y `expiresIn`. El cierre usa provisionalmente
+`POST /api/v1/Auth/logout` con `refreshToken`; confirma esa ruta con el backend.
+
+Los tokens permanecen solo en memoria, tanto en web como en la app; al reiniciar
+hay que iniciar sesión de nuevo. El store de autenticación conserva únicamente el
+nombre de usuario. Ante un 401, las solicitudes protegidas comparten una renovación
+y se reintentan una vez. Si el servidor rechaza la renovación, se solicita de
+nuevo la contraseña. Un error de red se comunica al consumidor sin cerrar sesión.
+
+Para una API nueva se puede extender `BaseService`; sus métodos devuelven el
+cuerpo de la respuesta y propagan errores:
+
+```ts
+class ProfileService extends BaseService {
+  constructor() {
+    super('/api/v1/profile')
+  }
+}
+
+const profileService = new ProfileService()
+const profile = await profileService.get<Profile>()
+await profileService.post<Profile, ProfileInput>(input)
+```
+
+Los servicios de contratos, pagos y estado de cuenta siguen usando datos
+simulados. El backend debe validar Turnstile antes de usar este login en producción.
 
 ### Lint with [ESLint](https://eslint.org/)
 

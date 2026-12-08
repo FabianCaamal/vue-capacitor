@@ -42,8 +42,7 @@ async function handleLogin() {
 
     await awaitFunction(SUCCESS_DISPLAY_MS)
     await router.push({ name: routesNames.home })
-  } catch (error) {
-    console.error('No se pudo iniciar sesión:', error)
+  } catch {
     isSuccess.value = false
     loginError.value = 'No se pudo iniciar sesión. Inténtalo de nuevo.'
     captcha.value?.reset()
