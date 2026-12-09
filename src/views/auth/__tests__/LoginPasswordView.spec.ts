@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import LoginPasswordView from '../LoginPasswordView.vue'
 
 const { authStore, replace } = vi.hoisted(() => ({
-  authStore: { username: 'usuario-guardado', login: vi.fn() },
+  authStore: { username: 'usuario-guardado', login: vi.fn(), logout: vi.fn() },
   replace: vi.fn(),
 }))
 
@@ -15,7 +15,7 @@ vi.mock('vue-router', () => ({
 vi.mock('konsta/vue', () => ({ kPreloader: { template: '<span />' } }))
 vi.mock('@/components/core', () => ({
   PasswordInput: { template: '<input />' },
-  TurnstileWidget: { template: '<div />' },
+  AppCaptcha: { template: '<div />' },
   AlertError: { template: '<div />' },
 }))
 
@@ -31,6 +31,7 @@ describe('LoginPasswordView', () => {
     await wrapper.get('button[type="button"]').trigger('click')
 
     expect(authStore.username).toBe('')
+    expect(authStore.logout).toHaveBeenCalled()
     expect(replace).toHaveBeenCalledWith({ name: 'login' })
   })
 })

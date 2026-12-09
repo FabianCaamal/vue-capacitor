@@ -17,7 +17,11 @@ vi.mock('@/components/core', () => {
     template:
       '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
   }
-  return { TextInput: input, PasswordInput: input }
+  return {
+    TextInput: input,
+    PasswordInput: input,
+    AppCaptcha: { name: 'AppCaptcha', template: '<div />' },
+  }
 })
 const CaptchaStub = defineComponent({
   emits: ['token'],
@@ -35,7 +39,7 @@ describe('LoginView', () => {
     const wrapper = mount(LoginView, {
       global: {
         stubs: {
-          TurnstileWidget: CaptchaStub,
+          AppCaptcha: CaptchaStub,
           Motion: { template: '<div><slot /></div>' },
         },
       },

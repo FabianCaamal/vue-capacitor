@@ -41,18 +41,35 @@ la inspección de la implementación actual.
 - Las rutas de `src/router/routes.ts` distinguen autenticación, inicio, pagos,
   estado de cuenta, ajustes y vista del documento. `src/router/index.ts` aplica
   la redirección según el usuario guardado y la sesión autenticada.
-- El store de autenticación persiste solo `username`; al cerrar sesión limpia
-  los datos de sesión. `src/stores/session.ts` carga en paralelo los stores de
-  contratos, pagos y estado de cuenta.
-- El servicio de autenticación usa Axios para login, refresh y logout; confirma
-  el contrato y la disponibilidad del backend antes de afirmar que funciona.
-  Los servicios de contratos, pagos y estado de cuenta devuelven datos simulados
-  mediante `src/helpers/mock.ts`.
-- El login incluye Cloudflare Turnstile configurable con
-  `VITE_TURNSTILE_SITE_KEY`, pero el token no se valida en servidor. La
-  autenticación envía usuario y contraseña a la API, pero no envía el token
-  de Turnstile. El acceso biométrico está deshabilitado. No presentes el CAPTCHA
-  del cliente como protección suficiente para autenticar.
+- El store de autenticación persiste solo `username`; los tokens no se persisten
+  y la sesión no se restaura al reiniciar. `src/stores/session.ts` carga en
+  paralelo los stores de contratos, pagos y estado de cuenta. Aunque
+  `authService.me()` solicita `/Auth/me`, actualmente su resultado no se espera
+  ni se usa en esa carga: no asumas que los datos del usuario se hidratan ahí.
+- `src/services/api.instance.ts` exporta dos clientes Axios con la misma
+  configuración. `apiInstance` añade el access token y, ante un `401`, comparte
+  una renovación en curso y reintenta la petición una vez; si la renovación se
+  rechaza, limpia la sesión. `authApiInstance` no tiene esos interceptores y se
+  reserva para login, refresh y logout, evitando que un `401` al renovar vuelva
+  a disparar otra renovación. `AuthService` extiende `BaseService`, pero usa
+  `authApiInstance`; su método `me()` usa explícitamente `apiInstance` porque
+  `/Auth/me` requiere autenticación. Los servicios protegidos nuevos deben
+  extender `BaseService` sin reemplazar su cliente predeterminado.
+- `BaseService` antepone `/<module>` a la URL, ofrece `makeRequest`, `get` y
+  `post`, y devuelve el cuerpo de la respuesta Axios. Confirma los contratos y
+  la disponibilidad del backend antes de afirmar que una integración funciona.
+  Los servicios de contratos, pagos y estado de cuenta aún devuelven datos
+  simulados mediante `src/helpers/mock.ts`.
+- El login usa `AppCaptcha`, que carga Cloudflare Turnstile desde
+  `VITE_TURNSTILE_SITE_KEY`, emite el token y permite reiniciar o reintentar el
+  widget. Las vistas exigen un token vigente y lo reinician si falla el login,
+  pero no lo envían a la API ni se valida en servidor. No presentes el CAPTCHA
+  del cliente como protección suficiente para autenticar. Para tests de vistas
+  de autenticación, mockea `AppCaptcha` desde `@/components/core` o usa un stub
+  que emita `token` y exponga `reset`. El acceso biométrico está deshabilitado.
+- En `LoginPasswordView.vue`, «Usar otra cuenta» limpia el `username` guardado,
+  cierra/limpia la sesión y reemplaza la ruta por el login para no dejar la
+  pantalla anterior en el historial.
 - El visor de documentos usa PDF.js para PDF y ExcelJS para `.xlsx`; estos
   archivos se procesan localmente. La selección de documentos/API remota y la
   descarga no están implementadas. La pantalla importa su

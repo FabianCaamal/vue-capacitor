@@ -1,13 +1,13 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-async function loadTurnstileWidget(siteKey: string) {
+async function loadAppCaptcha(siteKey: string) {
   vi.resetModules()
   vi.stubEnv('VITE_TURNSTILE_SITE_KEY', siteKey)
-  return (await import('../TurnstileWidget/TurnstileWidget.vue')).default
+  return (await import('../AppCaptcha/AppCaptcha.vue')).default
 }
 
-describe('TurnstileWidget', () => {
+describe('AppCaptcha', () => {
   afterEach(() => {
     delete window.turnstile
     vi.unstubAllEnvs()
@@ -15,13 +15,13 @@ describe('TurnstileWidget', () => {
   })
 
   it('emits tokens, clears expired or failed tokens, and removes the widget', async () => {
-    const TurnstileWidget = await loadTurnstileWidget('site-key')
+    const AppCaptcha = await loadAppCaptcha('site-key')
     const render = vi.fn<NonNullable<typeof window.turnstile>['render']>().mockReturnValue('widget')
     const reset = vi.fn()
     const remove = vi.fn()
     window.turnstile = { render, reset, remove }
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const wrapper = mount(TurnstileWidget, { props: { siteKey: 'site-key' } })
+    const wrapper = mount(AppCaptcha, { props: { siteKey: 'site-key' } })
     const options = render.mock.calls[0]![1]
 
     options.callback('token')
@@ -37,8 +37,8 @@ describe('TurnstileWidget', () => {
   })
 
   it('reports a missing site key without loading the script', async () => {
-    const TurnstileWidget = await loadTurnstileWidget('')
-    const wrapper = mount(TurnstileWidget)
+    const AppCaptcha = await loadAppCaptcha('')
+    const wrapper = mount(AppCaptcha)
     await wrapper.vm.$nextTick()
     expect(wrapper.get('[role="alert"]').text()).toContain('VITE_TURNSTILE_SITE_KEY')
     expect(document.querySelector('script[src*="challenges.cloudflare.com"]')).toBeNull()
@@ -46,8 +46,8 @@ describe('TurnstileWidget', () => {
   })
 
   it('allows retrying a failed script load and cleans up on unmount', async () => {
-    const TurnstileWidget = await loadTurnstileWidget('site-key')
-    const wrapper = mount(TurnstileWidget)
+    const AppCaptcha = await loadAppCaptcha('site-key')
+    const wrapper = mount(AppCaptcha)
     const script = document.querySelector<HTMLScriptElement>(
       'script[src*="challenges.cloudflare.com"]',
     )!
