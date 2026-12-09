@@ -3,35 +3,41 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { kPreloader } from 'konsta/vue'
 import { Lock } from 'lucide-vue-next'
-import { PasswordInput } from '@/components/core'
+import { PasswordInput, TurnstileWidget, AlertError } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
-import TurnstileWidget from '@/components/core/TurnstileWidget/TurnstileWidget.vue'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
-const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
-
 const isLoading = ref(false)
-const loginError = ref('')
+
 const password = ref('')
 const captchaToken = ref('')
-const captcha = ref<InstanceType<typeof TurnstileWidget> | null>(null)
+
+const captchaComponent = ref<InstanceType<typeof TurnstileWidget> | null>(null)
+const errorData = ref({
+  showError: false,
+  message: '',
+})
 
 const disabled = computed(() => !password.value || !captchaToken.value || isLoading.value)
 
 async function handleLogin() {
   if (disabled.value) return
-  loginError.value = ''
+  errorData.value.showError = false
+
   try {
     isLoading.value = true
     await authStore.login(authStore.username, password.value)
     await router.push({ name: routesNames.home })
   } catch {
-    loginError.value = 'No se pudo iniciar sesión. Inténtalo de nuevo.'
-    captcha.value?.reset()
+    errorData.value = {
+      showError: true,
+      message: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+    }
+    captchaComponent.value?.reset()
   } finally {
     isLoading.value = false
   }
@@ -40,6 +46,13 @@ async function handleLogin() {
 
 <template>
   <div class="auth-form">
+    <AlertError
+      v-model="errorData.showError"
+      title="Error"
+      :message="errorData.message"
+      primaryButtonText="Cerrar"
+    />
+
     <div class="auth-form__intro">
       <h1>Hola, {{ authStore.username }}</h1>
       <p>Ingresa tu contraseña para continuar.</p>
@@ -47,15 +60,9 @@ async function handleLogin() {
     </div>
 
     <form class="auth-form__fields" @submit.prevent="handleLogin">
-      <PasswordInput
-        v-model="password"
-        :icon="Lock"
-        label="Contraseña"
-        placeholder="Contraseña"
-      />
+      <PasswordInput v-model="password" :icon="Lock" label="Contraseña" placeholder="Contraseña" />
 
-      <TurnstileWidget ref="captcha" :site-key="turnstileSiteKey" @token="captchaToken = $event" />
-      <p v-if="loginError" role="alert" class="text-sm text-fg-muted">{{ loginError }}</p>
+      <TurnstileWidget ref="captchaComponent" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

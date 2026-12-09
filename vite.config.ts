@@ -14,4 +14,12 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    chunkSizeWarningLimit: 1_500,
+    rolldownOptions: {
+      checks: {
+        bundlerTimings: false,
+      },
+    },
+  },
 })

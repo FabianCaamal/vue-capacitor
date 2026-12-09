@@ -19,13 +19,9 @@ const darkMode = computed({
   set: (enabled: boolean) => preferencesStore.setTheme(enabled ? 'dark' : 'light'),
 })
 
-async function handleLogout() {
-  try {
-    await authStore.logout()
-  } catch {
-    window.alert('Se cerró la sesión en este dispositivo, pero no se pudo cerrar en el servidor.')
-  }
-  await router.push({ name: routesNames.loginPassword })
+function handleLogout() {
+  authStore.logout()
+  router.push({ name: routesNames.loginPassword })
 }
 </script>
 

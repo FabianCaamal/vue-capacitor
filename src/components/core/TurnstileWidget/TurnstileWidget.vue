@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const props = defineProps<{ siteKey: string }>()
 const emit = defineEmits<{ token: [value: string] }>()
 
 let widgetId: string | undefined
 let script: HTMLScriptElement | undefined
+const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
 
 const container = ref<HTMLElement | null>(null)
 const error = ref('')
@@ -18,7 +18,7 @@ function renderWidget() {
 
   try {
     widgetId = window.turnstile.render(container.value, {
-      sitekey: props.siteKey,
+      sitekey: siteKey,
       size: 'flexible',
       callback: (token) => {
         error.value = ''
@@ -43,7 +43,7 @@ function loadWidget() {
   emit('token', '')
   error.value = ''
 
-  if (!props.siteKey) {
+  if (!siteKey) {
     error.value = 'Configura VITE_TURNSTILE_SITE_KEY para habilitar la verificación.'
     return
   }

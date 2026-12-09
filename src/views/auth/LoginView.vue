@@ -14,7 +14,6 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 const SUCCESS_DISPLAY_MS = 1600
-const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
 
 const isLoading = ref(false)
 const isSuccess = ref(false)
@@ -107,7 +106,7 @@ async function handleLogin() {
         placeholder="Contraseña"
       />
 
-      <TurnstileWidget ref="captcha" :site-key="turnstileSiteKey" @token="captchaToken = $event" />
+      <TurnstileWidget ref="captcha" @token="captchaToken = $event" />
       <p v-if="loginError" role="alert" class="text-sm text-fg-muted">{{ loginError }}</p>
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
