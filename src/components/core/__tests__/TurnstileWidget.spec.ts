@@ -1,14 +1,21 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import TurnstileWidget from '../TurnstileWidget/TurnstileWidget.vue'
+
+async function loadTurnstileWidget(siteKey: string) {
+  vi.resetModules()
+  vi.stubEnv('VITE_TURNSTILE_SITE_KEY', siteKey)
+  return (await import('../TurnstileWidget/TurnstileWidget.vue')).default
+}
 
 describe('TurnstileWidget', () => {
   afterEach(() => {
     delete window.turnstile
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 
-  it('emits tokens, clears expired or failed tokens, and removes the widget', () => {
+  it('emits tokens, clears expired or failed tokens, and removes the widget', async () => {
+    const TurnstileWidget = await loadTurnstileWidget('site-key')
     const render = vi.fn<NonNullable<typeof window.turnstile>['render']>().mockReturnValue('widget')
     const reset = vi.fn()
     const remove = vi.fn()
@@ -30,7 +37,8 @@ describe('TurnstileWidget', () => {
   })
 
   it('reports a missing site key without loading the script', async () => {
-    const wrapper = mount(TurnstileWidget, { props: { siteKey: '' } })
+    const TurnstileWidget = await loadTurnstileWidget('')
+    const wrapper = mount(TurnstileWidget)
     await wrapper.vm.$nextTick()
     expect(wrapper.get('[role="alert"]').text()).toContain('VITE_TURNSTILE_SITE_KEY')
     expect(document.querySelector('script[src*="challenges.cloudflare.com"]')).toBeNull()
@@ -38,7 +46,8 @@ describe('TurnstileWidget', () => {
   })
 
   it('allows retrying a failed script load and cleans up on unmount', async () => {
-    const wrapper = mount(TurnstileWidget, { props: { siteKey: 'site-key' } })
+    const TurnstileWidget = await loadTurnstileWidget('site-key')
+    const wrapper = mount(TurnstileWidget)
     const script = document.querySelector<HTMLScriptElement>(
       'script[src*="challenges.cloudflare.com"]',
     )!

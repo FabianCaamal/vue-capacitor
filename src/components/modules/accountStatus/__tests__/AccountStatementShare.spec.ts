@@ -11,6 +11,11 @@ vi.mock('@/native/documentShare.native', () => ({
 vi.mock('konsta/vue', async () => {
   const { defineComponent } = await import('vue')
   const container = defineComponent({ template: '<div><slot /></div>' })
+  const dialog = defineComponent({
+    props: ['opened'],
+    template:
+      '<div v-if="opened" role="dialog"><slot name="title" /><slot /><slot name="buttons" /></div>',
+  })
   return {
     kPage: container,
     kNavbar: defineComponent({ template: '<div><slot name="left" /><slot name="right" /></div>' }),
@@ -18,6 +23,8 @@ vi.mock('konsta/vue', async () => {
     kLink: defineComponent({ template: '<button @click="$emit(\'click\', $event)"><slot /></button>' }),
     kPopover: container,
     kList: container,
+    kDialog: dialog,
+    kDialogButton: defineComponent({ template: '<button><slot /></button>' }),
     kListItem: defineComponent({
       props: ['title'],
       template: '<button @click="$emit(\'click\')">{{ title }}<slot name="media" /></button>',
@@ -53,7 +60,7 @@ describe('account statement sharing', () => {
     try {
       await wrapper.findAll('button').find((button) => button.text() === 'Enviar por correo')!.trigger('click')
       await vi.waitFor(() =>
-        expect(wrapper.get('[role="alert"]').text()).toBe('No se pudo compartir el documento.'),
+        expect(wrapper.get('[role="dialog"]').text()).toContain('No se pudo compartir el documento.'),
       )
     } finally {
       wrapper.unmount()
