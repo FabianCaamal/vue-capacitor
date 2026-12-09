@@ -1,4 +1,9 @@
-import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import {
+  AxiosError,
+  type AxiosAdapter,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   apiInstance,
@@ -46,8 +51,8 @@ afterEach(() => {
 describe('servicios HTTP', () => {
   it('envía login y logout con su contrato y mantiene tokens solo en memoria', async () => {
     const adapter = vi.fn<AxiosAdapter>(async (config) => {
-      if (config.url === '/api/v1/Auth/login') return success(config, initialTokens)
-      expect(config.url).toBe('/api/v1/Auth/logout')
+      if (config.url === '/Auth/login') return success(config, initialTokens)
+      expect(config.url).toBe('/Auth/logout')
       expect(JSON.parse(config.data)).toEqual({ refreshToken: initialTokens.refreshToken })
       expect(config.headers.get('Authorization')).toBe(`Bearer ${initialTokens.accessToken}`)
       return success(config, {})
@@ -67,9 +72,11 @@ describe('servicios HTTP', () => {
   it('comparte una renovación entre solicitudes 401 y reintenta con el token nuevo', async () => {
     setTokens(initialTokens)
     let resolveRefresh!: (value: typeof renewedTokens) => void
-    const pending = new Promise<typeof renewedTokens>((resolve) => { resolveRefresh = resolve })
+    const pending = new Promise<typeof renewedTokens>((resolve) => {
+      resolveRefresh = resolve
+    })
     const refresh = vi.fn<AxiosAdapter>(async (config) => {
-      expect(config.url).toBe('/api/v1/Auth/refresh')
+      expect(config.url).toBe('/Auth/refresh')
       expect(JSON.parse(config.data)).toEqual({ refreshToken: initialTokens.refreshToken })
       return success(config, await pending)
     })
@@ -82,7 +89,10 @@ describe('servicios HTTP', () => {
       return success(config, { ok: true })
     })
     apiInstance.defaults.adapter = api
-    const service = new BaseService('/api/v1/profile')
+    class ProfileService extends BaseService<{ ok: boolean }> {
+      protected module = 'profile'
+    }
+    const service = new ProfileService()
     const first = service.get<{ ok: boolean }>()
     const second = service.post<{ ok: boolean }, { name: string }>({ name: 'test' })
     await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
@@ -96,8 +106,12 @@ describe('servicios HTTP', () => {
     setTokens(initialTokens)
     const expired = vi.fn<() => void>()
     setSessionExpiredHandler(expired)
-    apiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => { throw unauthorized(config) })
-    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => { throw unauthorized(config) })
+    apiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+      throw unauthorized(config)
+    })
+    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+      throw unauthorized(config)
+    })
 
     await expect(apiInstance.get('/protected')).rejects.toMatchObject({ response: { status: 401 } })
     expect(expired).toHaveBeenCalledTimes(1)
@@ -109,8 +123,12 @@ describe('servicios HTTP', () => {
     setTokens(initialTokens)
     const expired = vi.fn<() => void>()
     setSessionExpiredHandler(expired)
-    apiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => { throw unauthorized(config) })
-    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => success(config, renewedTokens))
+    apiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+      throw unauthorized(config)
+    })
+    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) =>
+      success(config, renewedTokens),
+    )
 
     await expect(apiInstance.get('/protected')).rejects.toMatchObject({ response: { status: 401 } })
     expect(apiInstance.defaults.adapter).toHaveBeenCalledTimes(2)
@@ -122,8 +140,12 @@ describe('servicios HTTP', () => {
     setTokens(initialTokens)
     const expired = vi.fn<() => void>()
     setSessionExpiredHandler(expired)
-    apiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => { throw unauthorized(config) })
-    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async () => { throw new Error('Sin conexión') })
+    apiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+      throw unauthorized(config)
+    })
+    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async () => {
+      throw new Error('Sin conexión')
+    })
 
     await expect(apiInstance.get('/protected')).rejects.toThrow('Sin conexión')
     expect(expired).not.toHaveBeenCalled()
@@ -133,7 +155,9 @@ describe('servicios HTTP', () => {
   it('no revive la sesión al completar un refresh después de cerrar sesión', async () => {
     setTokens(initialTokens)
     let resolveRefresh!: (value: typeof renewedTokens) => void
-    const pending = new Promise<typeof renewedTokens>((resolve) => { resolveRefresh = resolve })
+    const pending = new Promise<typeof renewedTokens>((resolve) => {
+      resolveRefresh = resolve
+    })
     const adapter = vi.fn<AxiosAdapter>(async (config) => success(config, await pending))
     authApiInstance.defaults.adapter = adapter
     const refresh = authService.refresh()
@@ -150,7 +174,9 @@ describe('servicios HTTP', () => {
     let requestConfig!: InternalAxiosRequestConfig
     apiInstance.defaults.adapter = vi.fn<AxiosAdapter>((config) => {
       requestConfig = config
-      return new Promise<AxiosResponse>((_, reject) => { rejectRequest = reject })
+      return new Promise<AxiosResponse>((_, reject) => {
+        rejectRequest = reject
+      })
     })
     const request = apiInstance.get('/protected')
     await vi.waitFor(() => expect(rejectRequest).toBeDefined())
@@ -163,7 +189,9 @@ describe('servicios HTTP', () => {
 
   it('limpia los tokens aunque falle logout y rechaza respuestas de login inválidas', async () => {
     setTokens(initialTokens)
-    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async () => { throw new Error('Sin conexión') })
+    authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async () => {
+      throw new Error('Sin conexión')
+    })
     await expect(authService.logout()).rejects.toThrow('Sin conexión')
     expect(getTokens()).toBeNull()
 

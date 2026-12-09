@@ -1,19 +1,12 @@
-import type { AxiosInstance, AxiosRequestConfig } from 'axios'
-import { apiInstance } from './api.instance'
+import type { AxiosRequestConfig } from 'axios'
+import { ApiService } from './apiService'
 
-export class BaseService {
-  constructor(
-    protected readonly path: string,
-    protected readonly api: AxiosInstance = apiInstance,
-  ) {}
-
-  async get<T>(config?: AxiosRequestConfig): Promise<T> {
-    const response = await this.api.get<T>(this.path, config)
-    return response.data
+export abstract class BaseService<T> extends ApiService {
+  async get<R = T>(config?: AxiosRequestConfig): Promise<R> {
+    return this.makeRequest<R>({ ...config, method: 'GET' })
   }
 
-  async post<T, Body = unknown>(body: Body, config?: AxiosRequestConfig): Promise<T> {
-    const response = await this.api.post<T>(this.path, body, config)
-    return response.data
+  async post<R = T, Body = unknown>(body: Body, config?: AxiosRequestConfig): Promise<R> {
+    return this.makeRequest<R>({ ...config, method: 'POST', data: body })
   }
 }

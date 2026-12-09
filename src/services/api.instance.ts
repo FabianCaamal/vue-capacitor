@@ -66,7 +66,7 @@ export function refreshSession(): Promise<AuthResponse> {
   const currentGeneration = generation
   const refreshToken = tokens.refreshToken
   const request = authApiInstance
-    .post<AuthResponse>('/api/v1/Auth/refresh', { refreshToken })
+    .post<AuthResponse>('/Auth/refresh', { refreshToken })
     .then(({ data }) => {
       if (generation !== currentGeneration) {
         throw new Error('La sesión cambió durante la renovación.')
@@ -83,6 +83,7 @@ export function refreshSession(): Promise<AuthResponse> {
     .finally(() => {
       if (refreshInFlight === request) refreshInFlight = null
     })
+
   refreshInFlight = request
   return request
 }
@@ -107,7 +108,11 @@ apiInstance.interceptors.request.use((config: RetryConfig) => {
 apiInstance.interceptors.response.use(undefined, async (error: AxiosError) => {
   const request = error.config as RetryConfig | undefined
   if (error.response?.status !== 401 || !request || request._authRetry || !request._accessToken) {
-    if (error.response?.status === 401 && request?._authRetry && request._authGeneration !== undefined) {
+    if (
+      error.response?.status === 401 &&
+      request?._authRetry &&
+      request._authGeneration !== undefined
+    ) {
       expireSession(request._authGeneration)
     }
     return Promise.reject(error)

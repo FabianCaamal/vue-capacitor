@@ -74,10 +74,10 @@ en dispositivos reales siguiendo las [indicaciones para WebView](https://develop
 ## Servicios y autenticación
 
 Configura `VITE_BASE_API` con el origen de la API. El inicio de sesión usa
-`POST /api/v1/Auth/login` con `username` y `password`; refresh usa
-`POST /api/v1/Auth/refresh` con `refreshToken`. Ambos esperan `accessToken`,
+`POST /Auth/login` con `username` y `password`; refresh usa
+`POST /Auth/refresh` con `refreshToken`. Ambos esperan `accessToken`,
 `refreshToken`, `tokenType` y `expiresIn`. El cierre usa provisionalmente
-`POST /api/v1/Auth/logout` con `refreshToken`; confirma esa ruta con el backend.
+`POST /Auth/logout` con `refreshToken`; confirma esa ruta con el backend.
 
 Los tokens permanecen solo en memoria, tanto en web como en la app; al reiniciar
 hay que iniciar sesión de nuevo. El store de autenticación conserva únicamente el
