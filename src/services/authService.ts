@@ -1,8 +1,16 @@
 import type { AuthResponse } from '@/models/AuthResponse'
-import { authApiInstance, clearTokens, getTokens, refreshSession, setTokens } from './api.instance'
+import type { UserResponse } from '@/models/UserResponse'
+import {
+  authApiInstance,
+  apiInstance,
+  clearTokens,
+  getTokens,
+  refreshSession,
+  setTokens,
+} from './api.instance'
 import { BaseService } from './baseService'
 
-export class AuthService extends BaseService<AuthResponse> {
+class AuthService extends BaseService<AuthResponse> {
   protected module = 'Auth'
   protected override api = authApiInstance
 
@@ -18,6 +26,11 @@ export class AuthService extends BaseService<AuthResponse> {
 
   refresh(): Promise<AuthResponse> {
     return refreshSession()
+  }
+
+  async me(): Promise<UserResponse> {
+    const { data } = await apiInstance.get<UserResponse>('/Auth/me')
+    return data
   }
 
   async logout(): Promise<void> {
