@@ -7,6 +7,4 @@ export const DateInput = defineAsyncComponent(() => import('./DateInput/DateInpu
 export const PasswordInput = defineAsyncComponent(() => import('./PasswordInput/PasswordInput.vue'))
 
 export const CarouselCore = defineAsyncComponent(() => import('./CarouselCore/CarouselCore.vue'))
-export const TurnstileWidget = defineAsyncComponent(
-  () => import('./TurnstileWidget/TurnstileWidget.vue'),
-)
+export const AppCaptcha = defineAsyncComponent(() => import('./AppCaptcha/AppCaptcha.vue'))

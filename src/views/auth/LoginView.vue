@@ -4,10 +4,9 @@ import { useRouter } from 'vue-router'
 import { kPreloader } from 'konsta/vue'
 import { Check, Lock, User } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
-import { PasswordInput, TextInput } from '@/components/core'
+import { PasswordInput, TextInput, AppCaptcha } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
-import TurnstileWidget from '@/components/core/TurnstileWidget/TurnstileWidget.vue'
 import { awaitFunction } from '@/helpers/awaitFunction'
 
 const router = useRouter()
@@ -19,7 +18,7 @@ const isLoading = ref(false)
 const isSuccess = ref(false)
 const loginError = ref('')
 const captchaToken = ref('')
-const captcha = ref<InstanceType<typeof TurnstileWidget> | null>(null)
+const captcha = ref<InstanceType<typeof AppCaptcha> | null>(null)
 const form = ref({
   username: '',
   password: '',
@@ -106,7 +105,7 @@ async function handleLogin() {
         placeholder="Contraseña"
       />
 
-      <TurnstileWidget ref="captcha" @token="captchaToken = $event" />
+      <AppCaptcha ref="captcha" @token="captchaToken = $event" />
       <p v-if="loginError" role="alert" class="text-sm text-fg-muted">{{ loginError }}</p>
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">

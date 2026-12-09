@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { kPreloader } from 'konsta/vue'
 import { Lock } from 'lucide-vue-next'
-import { PasswordInput, TurnstileWidget, AlertError } from '@/components/core'
+import { PasswordInput, AppCaptcha, AlertError } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -16,7 +16,7 @@ const isLoading = ref(false)
 const password = ref('')
 const captchaToken = ref('')
 
-const captchaComponent = ref<InstanceType<typeof TurnstileWidget> | null>(null)
+const captchaComponent = ref<InstanceType<typeof AppCaptcha> | null>(null)
 const errorData = ref({
   showError: false,
   message: '',
@@ -42,6 +42,12 @@ async function handleLogin() {
     isLoading.value = false
   }
 }
+
+function handleUseAnotherAccount() {
+  authStore.username = ''
+  authStore.logout()
+  void router.replace({ name: routesNames.login })
+}
 </script>
 
 <template>
@@ -62,7 +68,7 @@ async function handleLogin() {
     <form class="auth-form__fields" @submit.prevent="handleLogin">
       <PasswordInput v-model="password" :icon="Lock" label="Contraseña" placeholder="Contraseña" />
 
-      <TurnstileWidget ref="captchaComponent" @token="captchaToken = $event" />
+      <AppCaptcha ref="captchaComponent" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">
@@ -71,5 +77,16 @@ async function handleLogin() {
         </span>
       </button>
     </form>
+
+    <div class="auth-form__alternate">
+      ¿No eres tú?
+      <button
+        class="ml-1 font-semibold text-primary"
+        type="button"
+        @click="handleUseAnotherAccount"
+      >
+        Usar otra cuenta
+      </button>
+    </div>
   </div>
 </template>

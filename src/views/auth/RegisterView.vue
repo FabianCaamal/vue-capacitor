@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { kCheckbox } from 'konsta/vue'
 import { Lock } from 'lucide-vue-next'
 import { routesNames } from '@/router/routesNames'
-import { DateInput, TextInput } from '@/components/core'
+import { DateInput, TextInput, AppCaptcha } from '@/components/core'
+import { ref } from 'vue'
+
+const captchaToken = ref('')
+const captcha = ref<InstanceType<typeof AppCaptcha> | null>(null)
 </script>
 
 <template>
@@ -17,18 +20,9 @@ import { DateInput, TextInput } from '@/components/core'
 
       <DateInput label="Fecha de nacimiento" placeholder="Fecha de nacimiento (DD/MM/AAAA)" />
 
-      <div class="border border-line-soft bg-surface-muted rounded-xl p-4">
-        <div class="flex items-center gap-4">
-          <kCheckbox component="div" name="demo-media-checkbox" />
+      <AppCaptcha ref="captcha" @token="captchaToken = $event" />
 
-          <span class="text-fg-muted">No soy un robot</span>
-        </div>
-      </div>
-
-      <button
-        class="auth-form__submit"
-        @click="$router.push({ name: routesNames.home })"
-      >
+      <button class="auth-form__submit" @click="$router.push({ name: routesNames.home })">
         Registrarse
       </button>
     </div>
