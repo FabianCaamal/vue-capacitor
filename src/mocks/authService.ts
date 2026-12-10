@@ -9,6 +9,12 @@ const tokens: AuthResponse = {
   tokenType: 'Bearer',
   expiresIn: 3600,
 }
+const operations: Record<string, string> = {
+  'POST /Auth/login': 'auth.login',
+  'POST /Auth/refresh': 'auth.refresh',
+  'POST /Auth/logout': 'auth.logout',
+  'GET /Auth/me': 'auth.me',
+}
 
 let username = ''
 
@@ -24,12 +30,7 @@ function failure(config: InternalAxiosRequestConfig, status: number, message: st
 
 export const mockAdapter: AxiosAdapter = async (config) => {
   const route = `${config.method?.toUpperCase()} ${config.url}`
-  const operations: Record<string, string> = {
-    'POST /Auth/login': 'auth.login',
-    'POST /Auth/refresh': 'auth.refresh',
-    'POST /Auth/logout': 'auth.logout',
-    'GET /Auth/me': 'auth.me',
-  }
+
   const operation = operations[route]
   if (!operation) throw failure(config, 501, `Mock no implementado: ${route}`)
   if (shouldFailMock(operation)) throw failure(config, 500, `Error simulado: ${operation}`)

@@ -1,4 +1,9 @@
-import type { AuthResponse } from '@/models/AuthResponse'
+import type {
+  AuthResponse,
+  RegisterValidateResponse,
+  RegisterVerifyResponse,
+  RegisterVerifyPayload,
+} from '@/models/AuthResponse'
 import type { UserResponse } from '@/models/UserResponse'
 import {
   authApiInstance,
@@ -22,6 +27,21 @@ class AuthService extends BaseService<AuthResponse> {
     })
     setTokens(data)
     return data
+  }
+
+  registerValidate(): Promise<RegisterValidateResponse> {
+    return this.makeRequest<RegisterValidateResponse>({
+      method: 'POST',
+      url: '/register/validate',
+    })
+  }
+
+  registerVerify(verifyPayload: RegisterVerifyPayload) {
+    return this.makeRequest<RegisterVerifyResponse>({
+      method: 'POST',
+      url: '/register/verify',
+      data: verifyPayload,
+    })
   }
 
   refresh(): Promise<AuthResponse> {
