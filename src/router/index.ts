@@ -7,6 +7,6 @@ const router = createRouter({
   routes,
 })
 
-// router.beforeEach(authMiddleware)
+router.beforeEach(authMiddleware)
 
 export default router
