@@ -89,10 +89,8 @@ Para una API nueva se puede extender `BaseService`; sus métodos devuelven el
 cuerpo de la respuesta y propagan errores:
 
 ```ts
-class ProfileService extends BaseService {
-  constructor() {
-    super('/api/v1/profile')
-  }
+class ProfileService extends BaseService<Profile> {
+  protected module = 'Profile'
 }
 
 const profileService = new ProfileService()
@@ -100,8 +98,43 @@ const profile = await profileService.get<Profile>()
 await profileService.post<Profile, ProfileInput>(input)
 ```
 
-Los servicios de contratos, pagos y estado de cuenta siguen usando datos
-simulados. El backend debe validar Turnstile antes de usar este login en producción.
+### Modo de prueba sin API
+
+Para activar los mocks, añade esto a `.env.local` y reinicia Vite:
+
+```sh
+VITE_USE_MOCKS=true
+```
+
+En este modo, el inicio de sesión acepta cualquier usuario y contraseña no
+vacíos y no carga Turnstile. Login, renovación, usuario y logout son simulados.
+Las peticiones HTTP sin mock fallan con 501, sin intentar conectarse a la red;
+para agregar una, implementa su respuesta en `src/mocks/authService.ts` (o
+extiende el adaptador). No hay cambio automático de modo al perder conexión.
+En Android o iOS hay que volver a compilar y sincronizar la app después de
+cambiar esta variable.
+
+Para probar errores, configura una operación y reinicia Vite:
+
+```sh
+VITE_MOCK_ERROR=auth.login
+```
+
+Las operaciones disponibles son `auth.login`, `auth.refresh`, `auth.me`,
+`auth.logout`, `contract.getContract`, `payments.getPayments` y
+`accountStatement.getAccountStatement`. Los errores de autenticación simulados
+incluyen una respuesta HTTP 500 con `data.message`. Los errores de los demás
+servicios rechazan la promesa con un mensaje; la carga inicial registra los
+fallos en la consola, pero todavía no los muestra en pantalla. Elimina la
+variable para volver a respuestas exitosas.
+
+Con `VITE_USE_MOCKS` ausente o distinto de `true`, autenticación usa la API y
+Turnstile como antes. Contratos, pagos y estado de cuenta siguen siendo
+simulados en ambos modos hasta definir sus contratos de backend. El modo mock
+no ofrece seguridad y nunca debe habilitarse en una compilación de producción.
+La app debe estar disponible localmente para abrirse sin conexión; algunos
+recursos, como imágenes remotas, pueden no estar disponibles. El backend debe
+validar Turnstile antes de usar el login real en producción.
 
 ### Lint with [ESLint](https://eslint.org/)
 

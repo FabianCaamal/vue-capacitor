@@ -1,0 +1,90 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+  vi.resetModules()
+})
+
+describe('servicios simulados', () => {
+  it('autentica y renueva sin red, y rechaza rutas sin mock', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'true')
+    vi.resetModules()
+    const { authService } = await import('../authService')
+    const { apiInstance, getTokens } = await import('../api.instance')
+
+    await authService.login('usuario', 'cualquier contraseña')
+    expect(await authService.me()).toMatchObject({ username: 'usuario' })
+    expect(await authService.refresh()).toEqual(getTokens())
+    await expect(apiInstance.get('/servicio-no-implementado')).rejects.toMatchObject({
+      response: { status: 501 },
+    })
+    await authService.logout()
+    expect(getTokens()).toBeNull()
+  })
+
+  it('propaga errores HTTP simulados sin iniciar sesión', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'true')
+    vi.stubEnv('VITE_MOCK_ERROR', 'auth.login')
+    vi.resetModules()
+    const { authService } = await import('../authService')
+    const { getTokens } = await import('../api.instance')
+
+    await expect(authService.login('usuario', 'contraseña')).rejects.toMatchObject({
+      response: { status: 500, data: { message: 'Error simulado: auth.login' } },
+    })
+    expect(getTokens()).toBeNull()
+  })
+
+  it.each(['auth.refresh', 'auth.me', 'auth.logout'])(
+    'propaga un error simulado de %s',
+    async (operation) => {
+      vi.stubEnv('VITE_USE_MOCKS', 'true')
+      vi.resetModules()
+      const { authService } = await import('../authService')
+      await authService.login('usuario', 'contraseña')
+      vi.stubEnv('VITE_MOCK_ERROR', operation)
+      const requests: Record<string, () => Promise<unknown>> = {
+        'auth.refresh': () => authService.refresh(),
+        'auth.me': () => authService.me(),
+        'auth.logout': () => authService.logout(),
+      }
+
+      await expect(requests[operation]!()).rejects.toMatchObject({
+        response: { status: 500, data: { message: `Error simulado: ${operation}` } },
+      })
+    },
+  )
+
+  it('ignora la configuración de errores si el modo mock está desactivado', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    vi.stubEnv('VITE_MOCK_ERROR', 'contract.getContract')
+    vi.resetModules()
+    vi.useFakeTimers()
+    const { contractService } = await import('../contractService')
+    const request = contractService.getContract()
+    await vi.runAllTimersAsync()
+    await expect(request).resolves.toHaveProperty('contract')
+  })
+
+  it.each(['contract.getContract', 'payments.getPayments', 'accountStatement.getAccountStatement'])(
+    'permite simular un error en %s',
+    async (operation) => {
+      vi.stubEnv('VITE_USE_MOCKS', 'true')
+      vi.stubEnv('VITE_MOCK_ERROR', operation)
+      vi.resetModules()
+      vi.useFakeTimers()
+      const requests: Record<string, () => Promise<unknown>> = {
+        'contract.getContract': (await import('../contractService')).contractService.getContract,
+        'payments.getPayments': (await import('../paymentsService')).paymentsService.getPayments,
+        'accountStatement.getAccountStatement': (await import('../accountStatementService'))
+          .accountStatementService.getAccountStatement,
+      }
+      const request = requests[operation]!()
+      await Promise.all([
+        expect(request).rejects.toThrow(`Error simulado: ${operation}`),
+        vi.runAllTimersAsync(),
+      ])
+    },
+  )
+})

@@ -56,13 +56,14 @@ la inspección de la implementación actual.
   `/Auth/me` requiere autenticación. Los servicios protegidos nuevos deben
   extender `BaseService` sin reemplazar su cliente predeterminado.
 - `BaseService` antepone `/<module>` a la URL, ofrece `makeRequest`, `get` y
-  `post`, y devuelve el cuerpo de la respuesta Axios. Confirma los contratos y
-  la disponibilidad del backend antes de afirmar que una integración funciona.
-  Los servicios de contratos, pagos y estado de cuenta aún devuelven datos
-  simulados mediante `src/helpers/mock.ts`.
+  `post`, y devuelve el cuerpo de la respuesta Axios. Con `VITE_USE_MOCKS=true`,
+  los clientes Axios usan el adaptador de `src/mocks/` y rechazan rutas no
+  simuladas sin acceder a la red. Contratos, pagos y estado de cuenta usan mocks
+  en ambos modos mientras no existan contratos reales. `VITE_MOCK_ERROR` permite
+  simular fallos; consulta el README para las operaciones disponibles.
 - El login usa `AppCaptcha`, que carga Cloudflare Turnstile desde
   `VITE_TURNSTILE_SITE_KEY`, emite el token y permite reiniciar o reintentar el
-  widget. Las vistas exigen un token vigente y lo reinician si falla el login,
+  widget. Fuera del modo mock, las vistas exigen un token vigente y lo reinician si falla el login,
   pero no lo envían a la API ni se valida en servidor. No presentes el CAPTCHA
   del cliente como protección suficiente para autenticar. Para tests de vistas
   de autenticación, mockea `AppCaptcha` desde `@/components/core` o usa un stub

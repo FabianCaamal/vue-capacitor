@@ -3,9 +3,12 @@ import { defineComponent } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import LoginView from '../LoginView.vue'
 
-const { login, reset } = vi.hoisted(() => ({ login: vi.fn(), reset: vi.fn() }))
+const { login, reset } = vi.hoisted(() => ({
+  login: vi.fn<(username: string, password: string) => Promise<void>>(),
+  reset: vi.fn<() => void>(),
+}))
 vi.mock('@/stores/auth.store', () => ({ useAuthStore: () => ({ login }) }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn<() => void>() }) }))
 vi.mock('konsta/vue', () => ({
   kBlockFooter: { template: '<div><slot /></div>' },
   kPreloader: { template: '<span />' },
@@ -67,7 +70,9 @@ describe('LoginView', () => {
 
     expect(login).toHaveBeenCalledWith('usuario', 'contraseña')
     expect(reset).toHaveBeenCalled()
-    expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo iniciar sesión')
+    const alert = wrapper.findComponent({ name: 'AlertError' })
+    expect(alert.attributes('modelvalue')).toBe('true')
+    expect(alert.attributes('message')).toContain('No se pudo iniciar sesión')
     wrapper.unmount()
     log.mockRestore()
   })
