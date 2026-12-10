@@ -113,16 +113,23 @@ organización.
    modelos y estilos ya presentes.
 2. Mantén TypeScript tipado y la interfaz en español. Conserva rutas nombradas,
    tokens de diseño y comportamiento existente salvo que la tarea pida cambiarlo.
-3. No agregues credenciales ni tokens a código, logs, ejemplos o variables
+3. Todo estilo nuevo o modificado debe funcionar en los temas claro y oscuro.
+   Prioriza las utilidades semánticas de `src/assets/styles/theme.css`, que
+   consumen los tokens de `src/assets/styles/tokens.css` y cambian con la clase
+   `.dark` aplicada a `<html>` por `useTheme`. Evita colores fijos que solo
+   funcionen en un tema; si hacen falta, define valores adecuados para ambos.
+   Revisa visualmente los dos temas, incluidos contraste, estados interactivos,
+   bordes y superficies.
+4. No agregues credenciales ni tokens a código, logs, ejemplos o variables
    `VITE_`. `.env` y `.env.*` están ignorados; no leas ni copies sus valores.
    Nunca reproduzcas el `console.log` de credenciales que existe actualmente en
    el servicio de autenticación mock; no añadas logs de datos sensibles.
-4. No afirmes que una integración simulada es real. Para convertir una
+5. No afirmes que una integración simulada es real. Para convertir una
    simulación a integración, define y valida primero el contrato de backend;
    la verificación de Turnstile debe hacerse en servidor.
-5. Si modificas lógica de negocio, añade o ajusta pruebas puntuales en la
+6. Si modificas lógica de negocio, añade o ajusta pruebas puntuales en la
    ubicación de tests existente. Evita cambios fuera del alcance.
-6. Si cambias la app web y necesitas actualizar proyectos nativos, usa los
+7. Si cambias la app web y necesitas actualizar proyectos nativos, usa los
    comandos `make sync-android` o `make sync-ios`; inspecciona el diff para
    evitar sobrescribir cambios locales en `android/` o `ios/`.
 
