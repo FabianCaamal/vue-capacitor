@@ -21,6 +21,7 @@ vi.mock('@/components/core', () => {
     TextInput: input,
     PasswordInput: input,
     AppCaptcha: { name: 'AppCaptcha', template: '<div />' },
+    AlertError: { name: 'AlertError', template: '<div />' },
   }
 })
 const CaptchaStub = defineComponent({
@@ -63,6 +64,7 @@ describe('LoginView', () => {
     await wrapper.vm.$nextTick()
     await wrapper.get('form').trigger('submit')
     await flushPromises()
+
     expect(login).toHaveBeenCalledWith('usuario', 'contraseña')
     expect(reset).toHaveBeenCalled()
     expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo iniciar sesión')

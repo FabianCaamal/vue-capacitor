@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { AuthResponse } from '@/models/AuthResponse'
+import { isNonEmpty } from '@/helpers/isNonEmpty'
 
 const config = {
   baseURL: import.meta.env.VITE_BASE_API,
@@ -9,121 +10,108 @@ const config = {
 export const apiInstance = axios.create(config)
 export const authApiInstance = axios.create(config)
 
-let tokens: AuthResponse | null = null
-let generation = 0
-let sessionId = 0
-let refreshInFlight: Promise<AuthResponse> | null = null
+// Debe ser una clase: axios clona los objetos planos del config
+// (se perdería la identidad), pero conserva las instancias de clase.
+class Session {
+  tokens: AuthResponse
+  refresh?: Promise<AuthResponse>
+
+  constructor(tokens: AuthResponse) {
+    this.tokens = tokens
+  }
+}
+
+let session: Session | null = null
 let onSessionExpired: (() => void) | undefined
 
+// ---------- Sesión ----------
+function assertValidTokens(value: AuthResponse) {
+  const valid =
+    isNonEmpty(value?.accessToken) &&
+    isNonEmpty(value.refreshToken) &&
+    typeof value.tokenType === 'string' &&
+    Number.isFinite(value.expiresIn)
+
+  if (!valid) throw new Error('La respuesta de autenticación no contiene tokens válidos.')
+}
 export function setSessionExpiredHandler(handler: () => void) {
   onSessionExpired = handler
 }
-
 export function getTokens() {
-  return tokens
+  return session?.tokens ?? null
 }
-
-function updateTokens(value: AuthResponse) {
-  if (
-    !value ||
-    typeof value.accessToken !== 'string' ||
-    !value.accessToken.trim() ||
-    typeof value.refreshToken !== 'string' ||
-    !value.refreshToken.trim() ||
-    typeof value.tokenType !== 'string' ||
-    typeof value.expiresIn !== 'number' ||
-    !Number.isFinite(value.expiresIn)
-  ) {
-    throw new Error('La respuesta de autenticación no contiene tokens válidos.')
-  }
-  tokens = value
-  generation++
-}
-
 export function setTokens(value: AuthResponse) {
-  updateTokens(value)
-  sessionId++
-  refreshInFlight = null
+  assertValidTokens(value)
+  session = new Session(value)
 }
-
 export function clearTokens() {
-  tokens = null
-  generation++
-  sessionId++
-  refreshInFlight = null
+  session = null
 }
-
-function expireSession(expectedGeneration: number) {
-  if (generation !== expectedGeneration) return
+function expireSession(target: Session) {
+  if (session !== target) return
   clearTokens()
   onSessionExpired?.()
 }
 
+// ---------- Renovación ----------
+async function requestNewTokens(target: Session) {
+  try {
+    const { data } = await authApiInstance.post<AuthResponse>('/Auth/refresh', {
+      refreshToken: target.tokens.refreshToken,
+    })
+    if (session !== target) throw new Error('La sesión cambió durante la renovación.')
+
+    assertValidTokens(data)
+    target.tokens = data
+    return data
+  } catch (error) {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined
+    if (status === 401 || status === 403) expireSession(target)
+    throw error
+  }
+}
 export function refreshSession(): Promise<AuthResponse> {
-  if (refreshInFlight) return refreshInFlight
-  if (!tokens) return Promise.reject(new Error('No hay una sesión para renovar.'))
+  const current = session
+  if (!current) return Promise.reject(new Error('No hay una sesión para renovar.'))
 
-  const currentGeneration = generation
-  const refreshToken = tokens.refreshToken
-  const request = authApiInstance
-    .post<AuthResponse>('/Auth/refresh', { refreshToken })
-    .then(({ data }) => {
-      if (generation !== currentGeneration) {
-        throw new Error('La sesión cambió durante la renovación.')
-      }
-      updateTokens(data)
-      return data
-    })
-    .catch((error: unknown) => {
-      if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)) {
-        expireSession(currentGeneration)
-      }
-      throw error
-    })
-    .finally(() => {
-      if (refreshInFlight === request) refreshInFlight = null
-    })
-
-  refreshInFlight = request
-  return request
+  return (current.refresh ??= requestNewTokens(current).finally(() => {
+    current.refresh = undefined
+  }))
 }
 
-interface RetryConfig extends InternalAxiosRequestConfig {
-  _authRetry?: boolean
-  _authGeneration?: number
+// ---------- Interceptores ----------
+interface AuthConfig extends InternalAxiosRequestConfig {
+  _session?: Session
   _accessToken?: string
-  _sessionId?: number
+  _retried?: boolean
 }
 
-apiInstance.interceptors.request.use((config: RetryConfig) => {
-  if (tokens) {
-    config.headers.set('Authorization', `Bearer ${tokens.accessToken}`)
-    config._authGeneration = generation
-    config._accessToken = tokens.accessToken
-    config._sessionId = sessionId
+apiInstance.interceptors.request.use((config: AuthConfig) => {
+  if (session) {
+    config._session = session
+    config._accessToken = session.tokens.accessToken
+    config.headers.set('Authorization', `Bearer ${config._accessToken}`)
   }
   return config
 })
 
 apiInstance.interceptors.response.use(undefined, async (error: AxiosError) => {
-  const request = error.config as RetryConfig | undefined
-  if (error.response?.status !== 401 || !request || request._authRetry || !request._accessToken) {
-    if (
-      error.response?.status === 401 &&
-      request?._authRetry &&
-      request._authGeneration !== undefined
-    ) {
-      expireSession(request._authGeneration)
-    }
-    return Promise.reject(error)
+  const request = error.config as AuthConfig | undefined
+  const owner = request?._session
+
+  // Solo interesan los 401 de la sesión que sigue activa
+  if (error.response?.status !== 401 || !request || !owner || owner !== session) throw error
+
+  const tokenIsCurrent = owner.tokens.accessToken === request._accessToken
+
+  if (request._retried) {
+    if (tokenIsCurrent) expireSession(owner)
+    throw error
   }
 
-  request._authRetry = true
-  if (!tokens || request._sessionId !== sessionId) return Promise.reject(error)
+  request._retried = true
+  if (tokenIsCurrent) await refreshSession()
+  if (session !== owner) throw error
 
-  if (request._authGeneration === generation) {
-    await refreshSession()
-  }
-  if (!tokens || request._sessionId !== sessionId) return Promise.reject(error)
   return apiInstance.request(request)
 })

@@ -18,6 +18,7 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     async login(username: string, password: string) {
       await authService.login(username, password)
+
       this.username = username
       this.isAuthenticated = true
 

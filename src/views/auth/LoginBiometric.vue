@@ -8,35 +8,42 @@ import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
 import { biometricMap } from '@/utils/biometricMap'
 import { awaitFunction } from '@/helpers/awaitFunction'
+import SuccessMessage from '@/components/modules/login/SuccessMessage.vue'
 
 const $router = useRouter()
 const authStore = useAuthStore()
 const pageLoading = usePageLoading()
 
+const SUCCESS_DISPLAY_MS = 1600
+
 const alertErrorOpened = ref(false)
 const alertManyAttemptsOpened = ref(false)
-
+const isSuccess = ref(false)
 const attemptErrors = ref(1)
-const kind = ref<BiometricKind>('none')
+const kindBiometric = ref<BiometricKind>('none')
 
-const biometric = computed(() => biometricMap.face)
+const biometric = computed(() => biometricMap[kindBiometric.value])
 
 async function verifyBiometric() {
   try {
     pageLoading.show()
 
-    if (kind.value === 'none') {
+    if (kindBiometric.value === 'none') {
       await awaitFunction()
       throw new Error('No biometric method available')
     }
 
     const isVerified = await biometricService.verify()
+    if (!isVerified) return
 
-    if (isVerified) {
-      // Sin backend: se reenvía el usuario guardado; luego se reemplazará por token/credencial segura
-      await authStore.login(authStore.username, '')
-      await $router.replace({ name: routesNames.home })
-    }
+    // Sin backend: se reenvía el usuario guardado; luego se reemplazará por token/credencial segura
+    await authStore.login(authStore.username, '')
+
+    pageLoading.hide()
+    isSuccess.value = true
+    await awaitFunction(SUCCESS_DISPLAY_MS)
+
+    await $router.replace({ name: routesNames.home })
   } catch (error) {
     processError(error)
   } finally {
@@ -60,12 +67,14 @@ function redirectToPassword() {
 }
 
 onMounted(async () => {
-  kind.value = await biometricService.getKind()
+  kindBiometric.value = await biometricService.getKind()
 })
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col gap-4 items-end justify-end pb-5">
+  <SuccessMessage v-if="isSuccess" />
+
+  <div v-else class="flex h-full w-full flex-col gap-4 items-end justify-end pb-5">
     <kDialog :opened="alertErrorOpened">
       <template #title>Oops</template>
 
@@ -88,7 +97,7 @@ onMounted(async () => {
       </template>
     </kDialog>
 
-    <kButton v-if="biometric" rounded class="h-14" @click="verifyBiometric()">
+    <kButton v-if="biometric && biometric.icon" rounded class="h-14" @click="verifyBiometric()">
       <component :is="biometric.icon" class="mr-2" />
       <span>Ingresar con {{ biometric.label }}</span>
     </kButton>

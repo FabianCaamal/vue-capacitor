@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { awaitFunction } from '@/helpers/awaitFunction'
 import { useRoute, useRouter } from 'vue-router'
 import { kPreloader } from 'konsta/vue'
 import { Lock } from 'lucide-vue-next'
 import { PasswordInput, AppCaptcha, AlertError } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
+import SuccessMessage from '@/components/modules/login/SuccessMessage.vue'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
 const isLoading = ref(false)
+const isSuccess = ref(false)
+const SUCCESS_DISPLAY_MS = 1600
 
 const password = ref('')
 const captchaToken = ref('')
@@ -31,6 +35,9 @@ async function handleLogin() {
   try {
     isLoading.value = true
     await authStore.login(authStore.username, password.value)
+    isSuccess.value = true
+
+    await awaitFunction(SUCCESS_DISPLAY_MS)
     await router.push({ name: routesNames.home })
   } catch {
     errorData.value = {
@@ -51,7 +58,9 @@ function handleUseAnotherAccount() {
 </script>
 
 <template>
-  <div class="auth-form">
+  <SuccessMessage v-if="isSuccess" />
+
+  <div v-else class="auth-form">
     <AlertError
       v-model="errorData.showError"
       title="Error"
