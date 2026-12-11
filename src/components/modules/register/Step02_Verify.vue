@@ -7,31 +7,31 @@ const registerStore = useRegisterStore()
 
 const INPUT_ROWS = 6
 const code2FA = ref('')
-const codeExpiration = ref(0)
+const codeExpirationInMin = ref(0)
 
 const codeExpirationString = computed(() => {
-  const minutes = Math.floor(codeExpiration.value / 100 / 60)
-  const seconds = Math.floor((codeExpiration.value / 100) % 60)
+  const minutes = Math.floor(codeExpirationInMin.value / 60_000)
+  const seconds = Math.floor((codeExpirationInMin.value / 1_000) % 60)
 
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 })
 const btnDisabled = computed(() => {
   const isCodeComplete = code2FA.value.length === INPUT_ROWS
-  const isCodeExpired = codeExpiration.value === 0
+  const isCodeExpired = codeExpirationInMin.value === 0
 
   return !isCodeComplete || isCodeExpired
 })
 
 function startCodeExpirationTimer() {
   const interval = setInterval(() => {
-    if (codeExpiration.value > 0) codeExpiration.value -= 100
+    if (codeExpirationInMin.value > 0) codeExpirationInMin.value -= 1000
   }, 1000)
 
   onUnmounted(() => clearInterval(interval))
 }
 
 onMounted(() => {
-  codeExpiration.value = registerStore.expiration2FA
+  codeExpirationInMin.value = registerStore.expiration2FAInMin
   startCodeExpirationTimer()
 })
 </script>
@@ -49,17 +49,23 @@ onMounted(() => {
     <TwoFaInput v-model="code2FA" :rows="INPUT_ROWS" />
 
     <div class="text-center mb-5">
-      <span v-if="codeExpiration === 0" class="text-red-500"> Código expirado </span>
+      <span v-if="codeExpirationInMin === 0" class="text-red-500"> Código expirado </span>
       <span v-else class="text-fg-muted"> Vigencia del código: {{ codeExpirationString }} </span>
     </div>
 
-    <button class="auth-form__submit" :disabled="btnDisabled" @click="registerStore.verify2FA()">
+    <button
+      class="auth-form__submit"
+      :disabled="btnDisabled"
+      @click="registerStore.verify2FA(code2FA)"
+    >
       Verificar código
     </button>
   </div>
 
   <div class="auth-form__alternate">
     No recibiste el código?
-    <button class="ml-1 font-semibold text-primary">Volver a validar contrato</button>
+    <button class="ml-1 font-semibold text-primary" @click="registerStore.goToValidateStep()">
+      Volver a validar contrato
+    </button>
   </div>
 </template>

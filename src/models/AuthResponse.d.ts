@@ -9,20 +9,35 @@ export interface AuthResponse {
   expiresIn: number
 }
 
+// Registro: Validacion de CURP y Folio de Contrato
 export interface RegisterValidatePayload {
   folioContrato: string
-  fechaNacimiento: string
+  curp: string
 }
 export interface RegisterValidateResponse {
-  idVerification: string
+  idVerificacion: string
   expiresIn: number
 }
 
+// Registro: Verificación de código enviado al usuario
 export interface RegisterVerifyPayload {
-  idVerification: string
+  idVerificacion: string
   codigo: string
 }
 export interface RegisterVerifyResponse {
   registroToken: string
+  expiresIn: number
+}
+
+// Registro: Creación de usuario con token de registro
+export interface RegisterPayload {
+  registroToken: string
+  username: string
+  password: string
+}
+export interface RegisterResponse {
+  accessToken: string
+  refreshToken: string
+  tokenType: string
   expiresIn: number
 }

@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref, computed, useId } from 'vue'
+import { useRegisterStore } from '@/stores/register.store'
 import { Check, User, X } from 'lucide-vue-next'
 import { passwordRules, regexes } from '@/utils/regexes'
 import { PasswordInput, TextInput } from '@/components/core'
 
 const passwordRequirementsId = useId()
 const passwordMismatchId = useId()
+
+const registerStore = useRegisterStore()
 
 const showPasswordRequirements = ref(false)
 const formRegister = ref({
@@ -98,6 +101,12 @@ function onPasswordFocusOut(event: FocusEvent) {
       </p>
     </div>
 
-    <button class="auth-form__submit" :disabled="disabledBtn">Registrarse</button>
+    <button
+      class="auth-form__submit"
+      :disabled="disabledBtn"
+      @click="registerStore.register(formRegister.username, formRegister.password)"
+    >
+      Registrarse
+    </button>
   </div>
 </template>

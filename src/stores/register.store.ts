@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { authService } from '@/services/authService'
 
 export const REGISTER_STEPS = {
   VALIDATE: 1,
@@ -6,22 +7,51 @@ export const REGISTER_STEPS = {
   REGISTER: 3,
 } as const
 
+type RegisterStep = (typeof REGISTER_STEPS)[keyof typeof REGISTER_STEPS]
+
 export const useRegisterStore = defineStore('register', {
   state: () => ({
-    currentStep: REGISTER_STEPS.VALIDATE as (typeof REGISTER_STEPS)[keyof typeof REGISTER_STEPS],
+    currentStep: REGISTER_STEPS.VALIDATE as RegisterStep,
     // captchaToken: '',
-    folioContrato: '',
     curp: '',
-    expiration2FA: 0,
+    folioContrato: '',
+    idVerification: '',
+    registroToken: '',
+    expiration2FAInMin: 0,
   }),
   actions: {
-    async validateContract() {
-      this.currentStep = REGISTER_STEPS.VERIFY
-      this.expiration2FA = 300 * 100 // 5 minutes in milliseconds
+    goToValidateStep() {
+      this.$reset() // Reset the store to its initial state
     },
-    async verify2FA() {
+    async validateContract() {
+      const { data } = await authService.registerValidate({
+        curp: this.curp,
+        folioContrato: this.folioContrato,
+      })
+
+      console.log(data)
+
+      this.expiration2FAInMin = data.expiresIn
+      this.idVerification = data.idVerificacion
+
+      this.currentStep = REGISTER_STEPS.VERIFY
+    },
+    async verify2FA(code: string) {
       // Implement 2FA validation logic here
+      const response = await authService.registerVerify({
+        idVerificacion: this.idVerification,
+        codigo: code,
+      })
+
+      this.registroToken = response.data.registroToken
       this.currentStep = REGISTER_STEPS.REGISTER
+    },
+    async register(username: string, password: string) {
+      authService.register({
+        registroToken: this.registroToken,
+        username,
+        password,
+      })
     },
   },
 })
