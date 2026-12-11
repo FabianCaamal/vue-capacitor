@@ -31,9 +31,9 @@ export interface RegisterVerifyResponse {
 
 // Registro: Creación de usuario con token de registro
 export interface RegisterPayload {
-  registroToken: string
   username: string
   password: string
+  registroToken: string
 }
 export interface RegisterResponse {
   accessToken: string

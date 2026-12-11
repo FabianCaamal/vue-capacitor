@@ -2,36 +2,51 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRegisterStore } from '@/stores/register.store'
 import { TwoFaInput } from '@/components/core'
+import { kPreloader } from 'konsta/vue'
 
 const registerStore = useRegisterStore()
 
 const INPUT_ROWS = 6
 const code2FA = ref('')
-const codeExpirationInMin = ref(0)
+const isLoading = ref(false)
+const codeExpirationInSec = ref(0)
 
 const codeExpirationString = computed(() => {
-  const minutes = Math.floor(codeExpirationInMin.value / 60_000)
-  const seconds = Math.floor((codeExpirationInMin.value / 1_000) % 60)
+  const minutes = Math.floor(codeExpirationInSec.value / 60)
+  const seconds = Math.floor(codeExpirationInSec.value % 60)
 
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 })
 const btnDisabled = computed(() => {
   const isCodeComplete = code2FA.value.length === INPUT_ROWS
-  const isCodeExpired = codeExpirationInMin.value === 0
+  const isCodeExpired = codeExpirationInSec.value === 0
 
-  return !isCodeComplete || isCodeExpired
+  return !isCodeComplete || isCodeExpired || isLoading.value
 })
 
 function startCodeExpirationTimer() {
   const interval = setInterval(() => {
-    if (codeExpirationInMin.value > 0) codeExpirationInMin.value -= 1000
-  }, 1000)
+    if (codeExpirationInSec.value > 0) {
+      codeExpirationInSec.value -= 1
+      return
+    }
+
+    clearInterval(interval)
+  }, 1_000)
 
   onUnmounted(() => clearInterval(interval))
 }
+async function submitForm() {
+  try {
+    isLoading.value = true
+    await registerStore.verify2FA(code2FA.value)
+  } finally {
+    isLoading.value = false
+  }
+}
 
 onMounted(() => {
-  codeExpirationInMin.value = registerStore.expiration2FAInMin
+  codeExpirationInSec.value = registerStore.expiration2FAInSeconds
   startCodeExpirationTimer()
 })
 </script>
@@ -49,16 +64,13 @@ onMounted(() => {
     <TwoFaInput v-model="code2FA" :rows="INPUT_ROWS" />
 
     <div class="text-center mb-5">
-      <span v-if="codeExpirationInMin === 0" class="text-red-500"> Código expirado </span>
+      <span v-if="codeExpirationInSec === 0" class="text-red-500"> Código expirado </span>
       <span v-else class="text-fg-muted"> Vigencia del código: {{ codeExpirationString }} </span>
     </div>
 
-    <button
-      class="auth-form__submit"
-      :disabled="btnDisabled"
-      @click="registerStore.verify2FA(code2FA)"
-    >
-      Verificar código
+    <button class="auth-form__submit" :disabled="btnDisabled" @click="submitForm()">
+      {{ isLoading ? 'Verificando...' : 'Verificar código' }}
+      <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
     </button>
   </div>
 

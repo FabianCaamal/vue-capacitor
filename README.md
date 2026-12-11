@@ -121,7 +121,8 @@ VITE_MOCK_ERROR=auth.login
 ```
 
 Las operaciones disponibles son `auth.login`, `auth.refresh`, `auth.me`,
-`auth.logout`, `contract.getContract`, `payments.getPayments` y
+`auth.logout`, `auth.registerValidate`, `auth.registerVerify`, `auth.register`,
+`contract.getContract`, `payments.getPayments` y
 `accountStatement.getAccountStatement`. Los errores de autenticación simulados
 incluyen una respuesta HTTP 500 con `data.message`. Los errores de los demás
 servicios rechazan la promesa con un mensaje; la carga inicial registra los

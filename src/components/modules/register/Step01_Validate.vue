@@ -19,9 +19,6 @@ const messageError = ref({
   text: '',
 })
 
-const disabledBtn = computed((): boolean => {
-  return !captchaToken.value || !folioContrato.value || !curp.value
-})
 const curpError = computed((): string => {
   const curpValue = curp.value
 
@@ -33,9 +30,12 @@ const curpError = computed((): string => {
 
   return ''
 })
+const disabledBtn = computed((): boolean => {
+  return !captchaToken.value || !folioContrato.value || !curp.value || !!curpError.value
+})
 
-function validateCurp(newData: string) {
-  curp.value = newData.toUpperCase()
+function normalizeCURP(newData: string) {
+  curp.value = newData.trim().toUpperCase()
 }
 async function submitForm() {
   try {
@@ -69,7 +69,7 @@ async function submitForm() {
       :icon="UserKey"
       :max-length="18"
       :text-error="curpError"
-      @update:model-value="validateCurp"
+      @update:model-value="normalizeCURP"
     />
 
     <TextInput v-model="folioContrato" label="Folio de contrato" placeholder="Folio de contrato" />

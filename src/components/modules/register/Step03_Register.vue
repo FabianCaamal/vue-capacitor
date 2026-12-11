@@ -11,6 +11,7 @@ const passwordMismatchId = useId()
 const registerStore = useRegisterStore()
 
 const showPasswordRequirements = ref(false)
+const isLoading = ref(false)
 const formRegister = ref({
   username: '',
   password: '',
@@ -42,6 +43,15 @@ function onPasswordFocusOut(event: FocusEvent) {
   }
   showPasswordRequirements.value = false
 }
+async function submitForm() {
+  try {
+    isLoading.value = true
+    const { username, password } = formRegister.value
+    await registerStore.register(username, password)
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -51,7 +61,13 @@ function onPasswordFocusOut(event: FocusEvent) {
   </div>
 
   <div class="auth-form__fields">
-    <TextInput v-model="formRegister.username" label="Usuario" placeholder="Usuario" :icon="User" />
+    <TextInput
+      :model-value="formRegister.username"
+      @update:model-value="(val) => (formRegister.username = val.trim())"
+      label="Usuario"
+      placeholder="Usuario"
+      :icon="User"
+    />
 
     <div class="relative" @focusin="showPasswordRequirements = true" @focusout="onPasswordFocusOut">
       <PasswordInput
@@ -87,25 +103,26 @@ function onPasswordFocusOut(event: FocusEvent) {
       </div>
     </div>
 
-    <div class="space-y-2">
+    <div class="relative mb-4">
       <PasswordInput
         v-model="formRegister.confirmPassword"
         label="Confirmar contraseña"
         placeholder="Confirmar contraseña"
         autocomplete="new-password"
-        :described-by="isDiffPassword ? passwordMismatchId : undefined"
         :invalid="isDiffPassword"
+        :described-by="isDiffPassword ? passwordMismatchId : undefined"
       />
-      <p v-if="isDiffPassword" :id="passwordMismatchId" class="text-sm text-red-400" role="alert">
+      <p
+        v-if="!isDiffPassword"
+        :id="passwordMismatchId"
+        class="absolute -bottom-2 text-sm text-red-400"
+        role="alert"
+      >
         Las contraseñas no coinciden.
       </p>
     </div>
 
-    <button
-      class="auth-form__submit"
-      :disabled="disabledBtn"
-      @click="registerStore.register(formRegister.username, formRegister.password)"
-    >
+    <button class="auth-form__submit" :disabled="disabledBtn" @click="submitForm()">
       Registrarse
     </button>
   </div>

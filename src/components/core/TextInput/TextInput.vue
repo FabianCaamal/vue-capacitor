@@ -44,7 +44,6 @@ const id = useId()
 <style scoped>
 .field {
   position: relative;
-  margin-bottom: 0.75rem; /* Add some space below the field */
 }
 
 .field__control--error,

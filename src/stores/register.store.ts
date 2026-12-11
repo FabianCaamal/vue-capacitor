@@ -17,7 +17,7 @@ export const useRegisterStore = defineStore('register', {
     folioContrato: '',
     idVerification: '',
     registroToken: '',
-    expiration2FAInMin: 0,
+    expiration2FAInSeconds: 0,
   }),
   actions: {
     goToValidateStep() {
@@ -29,21 +29,18 @@ export const useRegisterStore = defineStore('register', {
         folioContrato: this.folioContrato,
       })
 
-      console.log(data)
-
-      this.expiration2FAInMin = data.expiresIn
+      this.expiration2FAInSeconds = data.expiresIn
       this.idVerification = data.idVerificacion
 
       this.currentStep = REGISTER_STEPS.VERIFY
     },
     async verify2FA(code: string) {
-      // Implement 2FA validation logic here
-      const response = await authService.registerVerify({
+      const { data } = await authService.registerVerify({
         idVerificacion: this.idVerification,
         codigo: code,
       })
 
-      this.registroToken = response.data.registroToken
+      this.registroToken = data.registroToken
       this.currentStep = REGISTER_STEPS.REGISTER
     },
     async register(username: string, password: string) {
