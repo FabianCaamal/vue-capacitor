@@ -6,6 +6,9 @@ defineProps<{
   label: string
   placeholder: string
   icon?: unknown
+  autocomplete?: 'current-password' | 'new-password'
+  describedBy?: string
+  invalid?: boolean
 }>()
 
 const model = defineModel({ type: String, default: '' })
@@ -27,7 +30,9 @@ const isPasswordVisible = ref(false)
         v-model="model"
         class="field__input"
         :type="isPasswordVisible ? 'text' : 'password'"
-        autocomplete="current-password"
+        :autocomplete="autocomplete ?? 'current-password'"
+        :aria-describedby="describedBy"
+        :aria-invalid="invalid || undefined"
         :placeholder="placeholder"
       />
 
