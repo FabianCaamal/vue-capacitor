@@ -42,7 +42,8 @@ const isPasswordVisible = ref(false)
         :aria-label="isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'"
         :aria-pressed="isPasswordVisible"
         :aria-controls="id"
-        @click="isPasswordVisible = !isPasswordVisible"
+        @pointerdown.prevent
+        @click.stop="isPasswordVisible = !isPasswordVisible"
       >
         <component :is="isPasswordVisible ? EyeOff : Eye" aria-hidden="true" />
       </button>
