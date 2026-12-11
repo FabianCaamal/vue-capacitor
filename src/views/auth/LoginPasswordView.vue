@@ -7,6 +7,7 @@ import { Lock } from 'lucide-vue-next'
 import { PasswordInput, AppCaptcha, AlertError } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
+import { isMockActive } from '@/mocks/config'
 import SuccessMessage from '@/components/modules/login/SuccessMessage.vue'
 
 const router = useRouter()
@@ -26,7 +27,9 @@ const errorData = ref({
   message: '',
 })
 
-const disabled = computed(() => !password.value || !captchaToken.value || isLoading.value)
+const disabled = computed(
+  () => !password.value || (!isMockActive && !captchaToken.value) || isLoading.value,
+)
 
 async function handleLogin() {
   if (disabled.value) return
@@ -77,7 +80,11 @@ function handleUseAnotherAccount() {
     <form class="auth-form__fields" @submit.prevent="handleLogin">
       <PasswordInput v-model="password" :icon="Lock" label="Contraseña" placeholder="Contraseña" />
 
-      <AppCaptcha ref="captchaComponent" @token="captchaToken = $event" />
+      <AppCaptcha
+        v-if="!isMockActive"
+        ref="captchaComponent"
+        @token="captchaToken = $event"
+      />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

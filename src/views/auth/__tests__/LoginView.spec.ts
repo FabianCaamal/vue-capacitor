@@ -8,6 +8,7 @@ const { login, reset } = vi.hoisted(() => ({
   reset: vi.fn<() => void>(),
 }))
 vi.mock('@/stores/auth.store', () => ({ useAuthStore: () => ({ login }) }))
+vi.mock('@/mocks/config', () => ({ isMockActive: false }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn<() => void>() }) }))
 vi.mock('konsta/vue', () => ({
   kBlockFooter: { template: '<div><slot /></div>' },

@@ -6,6 +6,7 @@ import { Lock, User } from 'lucide-vue-next'
 import { PasswordInput, TextInput, AppCaptcha, AlertError } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { useAuthStore } from '@/stores/auth.store'
+import { isMockActive } from '@/mocks/config'
 import { awaitFunction } from '@/helpers/awaitFunction'
 import SuccessMessage from '@/components/modules/login/SuccessMessage.vue'
 
@@ -30,7 +31,7 @@ const form = ref({
 
 const disabled = computed(() => {
   const { username, password } = form.value
-  return !username || !password || !captchaToken.value || isLoading.value
+  return !username || !password || (!isMockActive && !captchaToken.value) || isLoading.value
 })
 
 async function handleLogin() {
@@ -82,7 +83,11 @@ async function handleLogin() {
         placeholder="Contraseña"
       />
 
-      <AppCaptcha ref="captcha" @token="captchaToken = $event" />
+      <AppCaptcha
+        v-if="!isMockActive"
+        ref="captchaRef"
+        @token="captchaToken = $event"
+      />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">
