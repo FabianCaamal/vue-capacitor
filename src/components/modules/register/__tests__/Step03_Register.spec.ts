@@ -7,6 +7,10 @@ vi.mock('@/components/core', async () => ({
   PasswordInput: (await import('@/components/core/PasswordInput/PasswordInput.vue')).default,
   TextInput: (await import('@/components/core/TextInput/TextInput.vue')).default,
 }))
+vi.mock('konsta/vue', () => ({ kPreloader: { template: '<span />' } }))
+vi.mock('@/stores/register.store', () => ({
+  useRegisterStore: () => ({ register: vi.fn() }),
+}))
 
 describe('Step03_Register', () => {
   it('explains the requirements and enables registration only for a valid matching password', async () => {
@@ -18,8 +22,8 @@ describe('Step03_Register', () => {
 
     const requirements = wrapper.get(`#${password.attributes('aria-describedby')}`)
     expect(requirements.findAll('li').map((item) => item.text())).toEqual([
-      'Una letra mayúscula (pendiente)',
-      'Un carácter especial (pendiente)',
+      'Iniciar con una letra mayúscula (pendiente)',
+      'Un carácter especial: cualquier carácter que no sea letra, número ni espacio en blanco (por ejemplo: ! @ # $ %) (pendiente)',
       'Al menos 8 caracteres (pendiente)',
     ])
     expect(requirements.isVisible()).toBe(false)
@@ -43,8 +47,8 @@ describe('Step03_Register', () => {
 
     await password.setValue('Á')
     expect(requirements.findAll('li').map((item) => item.text())).toEqual([
-      'Una letra mayúscula (cumplido)',
-      'Un carácter especial (pendiente)',
+      'Iniciar con una letra mayúscula (cumplido)',
+      'Un carácter especial: cualquier carácter que no sea letra, número ni espacio en blanco (por ejemplo: ! @ # $ %) (pendiente)',
       'Al menos 8 caracteres (pendiente)',
     ])
     await password.setValue('Á!abcdef')
@@ -83,6 +87,29 @@ describe('Step03_Register', () => {
     await confirmation.setValue('')
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     expect(submit.attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('requires an uppercase letter at the start', async () => {
+    const wrapper = mount(Step03_Register)
+    const username = wrapper.get<HTMLInputElement>('input[placeholder="Usuario"]')
+    const password = wrapper.get<HTMLInputElement>('input[placeholder="Contraseña"]')
+    const confirmation = wrapper.get<HTMLInputElement>('input[placeholder="Confirmar contraseña"]')
+    const firstRequirement = wrapper.get(`#${password.attributes('aria-describedby')} li`)
+    const submit = wrapper.get('button.auth-form__submit')
+
+    await username.setValue('usuario')
+    for (const invalid of ['a!Abcdef', '!Abcdefg', '1Abcdef!']) {
+      await password.setValue(invalid)
+      await confirmation.setValue(invalid)
+      expect(firstRequirement.text()).toContain('(pendiente)')
+      expect(submit.attributes('disabled')).toBeDefined()
+    }
+
+    await password.setValue('Á!abcdef')
+    await confirmation.setValue('Á!abcdef')
+    expect(firstRequirement.text()).toContain('(cumplido)')
+    expect(submit.attributes('disabled')).toBeUndefined()
     wrapper.unmount()
   })
 })

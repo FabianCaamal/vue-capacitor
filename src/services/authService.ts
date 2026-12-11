@@ -17,16 +17,23 @@ import {
 } from './api.instance'
 import { BaseService } from './baseService'
 import type { ApiResponse } from '@/models/ApiResponse'
+import { validInput } from '@/helpers/validInput'
 
 class AuthService extends BaseService<AuthResponse> {
   protected module = 'Auth'
   protected override api = authApiInstance
 
   async login(username: string, password: string): Promise<AuthResponse> {
+    const isEmail = validInput.isValidEmail(username)
+
     const data = await this.makeRequest<AuthResponse>({
       method: 'POST',
       url: '/login',
-      data: { username, password },
+      data: {
+        username: isEmail ? '' : username,
+        email: isEmail ? username : '',
+        password,
+      },
     })
     setTokens(data)
     return data

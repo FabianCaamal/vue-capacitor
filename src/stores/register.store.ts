@@ -12,7 +12,6 @@ type RegisterStep = (typeof REGISTER_STEPS)[keyof typeof REGISTER_STEPS]
 export const useRegisterStore = defineStore('register', {
   state: () => ({
     currentStep: REGISTER_STEPS.VALIDATE as RegisterStep,
-    // captchaToken: '',
     curp: '',
     folioContrato: '',
     idVerification: '',
@@ -44,11 +43,13 @@ export const useRegisterStore = defineStore('register', {
       this.currentStep = REGISTER_STEPS.REGISTER
     },
     async register(username: string, password: string) {
-      authService.register({
+      await authService.register({
         registroToken: this.registroToken,
         username,
         password,
       })
+
+      await authService.login(username, password)
     },
   },
 })
