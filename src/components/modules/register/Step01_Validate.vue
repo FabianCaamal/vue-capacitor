@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { getApiErrorMessage } from '@/helpers/getApiError'
 import { storeToRefs } from 'pinia'
 import { Lock, UserKey } from 'lucide-vue-next'
 import { kPreloader } from 'konsta/vue'
 import { routesNames } from '@/router/routesNames'
 import { TextInput, AppCaptcha, AlertError } from '@/components/core'
 import { useRegisterStore } from '@/stores/register.store'
-import type { BaseApiResponse } from '@/models/BaseApiResponse'
 
 const registerStore = useRegisterStore()
 const { folioContrato, curp } = storeToRefs(registerStore)
@@ -23,18 +23,12 @@ const disabledBtn = computed(() => !captchaToken.value || !folioContrato.value |
 async function submitForm() {
   try {
     isLoading.value = true
-    messageError.value = {
-      show: false,
-      text: '',
-    }
 
     await registerStore.validateContract()
-  } catch (error: any) {
-    const errorData = error?.response?.data as BaseApiResponse<null>
-
+  } catch (error) {
     messageError.value = {
       show: true,
-      text: errorData?.message || 'Ocurrió un error al validar el contrato.',
+      text: getApiErrorMessage(error),
     }
   } finally {
     isLoading.value = false

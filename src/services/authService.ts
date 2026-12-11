@@ -16,7 +16,7 @@ import {
   setTokens,
 } from './api.instance'
 import { BaseService } from './baseService'
-import type { BaseApiResponse } from '@/models/BaseApiResponse'
+import type { ApiResponse } from '@/models/ApiResponse'
 
 class AuthService extends BaseService<AuthResponse> {
   protected module = 'Auth'
@@ -54,26 +54,24 @@ class AuthService extends BaseService<AuthResponse> {
     }
   }
 
-  registerValidate(
-    data: RegisterValidatePayload,
-  ): Promise<BaseApiResponse<RegisterValidateResponse>> {
-    return this.makeRequest<BaseApiResponse<RegisterValidateResponse>>({
+  registerValidate(data: RegisterValidatePayload): Promise<ApiResponse<RegisterValidateResponse>> {
+    return this.makeRequest<ApiResponse<RegisterValidateResponse>>({
       method: 'POST',
       url: '/register/validate',
       data,
     })
   }
 
-  registerVerify(data: RegisterVerifyPayload): Promise<BaseApiResponse<RegisterVerifyResponse>> {
-    return this.makeRequest<BaseApiResponse<RegisterVerifyResponse>>({
+  registerVerify(data: RegisterVerifyPayload): Promise<ApiResponse<RegisterVerifyResponse>> {
+    return this.makeRequest<ApiResponse<RegisterVerifyResponse>>({
       method: 'POST',
       url: '/register/verify',
       data,
     })
   }
 
-  register(data: RegisterPayload): Promise<BaseApiResponse<null>> {
-    return this.makeRequest<BaseApiResponse<null>>({
+  register(data: RegisterPayload): Promise<ApiResponse<null>> {
+    return this.makeRequest<ApiResponse<null>>({
       method: 'POST',
       url: '/register',
       data,

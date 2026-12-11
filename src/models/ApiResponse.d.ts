@@ -1,8 +1,8 @@
-export interface BaseApiResponse<T> {
+export interface ApiResponse<T> {
   success: boolean
   code: string
   message: string
   data: T
-  errors: null
   traceId: string
+  errors: Record<string, string[]> | null
 }
