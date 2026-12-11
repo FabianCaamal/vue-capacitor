@@ -52,32 +52,34 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="auth-form__intro">
-    <h1>Verifica tu identidad</h1>
-    <p>
-      Si tus datos son correctos, recibirás un código <br />
-      en tu correo registrado.
-    </p>
-  </div>
-
-  <div class="auth-form__fields">
-    <TwoFaInput v-model="code2FA" :rows="INPUT_ROWS" />
-
-    <div class="text-center mb-5">
-      <span v-if="codeExpirationInSec === 0" class="text-red-500"> Código expirado </span>
-      <span v-else class="text-fg-muted"> Vigencia del código: {{ codeExpirationString }} </span>
+  <div>
+    <div class="auth-form__intro">
+      <h1>Verifica tu identidad</h1>
+      <p>
+        Si tus datos son correctos, recibirás un código <br />
+        en tu correo registrado.
+      </p>
     </div>
 
-    <button class="auth-form__submit" :disabled="btnDisabled" @click="submitForm()">
-      {{ isLoading ? 'Verificando...' : 'Verificar código' }}
-      <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
-    </button>
-  </div>
+    <div class="auth-form__fields">
+      <TwoFaInput v-model="code2FA" :rows="INPUT_ROWS" />
 
-  <div class="auth-form__alternate">
-    No recibiste el código?
-    <button class="ml-1 font-semibold text-primary" @click="registerStore.goToValidateStep()">
-      Volver a validar contrato
-    </button>
+      <div class="text-center mb-5">
+        <span v-if="codeExpirationInSec === 0" class="text-red-500"> Código expirado </span>
+        <span v-else class="text-fg-muted"> Vigencia del código: {{ codeExpirationString }} </span>
+      </div>
+
+      <button class="auth-form__submit" :disabled="btnDisabled" @click="submitForm()">
+        {{ isLoading ? 'Verificando...' : 'Verificar código' }}
+        <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
+      </button>
+    </div>
+
+    <div class="auth-form__alternate">
+      No recibiste el código?
+      <button class="ml-1 font-semibold text-primary" @click="registerStore.goToValidateStep()">
+        Volver a validar contrato
+      </button>
+    </div>
   </div>
 </template>

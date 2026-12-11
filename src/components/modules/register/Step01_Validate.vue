@@ -54,46 +54,52 @@ async function submitForm() {
 </script>
 
 <template>
-  <div class="auth-form__intro">
-    <h1>Regístrate</h1>
-    <p>Ingresa los datos de tu contrato para continuar.</p>
-  </div>
+  <div>
+    <AlertError v-model="messageError.show" :message="messageError.text" />
 
-  <AlertError v-model="messageError.show" :message="messageError.text" />
+    <div class="auth-form__intro">
+      <h1>Regístrate</h1>
+      <p>Ingresa los datos de tu contrato para continuar.</p>
+    </div>
 
-  <div class="auth-form__fields">
-    <TextInput
-      :model-value="curp"
-      label="CURP"
-      placeholder="CURP"
-      :icon="UserKey"
-      :max-length="18"
-      :text-error="curpError"
-      @update:model-value="normalizeCURP"
-    />
+    <div class="auth-form__fields">
+      <TextInput
+        :model-value="curp"
+        label="CURP"
+        placeholder="CURP"
+        :icon="UserKey"
+        :max-length="18"
+        :text-error="curpError"
+        @update:model-value="normalizeCURP"
+      />
 
-    <TextInput v-model="folioContrato" label="Folio de contrato" placeholder="Folio de contrato" />
+      <TextInput
+        v-model="folioContrato"
+        label="Folio de contrato"
+        placeholder="Folio de contrato"
+      />
 
-    <AppCaptcha ref="captcha" @token="captchaToken = $event" />
+      <AppCaptcha ref="captcha" @token="captchaToken = $event" />
 
-    <button class="auth-form__submit" :disabled="disabledBtn || isLoading" @click="submitForm()">
-      {{ isLoading ? 'Validando...' : 'Validar contrato' }}
-      <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
-    </button>
-  </div>
+      <button class="auth-form__submit" :disabled="disabledBtn || isLoading" @click="submitForm()">
+        {{ isLoading ? 'Validando...' : 'Validar contrato' }}
+        <kPreloader v-if="isLoading" class="w-4 h-4 text-white" />
+      </button>
+    </div>
 
-  <div class="auth-form__alternate">
-    ¿Ya tienes cuenta?
-    <button
-      class="ml-1 font-semibold text-primary"
-      @click="$router.push({ name: routesNames.login })"
-    >
-      Inicia sesión
-    </button>
-  </div>
+    <div class="auth-form__alternate">
+      ¿Ya tienes cuenta?
+      <button
+        class="ml-1 font-semibold text-primary"
+        @click="$router.push({ name: routesNames.login })"
+      >
+        Inicia sesión
+      </button>
+    </div>
 
-  <div class="auth-form__security">
-    <Lock :size="22" aria-hidden="true" />
-    <p>Tus datos están protegidos<br />con altos estándares de seguridad.</p>
+    <div class="auth-form__security">
+      <Lock :size="22" aria-hidden="true" />
+      <p>Tus datos están protegidos<br />con altos estándares de seguridad.</p>
+    </div>
   </div>
 </template>
