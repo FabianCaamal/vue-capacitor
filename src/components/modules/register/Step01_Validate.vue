@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { getApiErrorMessage } from '@/helpers/getApiError'
 import { storeToRefs } from 'pinia'
 import { Lock, UserKey } from 'lucide-vue-next'
 import { kPreloader } from 'konsta/vue'
+import { validInput } from '@/helpers/validInput'
+import { getApiErrorMessage } from '@/helpers/getApiError'
 import { routesNames } from '@/router/routesNames'
 import { TextInput, AppCaptcha, AlertError } from '@/components/core'
 import { useRegisterStore } from '@/stores/register.store'
@@ -18,8 +19,24 @@ const messageError = ref({
   text: '',
 })
 
-const disabledBtn = computed(() => !captchaToken.value || !folioContrato.value || !curp.value)
+const disabledBtn = computed((): boolean => {
+  return !captchaToken.value || !folioContrato.value || !curp.value
+})
+const curpError = computed((): string => {
+  const curpValue = curp.value
 
+  if (curpValue.length === 0) return ''
+
+  if (curpValue.length < 18) return 'CURP incompleta'
+
+  if (!validInput.isValidCurp(curpValue)) return 'Formato de CURP inválido'
+
+  return ''
+})
+
+function validateCurp(newData: string) {
+  curp.value = newData.toUpperCase()
+}
 async function submitForm() {
   try {
     isLoading.value = true
@@ -45,7 +62,15 @@ async function submitForm() {
   <AlertError v-model="messageError.show" :message="messageError.text" />
 
   <div class="auth-form__fields">
-    <TextInput v-model="curp" label="CURP" placeholder="CURP" :icon="UserKey" />
+    <TextInput
+      :model-value="curp"
+      label="CURP"
+      placeholder="CURP"
+      :icon="UserKey"
+      :max-length="18"
+      :text-error="curpError"
+      @update:model-value="validateCurp"
+    />
 
     <TextInput v-model="folioContrato" label="Folio de contrato" placeholder="Folio de contrato" />
 
