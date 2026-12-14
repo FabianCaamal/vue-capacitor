@@ -46,10 +46,18 @@ export interface RegisterResponse {
 export interface PasswordForgetPayload {
   email: string
 }
+export interface PasswordForgetResponse {
+  expiresIn: number
+  idRecuperacion: string
+}
 
 export interface PasswordVerifyPayload {
-  idVerificacion: string
+  idRecuperacion: string
   codigo: string
+}
+export interface PasswordVerifyResponse {
+  expiresIn: number
+  recoveryToken: string
 }
 
 export interface PasswordResetPayload {

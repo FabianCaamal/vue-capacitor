@@ -7,6 +7,8 @@ import type {
   RegisterPayload,
   PasswordVerifyPayload,
   PasswordResetPayload,
+  PasswordForgetResponse,
+  PasswordVerifyResponse,
 } from '@/models/AuthResponse'
 import type { UserResponse } from '@/models/UserResponse'
 import {
@@ -82,20 +84,20 @@ class AuthService extends BaseService<AuthResponse> {
   }
 
   // Password reset related methods
-  passwordForget(user: string): ApiPromise<null> {
+  passwordForget(user: string): ApiPromise<PasswordForgetResponse> {
     const isEmail = validInput.isValidEmail(user)
 
     const email = isEmail ? user : ''
     const username = isEmail ? '' : user
 
-    return this.makeRequest<null>({
+    return this.makeRequest<PasswordForgetResponse>({
       method: 'POST',
-      url: '/password/forget',
+      url: '/password/forgot',
       data: { email, username },
     })
   }
-  passwordVerify(data: PasswordVerifyPayload): ApiPromise<null> {
-    return this.makeRequest<null>({
+  passwordVerify(data: PasswordVerifyPayload): ApiPromise<PasswordVerifyResponse> {
+    return this.makeRequest<PasswordVerifyResponse>({
       method: 'POST',
       url: '/password/verify',
       data,
