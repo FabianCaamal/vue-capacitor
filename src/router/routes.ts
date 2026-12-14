@@ -36,6 +36,12 @@ export const routes = [
         component: Views.LoginPasswordView,
         meta: { title: 'Ingresar contraseña' },
       },
+      {
+        path: 'recovery-pass',
+        name: routesNames.recoveryPass,
+        component: Views.RecoveryPassView,
+        meta: { title: 'Recuperar contraseña' },
+      },
     ],
   },
   {

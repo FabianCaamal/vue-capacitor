@@ -6,3 +6,5 @@ export interface ApiResponse<T> {
   traceId: string
   errors: Record<string, string[]> | null
 }
+
+export type ApiPromise<T> = Promise<ApiResponse<T>>

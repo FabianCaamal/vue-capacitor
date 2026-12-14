@@ -18,15 +18,15 @@ import {
   setTokens,
 } from './api.instance'
 import { BaseService } from './baseService'
-import type { ApiResponse } from '@/models/ApiResponse'
 import { validInput } from '@/helpers/validInput'
+import type { ApiPromise } from '@/models/ApiResponse'
 
 class AuthService extends BaseService<AuthResponse> {
   protected module = 'Auth'
   protected override api = authApiInstance
 
   // Authentication related methods
-  async login(username: string, password: string): Promise<AuthResponse> {
+  async login(username: string, password: string): ApiPromise<AuthResponse> {
     const isEmail = validInput.isValidEmail(username)
 
     const data = await this.makeRequest<AuthResponse>({
@@ -38,7 +38,8 @@ class AuthService extends BaseService<AuthResponse> {
         password,
       },
     })
-    setTokens(data)
+
+    setTokens(data.data)
     return data
   }
   refresh(): Promise<AuthResponse> {
@@ -58,22 +59,22 @@ class AuthService extends BaseService<AuthResponse> {
   }
 
   // Registration related methods
-  registerValidate(data: RegisterValidatePayload): Promise<ApiResponse<RegisterValidateResponse>> {
-    return this.makeRequest<ApiResponse<RegisterValidateResponse>>({
+  registerValidate(data: RegisterValidatePayload): ApiPromise<RegisterValidateResponse> {
+    return this.makeRequest<RegisterValidateResponse>({
       method: 'POST',
       url: '/register/validate',
       data,
     })
   }
-  registerVerify(data: RegisterVerifyPayload): Promise<ApiResponse<RegisterVerifyResponse>> {
-    return this.makeRequest<ApiResponse<RegisterVerifyResponse>>({
+  registerVerify(data: RegisterVerifyPayload): ApiPromise<RegisterVerifyResponse> {
+    return this.makeRequest<RegisterVerifyResponse>({
       method: 'POST',
       url: '/register/verify',
       data,
     })
   }
-  register(data: RegisterPayload): Promise<ApiResponse<null>> {
-    return this.makeRequest<ApiResponse<null>>({
+  register(data: RegisterPayload): ApiPromise<null> {
+    return this.makeRequest<null>({
       method: 'POST',
       url: '/register',
       data,
@@ -81,27 +82,27 @@ class AuthService extends BaseService<AuthResponse> {
   }
 
   // Password reset related methods
-  passwordForget(user: string): Promise<ApiResponse<null>> {
+  passwordForget(user: string): ApiPromise<null> {
     const isEmail = validInput.isValidEmail(user)
 
     const email = isEmail ? user : ''
     const username = isEmail ? '' : user
 
-    return this.makeRequest<ApiResponse<null>>({
+    return this.makeRequest<null>({
       method: 'POST',
       url: '/password/forget',
       data: { email, username },
     })
   }
-  passwordVerify(data: PasswordVerifyPayload): Promise<ApiResponse<null>> {
-    return this.makeRequest<ApiResponse<null>>({
+  passwordVerify(data: PasswordVerifyPayload): ApiPromise<null> {
+    return this.makeRequest<null>({
       method: 'POST',
       url: '/password/verify',
       data,
     })
   }
-  passwordReset(data: PasswordResetPayload): Promise<ApiResponse<null>> {
-    return this.makeRequest<ApiResponse<null>>({
+  passwordReset(data: PasswordResetPayload): ApiPromise<null> {
+    return this.makeRequest<null>({
       method: 'POST',
       url: '/password/reset',
       data,

@@ -78,13 +78,25 @@ function handleUseAnotherAccount() {
     </div>
 
     <form class="auth-form__fields" @submit.prevent="handleLogin">
-      <PasswordInput v-model="password" :icon="Lock" label="Contraseña" placeholder="Contraseña" />
+      <div class="mb-2">
+        <PasswordInput
+          class="mb-1!"
+          v-model="password"
+          :icon="Lock"
+          label="Contraseña"
+          placeholder="Contraseña"
+        />
+        <div class="text-end">
+          <RouterLink
+            class="text-sm text-primary font-semibold"
+            :to="{ name: routesNames.recoveryPass }"
+          >
+            ¿Olvidaste tu contraseña?
+          </RouterLink>
+        </div>
+      </div>
 
-      <AppCaptcha
-        v-if="!isMockActive"
-        ref="captchaComponent"
-        @token="captchaToken = $event"
-      />
+      <AppCaptcha v-if="!isMockActive" ref="captchaComponent" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

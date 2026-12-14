@@ -3,6 +3,7 @@ export const routesNames = {
   register: 'register',
   loginBiometric: 'loginBiometric',
   loginPassword: 'loginPassword',
+  recoveryPass: 'recoveryPass',
 
   home: 'home',
   myPayments: 'myPayments',
