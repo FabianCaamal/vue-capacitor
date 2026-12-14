@@ -37,7 +37,11 @@ describe('sesión de autenticación', () => {
       config,
     }))
     const store = createStore()
-    await store.login('usuario', 'contraseña')
+    await store.login({
+      username: 'usuario',
+      password: 'contraseña',
+      captcha: 'captchaToken.value',
+    })
     expect(store.isAuthenticated).toBe(true)
     expect(JSON.parse(localStorage.getItem('auth')!)).toEqual({ username: 'usuario' })
 
@@ -52,7 +56,12 @@ describe('sesión de autenticación', () => {
     authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
       if (config.url?.endsWith('/login')) {
         return {
-          data: { accessToken: 'access', refreshToken: 'refresh', tokenType: 'Bearer', expiresIn: 60 },
+          data: {
+            accessToken: 'access',
+            refreshToken: 'refresh',
+            tokenType: 'Bearer',
+            expiresIn: 60,
+          },
           status: 200,
           statusText: 'OK',
           headers: {},
@@ -62,7 +71,11 @@ describe('sesión de autenticación', () => {
       throw new Error('Sin conexión')
     })
     const store = createStore()
-    await store.login('usuario', 'contraseña')
+    await store.login({
+      username: 'usuario',
+      password: 'contraseña',
+      captcha: 'captchaToken.value',
+    })
     await expect(store.logout()).rejects.toThrow('Sin conexión')
     expect(store.isAuthenticated).toBe(false)
     expect(store.username).toBe('usuario')

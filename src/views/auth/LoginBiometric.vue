@@ -37,7 +37,11 @@ async function verifyBiometric() {
     if (!isVerified) return
 
     // Sin backend: se reenvía el usuario guardado; luego se reemplazará por token/credencial segura
-    await authStore.login(authStore.username, '')
+    await authStore.login({
+      username: authStore.username,
+      password: '',
+      captcha: 'captchaToken.value',
+    })
 
     pageLoading.hide()
     isSuccess.value = true

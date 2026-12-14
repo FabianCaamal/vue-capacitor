@@ -59,7 +59,11 @@ describe('servicios HTTP', () => {
     })
     authApiInstance.defaults.adapter = adapter
 
-    await authService.login('usuario', 'contraseña')
+    await authService.login({
+      username: 'usuario',
+      password: 'contraseña',
+      captcha: 'captchaToken.value',
+    })
     expect(adapter).toHaveBeenCalledTimes(1)
     const loginConfig = vi.mocked(adapter).mock.calls[0]![0]
     expect(JSON.parse(loginConfig.data)).toEqual({
@@ -200,7 +204,13 @@ describe('servicios HTTP', () => {
     expect(getTokens()).toBeNull()
 
     authApiInstance.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => success(config, {}))
-    await expect(authService.login('usuario', 'contraseña')).rejects.toThrow('tokens válidos')
+    await expect(
+      authService.login({
+        username: 'usuario',
+        password: 'contraseña',
+        captcha: 'captchaToken.value',
+      }),
+    ).rejects.toThrow('tokens válidos')
     expect(getTokens()).toBeNull()
   })
 })

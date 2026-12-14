@@ -37,7 +37,11 @@ async function handleLogin() {
 
   try {
     isLoading.value = true
-    await authStore.login(authStore.username, password.value)
+    await authStore.login({
+      username: authStore.username,
+      password: password.value,
+      captcha: captchaToken.value,
+    })
     isSuccess.value = true
 
     await awaitFunction(SUCCESS_DISPLAY_MS)
@@ -96,7 +100,12 @@ function handleUseAnotherAccount() {
         </div>
       </div>
 
-      <AppCaptcha v-if="!isMockActive" ref="captchaComponent" @token="captchaToken = $event" />
+      <AppCaptcha
+        v-if="!isMockActive"
+        ref="captchaComponent"
+        action="login"
+        @token="captchaToken = $event"
+      />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

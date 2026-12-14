@@ -79,7 +79,7 @@ async function submitForm() {
         placeholder="Folio de contrato"
       />
 
-      <AppCaptcha ref="captcha" @token="captchaToken = $event" />
+      <AppCaptcha ref="captcha" action="register" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabledBtn || isLoading" @click="submitForm()">
         {{ isLoading ? 'Validando...' : 'Validar contrato' }}

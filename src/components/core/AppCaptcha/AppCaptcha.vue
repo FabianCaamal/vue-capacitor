@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
+const props = defineProps<{
+  action: 'login' | 'register' | 'password-reset'
+}>()
 const emit = defineEmits<{ token: [value: string] }>()
 
 let widgetId: string | undefined
@@ -20,6 +23,7 @@ function renderWidget() {
     widgetId = window.turnstile.render(container.value, {
       sitekey: siteKey,
       size: 'flexible',
+      action: props.action,
       callback: (token) => {
         error.value = ''
         emit('token', token)

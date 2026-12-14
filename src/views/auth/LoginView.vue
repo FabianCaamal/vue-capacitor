@@ -35,13 +35,19 @@ const disabled = computed(() => {
 })
 
 async function handleLogin() {
+  console.log(captchaToken.value)
   if (disabled.value) return
   loginError.value = { message: '', showDialog: false }
 
   try {
     isLoading.value = true
 
-    await authStore.login(form.value.username, form.value.password)
+    await authStore.login({
+      username: form.value.username,
+      password: form.value.password,
+      captcha: captchaToken.value,
+    })
+
     isSuccess.value = true
 
     await awaitFunction(SUCCESS_DISPLAY_MS)
@@ -95,7 +101,12 @@ async function handleLogin() {
         </div>
       </div>
 
-      <AppCaptcha v-if="!isMockActive" ref="captchaRef" @token="captchaToken = $event" />
+      <AppCaptcha
+        v-if="!isMockActive"
+        ref="captchaRef"
+        action="login"
+        @token="captchaToken = $event"
+      />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

@@ -13,7 +13,11 @@ describe('servicios simulados', () => {
     const { authService } = await import('../authService')
     const { apiInstance, getTokens } = await import('../api.instance')
 
-    await authService.login('usuario', 'cualquier contraseña')
+    await authService.login({
+      username: 'usuario',
+      password: 'cualquier contraseña',
+      captcha: 'captchaToken.value',
+    })
     expect(await authService.me()).toMatchObject({ username: 'usuario' })
     expect(await authService.refresh()).toEqual(getTokens())
     await expect(apiInstance.get('/servicio-no-implementado')).rejects.toMatchObject({
@@ -62,7 +66,13 @@ describe('servicios simulados', () => {
     const { authService } = await import('../authService')
     const { getTokens } = await import('../api.instance')
 
-    await expect(authService.login('usuario', 'contraseña')).rejects.toMatchObject({
+    await expect(
+      authService.login({
+        username: 'usuario',
+        password: 'contraseña',
+        captcha: 'captchaToken.value',
+      }),
+    ).rejects.toMatchObject({
       response: { status: 500, data: { message: 'Error simulado: auth.login' } },
     })
     expect(getTokens()).toBeNull()
@@ -74,7 +84,11 @@ describe('servicios simulados', () => {
       vi.stubEnv('VITE_USE_MOCKS', 'true')
       vi.resetModules()
       const { authService } = await import('../authService')
-      await authService.login('usuario', 'contraseña')
+      await authService.login({
+        username: 'usuario',
+        password: 'contraseña',
+        captcha: 'captchaToken.value',
+      })
       vi.stubEnv('VITE_MOCK_ERROR', operation)
       const requests: Record<string, () => Promise<unknown>> = {
         'auth.refresh': () => authService.refresh(),

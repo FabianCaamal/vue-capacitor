@@ -49,7 +49,11 @@ export const useRegisterStore = defineStore('register', {
         password,
       })
 
-      await authService.login(username, password)
+      await authService.login({
+        username,
+        password,
+        captcha: 'captchaToken.value',
+      })
       this.$reset()
     },
   },

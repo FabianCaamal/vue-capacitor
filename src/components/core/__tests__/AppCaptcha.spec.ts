@@ -21,9 +21,10 @@ describe('AppCaptcha', () => {
     const remove = vi.fn()
     window.turnstile = { render, reset, remove }
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const wrapper = mount(AppCaptcha, { props: { siteKey: 'site-key' } })
+    const wrapper = mount(AppCaptcha, { props: { action: 'login' } })
     const options = render.mock.calls[0]![1]
 
+    expect(options.action).toBe('login')
     options.callback('token')
     options['expired-callback']()
     options['error-callback']('error-code')
@@ -38,7 +39,7 @@ describe('AppCaptcha', () => {
 
   it('reports a missing site key without loading the script', async () => {
     const AppCaptcha = await loadAppCaptcha('')
-    const wrapper = mount(AppCaptcha)
+    const wrapper = mount(AppCaptcha, { props: { action: 'login' } })
     await wrapper.vm.$nextTick()
     expect(wrapper.get('[role="alert"]').text()).toContain('VITE_TURNSTILE_SITE_KEY')
     expect(document.querySelector('script[src*="challenges.cloudflare.com"]')).toBeNull()
@@ -47,7 +48,7 @@ describe('AppCaptcha', () => {
 
   it('allows retrying a failed script load and cleans up on unmount', async () => {
     const AppCaptcha = await loadAppCaptcha('site-key')
-    const wrapper = mount(AppCaptcha)
+    const wrapper = mount(AppCaptcha, { props: { action: 'register' } })
     const script = document.querySelector<HTMLScriptElement>(
       'script[src*="challenges.cloudflare.com"]',
     )!

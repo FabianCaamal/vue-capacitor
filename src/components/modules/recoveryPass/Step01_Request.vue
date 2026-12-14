@@ -49,7 +49,7 @@ async function handleLogin() {
         placeholder="Usuario o correo electrónico"
       />
 
-      <AppCaptcha ref="captchaComponent" @token="captchaToken = $event" />
+      <AppCaptcha ref="captchaComponent" action="password-reset" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

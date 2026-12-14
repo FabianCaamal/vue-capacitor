@@ -6,6 +6,7 @@ interface TurnstileApi {
     options: {
       sitekey: string
       size: 'flexible'
+      action: string
       callback: (token: string) => void
       'expired-callback': () => void
       'error-callback': (code: string) => void

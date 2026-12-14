@@ -9,6 +9,7 @@ import type {
   PasswordResetPayload,
   PasswordForgetResponse,
   PasswordVerifyResponse,
+  LoginPayload,
 } from '@/models/AuthResponse'
 import type { UserResponse } from '@/models/UserResponse'
 import {
@@ -39,16 +40,18 @@ class AuthService extends BaseService<AuthResponse> {
   protected override api = authApiInstance
 
   // Authentication related methods
-  async login(username: string, password: string): ApiPromise<AuthResponse> {
-    const isEmail = validInput.isValidEmail(username)
+  async login(payload: LoginPayload): ApiPromise<AuthResponse> {
+    const user = payload.username
+    const isEmail = validInput.isValidEmail(user)
 
     const data = await this.makeRequest<AuthResponse>({
       method: 'POST',
       url: '/login',
+      headers: { 'X-Captcha-Token': payload.captcha },
       data: {
-        username: isEmail ? '' : username,
-        email: isEmail ? username : '',
-        password,
+        username: isEmail ? '' : user,
+        email: isEmail ? user : '',
+        password: payload.password,
       },
     })
 

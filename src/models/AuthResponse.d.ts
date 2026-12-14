@@ -1,6 +1,7 @@
 export interface LoginPayload {
   username: string
   password: string
+  captcha: string
 }
 export interface AuthResponse {
   accessToken: string
