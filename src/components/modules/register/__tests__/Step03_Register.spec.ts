@@ -4,10 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import Step03_Register from '../Step03_Register.vue'
 
 vi.mock('@/components/core', async () => ({
+  AlertError: { template: '<div />' },
   PasswordInput: (await import('@/components/core/PasswordInput/PasswordInput.vue')).default,
   TextInput: (await import('@/components/core/TextInput/TextInput.vue')).default,
 }))
 vi.mock('konsta/vue', () => ({ kPreloader: { template: '<span />' } }))
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}))
 vi.mock('@/stores/register.store', () => ({
   useRegisterStore: () => ({ register: vi.fn() }),
 }))

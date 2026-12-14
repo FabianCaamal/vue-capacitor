@@ -13,7 +13,7 @@ const { transitionName } = usePageTransition()
 
 <template>
   <div class="auth-form">
-    <Transition :name="transitionName('forward', 'zoom')" mode="out-in">
+    <Transition :name="transitionName('forward')" mode="out-in">
       <Step01_Validate v-if="currentStep === REGISTER_STEPS.VALIDATE" />
       <Step02_Verify v-else-if="currentStep === REGISTER_STEPS.VERIFY" />
       <Step03_Register v-else-if="currentStep === REGISTER_STEPS.REGISTER" />

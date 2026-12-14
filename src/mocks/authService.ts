@@ -69,7 +69,7 @@ function success<T>(data: T, message: string): ApiResponse<T> {
 
 export const mockAdapter: AxiosAdapter = async (config) => {
   const route = `${config.method?.toUpperCase()} ${config.url}`
-  await awaitFunction()
+  await awaitFunction(100)
 
   const operation = operations[route]
   if (!operation) throw failure(config, 501, `Mock no implementado: ${route}`)
@@ -78,10 +78,21 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   let data: MockResponse | undefined
   if (operation === 'auth.login') {
     const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-    if (!hasRequiredStrings(body, ['username', 'password'])) {
+    if (
+      typeof body !== 'object' ||
+      body === null ||
+      !hasRequiredStrings(body, ['password']) ||
+      (!hasRequiredStrings(body, ['username']) && !hasRequiredStrings(body, ['email']))
+    ) {
       throw failure(config, 400, 'Introduce un usuario y una contraseña.')
     }
-    username = body.username
+    const loginBody = body as Record<string, unknown>
+    username =
+      typeof loginBody.username === 'string' && loginBody.username
+        ? loginBody.username
+        : typeof loginBody.email === 'string'
+          ? loginBody.email
+          : ''
     data = tokens
   } else if (operation === 'auth.refresh') {
     data = tokens

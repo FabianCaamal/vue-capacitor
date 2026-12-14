@@ -62,7 +62,11 @@ describe('servicios HTTP', () => {
     await authService.login('usuario', 'contraseña')
     expect(adapter).toHaveBeenCalledTimes(1)
     const loginConfig = vi.mocked(adapter).mock.calls[0]![0]
-    expect(JSON.parse(loginConfig.data)).toEqual({ username: 'usuario', password: 'contraseña' })
+    expect(JSON.parse(loginConfig.data)).toEqual({
+      username: 'usuario',
+      email: '',
+      password: 'contraseña',
+    })
     expect(getTokens()).toEqual(initialTokens)
     await authService.logout()
     expect(getTokens()).toBeNull()

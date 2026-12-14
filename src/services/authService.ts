@@ -23,6 +23,17 @@ import { BaseService } from './baseService'
 import { validInput } from '@/helpers/validInput'
 import type { ApiPromise } from '@/models/ApiResponse'
 
+function isAuthResponse(value: unknown): value is AuthResponse {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as Partial<AuthResponse>
+  return (
+    typeof candidate.accessToken === 'string' &&
+    typeof candidate.refreshToken === 'string' &&
+    typeof candidate.tokenType === 'string' &&
+    typeof candidate.expiresIn === 'number'
+  )
+}
+
 class AuthService extends BaseService<AuthResponse> {
   protected module = 'Auth'
   protected override api = authApiInstance
@@ -41,7 +52,9 @@ class AuthService extends BaseService<AuthResponse> {
       },
     })
 
-    setTokens(data.data)
+    const tokens = isAuthResponse(data) ? data : data.data
+
+    setTokens(tokens)
     return data
   }
   refresh(): Promise<AuthResponse> {

@@ -35,15 +35,23 @@ const isValidPassword = computed(() => {
 })
 const passwordRequirements = computed(() => [
   {
-    label: 'Iniciar con una letra mayúscula',
     met: passwordRules.uppercase.test(formRegister.value.password),
+    label: `Iniciar con una letra mayúscula (${
+      passwordRules.uppercase.test(formRegister.value.password) ? 'cumplido' : 'pendiente'
+    })`,
   },
   {
-    label:
-      'Un carácter especial: cualquier carácter que no sea letra, número ni espacio en blanco (por ejemplo: ! @ # $ %)',
     met: passwordRules.special.test(formRegister.value.password),
+    label: `Un carácter especial: cualquier carácter que no sea letra, número ni espacio en blanco (por ejemplo: ! @ # $ %) (${
+      passwordRules.special.test(formRegister.value.password) ? 'cumplido' : 'pendiente'
+    })`,
   },
-  { label: 'Al menos 8 caracteres', met: passwordRules.length.test(formRegister.value.password) },
+  {
+    met: passwordRules.length.test(formRegister.value.password),
+    label: `Al menos 8 caracteres (${
+      passwordRules.length.test(formRegister.value.password) ? 'cumplido' : 'pendiente'
+    })`,
+  },
 ])
 const disabledBtn = computed(() => {
   const { username, confirmPassword } = formRegister.value
@@ -118,8 +126,8 @@ async function submitForm() {
           <p class="mb-2 font-semibold">Tu contraseña debe cumplir lo siguiente:</p>
           <ul class="space-y-1">
             <li
-              v-for="requirement in passwordRequirements"
-              :key="requirement.label"
+              v-for="(requirement, index) in passwordRequirements"
+              :key="index"
               class="flex items-center gap-2"
             >
               <component
