@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, useId } from 'vue'
+import { useRouter } from 'vue-router'
 import { kDialog, kDialogButton, kPreloader } from 'konsta/vue'
 import { Check, CheckCircleIcon, X } from 'lucide-vue-next'
 import { passwordRules } from '@/utils/regexes'
@@ -8,6 +9,7 @@ import { routesNames } from '@/router/routesNames'
 import { getApiErrorMessage } from '@/helpers/getApiError'
 import { useRecoveryPassStore } from '@/stores/recoveryPass.store'
 
+const $router = useRouter()
 const recoveryStore = useRecoveryPassStore()
 const passwordMismatchId = useId()
 const passwordRequirementsId = useId()
@@ -77,6 +79,10 @@ async function submitForm() {
     isLoading.value = false
   }
 }
+function onRedirectToLogin() {
+  $router.replace({ name: routesNames.login })
+  recoveryStore.$reset()
+}
 </script>
 
 <template>
@@ -104,9 +110,7 @@ async function submitForm() {
       </p>
 
       <template #buttons>
-        <kDialogButton strong @click="$router.replace({ name: routesNames.login })">
-          Iniciar sesión
-        </kDialogButton>
+        <kDialogButton strong @click="onRedirectToLogin"> Iniciar sesión </kDialogButton>
       </template>
     </kDialog>
 

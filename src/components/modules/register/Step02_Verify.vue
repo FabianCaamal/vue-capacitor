@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { kPreloader } from 'konsta/vue'
+import { AlertError } from '@/components/core'
 import { useRegisterStore } from '@/stores/register.store'
 import { TwoFaInput } from '@/components/core'
-import { kPreloader } from 'konsta/vue'
 
 const registerStore = useRegisterStore()
 
 const INPUT_ROWS = 6
 const code2FA = ref('')
 const isLoading = ref(false)
+const showAlert = ref(false)
 const codeExpirationInSec = ref(0)
 
 const codeExpirationString = computed(() => {
@@ -40,6 +42,8 @@ async function submitForm() {
   try {
     isLoading.value = true
     await registerStore.verify2FA(code2FA.value)
+  } catch {
+    showAlert.value = true
   } finally {
     isLoading.value = false
   }
@@ -53,6 +57,11 @@ onMounted(() => {
 
 <template>
   <div>
+    <AlertError
+      v-model="showAlert"
+      message="El código no es válido o ha expirado. Verifica los datos o solicita uno nuevo."
+    />
+
     <div class="auth-form__intro">
       <h1>Verifica tu identidad</h1>
       <p>

@@ -50,6 +50,7 @@ export const useRegisterStore = defineStore('register', {
       })
 
       await authService.login(username, password)
+      this.$reset()
     },
   },
 })

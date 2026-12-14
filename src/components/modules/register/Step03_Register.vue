@@ -69,7 +69,6 @@ async function submitForm() {
 
     router.push({ name: routesNames.home })
   } catch (error) {
-    console.log(error)
     alertError.value = {
       show: true,
       message: getApiErrorMessage(error),
