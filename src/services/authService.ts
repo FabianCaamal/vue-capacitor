@@ -81,7 +81,11 @@ class AuthService extends BaseService<AuthResponse> {
     return this.makeRequest<RegisterValidateResponse>({
       method: 'POST',
       url: '/register/validate',
-      data,
+      headers: { 'X-Captcha-Token': data.captcha },
+      data: {
+        folioContrato: data.folioContrato,
+        curp: data.curp,
+      },
     })
   }
   registerVerify(data: RegisterVerifyPayload): ApiPromise<RegisterVerifyResponse> {
@@ -95,12 +99,17 @@ class AuthService extends BaseService<AuthResponse> {
     return this.makeRequest<null>({
       method: 'POST',
       url: '/register',
-      data,
+      headers: { 'X-Captcha-Token': data.captcha },
+      data: {
+        username: data.username,
+        password: data.password,
+        registroToken: data.registroToken,
+      },
     })
   }
 
   // Password reset related methods
-  passwordForget(user: string): ApiPromise<PasswordForgetResponse> {
+  passwordForget(user: string, captcha: string): ApiPromise<PasswordForgetResponse> {
     const isEmail = validInput.isValidEmail(user)
 
     const email = isEmail ? user : ''
@@ -109,6 +118,7 @@ class AuthService extends BaseService<AuthResponse> {
     return this.makeRequest<PasswordForgetResponse>({
       method: 'POST',
       url: '/password/forgot',
+      headers: { 'X-Captcha-Token': captcha },
       data: { email, username },
     })
   }

@@ -41,7 +41,7 @@ async function submitForm() {
   try {
     isLoading.value = true
 
-    await registerStore.validateContract()
+    await registerStore.validateContract(captchaToken.value)
   } catch (error) {
     messageError.value = {
       show: true,
@@ -79,7 +79,7 @@ async function submitForm() {
         placeholder="Folio de contrato"
       />
 
-      <AppCaptcha ref="captcha" action="register" @token="captchaToken = $event" />
+      <AppCaptcha ref="captcha" action="register_validate" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabledBtn || isLoading" @click="submitForm()">
         {{ isLoading ? 'Validando...' : 'Validar contrato' }}

@@ -22,10 +22,11 @@ export const useRegisterStore = defineStore('register', {
     goToValidateStep() {
       this.$reset() // Reset the store to its initial state
     },
-    async validateContract() {
+    async validateContract(captcha: string) {
       const { data } = await authService.registerValidate({
         curp: this.curp,
         folioContrato: this.folioContrato,
+        captcha,
       })
 
       this.expiration2FAInSeconds = data.expiresIn
@@ -42,18 +43,19 @@ export const useRegisterStore = defineStore('register', {
       this.registroToken = data.registroToken
       this.currentStep = REGISTER_STEPS.REGISTER
     },
-    async register(username: string, password: string) {
+    async register(username: string, password: string, captcha: string) {
       await authService.register({
         registroToken: this.registroToken,
         username,
         password,
+        captcha,
       })
 
-      await authService.login({
-        username,
-        password,
-        captcha: 'captchaToken.value',
-      })
+      // await authService.login({
+      //   username,
+      //   password,
+      //   captcha,
+      // })
       this.$reset()
     },
   },

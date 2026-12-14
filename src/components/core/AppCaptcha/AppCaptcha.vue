@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps<{
-  action: 'login' | 'register' | 'password-reset'
+  action: 'login' | 'register' | 'register_validate' | 'password_forgot'
 }>()
 const emit = defineEmits<{ token: [value: string] }>()
 

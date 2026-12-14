@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { isMockActive } from '@/mocks/config'
 import { awaitFunction } from '@/helpers/awaitFunction'
 import SuccessMessage from '@/components/modules/login/SuccessMessage.vue'
+import { getApiErrorMessage } from '@/helpers/getApiError'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -35,7 +36,6 @@ const disabled = computed(() => {
 })
 
 async function handleLogin() {
-  console.log(captchaToken.value)
   if (disabled.value) return
   loginError.value = { message: '', showDialog: false }
 
@@ -52,11 +52,11 @@ async function handleLogin() {
 
     await awaitFunction(SUCCESS_DISPLAY_MS)
     await router.push({ name: routesNames.home })
-  } catch {
+  } catch (error) {
     isSuccess.value = false
     loginError.value = {
-      message: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
       showDialog: true,
+      message: getApiErrorMessage(error),
     }
     captchaRef.value?.reset()
   } finally {

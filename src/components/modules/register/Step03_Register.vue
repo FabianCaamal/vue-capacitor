@@ -5,7 +5,7 @@ import { kPreloader } from 'konsta/vue'
 import { Check, User, X } from 'lucide-vue-next'
 import { useRegisterStore } from '@/stores/register.store'
 import { passwordRules } from '@/utils/regexes'
-import { AlertError, PasswordInput, TextInput } from '@/components/core'
+import { AlertError, AppCaptcha, PasswordInput, TextInput } from '@/components/core'
 import { routesNames } from '@/router/routesNames'
 import { getApiErrorMessage } from '@/helpers/getApiError'
 
@@ -15,6 +15,7 @@ const passwordMismatchId = useId()
 const passwordRequirementsId = useId()
 
 const showPasswordRequirements = ref(false)
+const captchaToken = ref('')
 const isLoading = ref(false)
 const formRegister = ref({
   username: '',
@@ -73,9 +74,9 @@ async function submitForm() {
     isLoading.value = true
 
     const { username, password } = formRegister.value
-    await registerStore.register(username, password)
+    await registerStore.register(username, password, captchaToken.value)
 
-    router.push({ name: routesNames.home })
+    router.replace({ name: routesNames.login })
   } catch (error) {
     alertError.value = {
       show: true,
@@ -161,6 +162,8 @@ async function submitForm() {
           Las contraseñas no coinciden.
         </p>
       </div>
+
+      <AppCaptcha action="register" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabledBtn" @click="submitForm()">
         {{ isLoading ? 'Cargando...' : 'Registrarse' }}

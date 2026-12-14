@@ -20,8 +20,8 @@ export const useRecoveryPassStore = defineStore('recoveryPass', {
     goToRequestStep() {
       this.$reset()
     },
-    async get2FA(username: string) {
-      const { data } = await authService.passwordForget(username)
+    async get2FA(username: string, captcha: string) {
+      const { data } = await authService.passwordForget(username, captcha)
 
       this.expiration2FAInSeconds = data.expiresIn
       this.idRecuperacion = data.idRecuperacion

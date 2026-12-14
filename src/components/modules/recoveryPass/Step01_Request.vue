@@ -5,13 +5,17 @@ import { User } from 'lucide-vue-next'
 import { routesNames } from '@/router/routesNames'
 import { AlertError, AppCaptcha, TextInput } from '@/components/core'
 import { useRecoveryPassStore } from '@/stores/recoveryPass.store'
+import { getApiErrorMessage } from '@/helpers/getApiError'
 
 const recoveryStore = useRecoveryPassStore()
 
 const username = ref('')
 const captchaToken = ref('')
 const isLoading = ref(false)
-const showAlert = ref(false)
+const alertError = ref({
+  show: false,
+  message: '',
+})
 
 const disabled = computed(() => !username.value || !captchaToken.value)
 
@@ -20,9 +24,12 @@ async function handleLogin() {
     if (disabled.value) return
     isLoading.value = true
 
-    await recoveryStore.get2FA(username.value)
-  } catch {
-    showAlert.value = true
+    await recoveryStore.get2FA(username.value, captchaToken.value)
+  } catch (error) {
+    alertError.value = {
+      show: true,
+      message: getApiErrorMessage(error),
+    }
   } finally {
     isLoading.value = false
   }
@@ -31,10 +38,7 @@ async function handleLogin() {
 
 <template>
   <div>
-    <AlertError
-      v-model="showAlert"
-      message="Ocurrió un error al intentar recuperar la contraseña. Verifica los datos e intenta nuevamente."
-    />
+    <AlertError v-model="alertError.show" :message="alertError.message" />
 
     <div class="auth-form__intro">
       <h1>Recuperar contraseña</h1>
@@ -49,7 +53,7 @@ async function handleLogin() {
         placeholder="Usuario o correo electrónico"
       />
 
-      <AppCaptcha ref="captchaComponent" action="password-reset" @token="captchaToken = $event" />
+      <AppCaptcha ref="captchaComponent" action="password_forgot" @token="captchaToken = $event" />
 
       <button class="auth-form__submit" :disabled="disabled" type="submit">
         <span class="flex justify-center items-center gap-2">

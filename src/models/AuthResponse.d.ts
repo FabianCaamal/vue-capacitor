@@ -14,6 +14,7 @@ export interface AuthResponse {
 export interface RegisterValidatePayload {
   folioContrato: string
   curp: string
+  captcha: string
 }
 export interface RegisterValidateResponse {
   idVerificacion: string
@@ -35,6 +36,7 @@ export interface RegisterPayload {
   username: string
   password: string
   registroToken: string
+  captcha: string
 }
 export interface RegisterResponse {
   accessToken: string
