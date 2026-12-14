@@ -41,3 +41,18 @@ export interface RegisterResponse {
   tokenType: string
   expiresIn: number
 }
+
+// Password reset related payloads and responses
+export interface PasswordForgetPayload {
+  email: string
+}
+
+export interface PasswordVerifyPayload {
+  idVerificacion: string
+  codigo: string
+}
+
+export interface PasswordResetPayload {
+  recoveryToken: string
+  newPassword: string
+}

@@ -10,6 +10,7 @@ export const routes = [
     path: '/auth',
     component: () => import('@/components/layouts/AuthLayout.vue'),
     meta: { isAuthSection: true },
+    redirect: { name: routesNames.login },
     children: [
       {
         path: 'login',

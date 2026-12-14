@@ -5,6 +5,8 @@ import type {
   RegisterVerifyPayload,
   RegisterValidatePayload,
   RegisterPayload,
+  PasswordVerifyPayload,
+  PasswordResetPayload,
 } from '@/models/AuthResponse'
 import type { UserResponse } from '@/models/UserResponse'
 import {
@@ -23,6 +25,7 @@ class AuthService extends BaseService<AuthResponse> {
   protected module = 'Auth'
   protected override api = authApiInstance
 
+  // Authentication related methods
   async login(username: string, password: string): Promise<AuthResponse> {
     const isEmail = validInput.isValidEmail(username)
 
@@ -38,16 +41,9 @@ class AuthService extends BaseService<AuthResponse> {
     setTokens(data)
     return data
   }
-
   refresh(): Promise<AuthResponse> {
     return refreshSession()
   }
-
-  async me(): Promise<UserResponse> {
-    const { data } = await apiInstance.get<UserResponse>('/Auth/me')
-    return data
-  }
-
   async logout(): Promise<void> {
     const currentTokens = getTokens()
     clearTokens()
@@ -61,6 +57,7 @@ class AuthService extends BaseService<AuthResponse> {
     }
   }
 
+  // Registration related methods
   registerValidate(data: RegisterValidatePayload): Promise<ApiResponse<RegisterValidateResponse>> {
     return this.makeRequest<ApiResponse<RegisterValidateResponse>>({
       method: 'POST',
@@ -68,7 +65,6 @@ class AuthService extends BaseService<AuthResponse> {
       data,
     })
   }
-
   registerVerify(data: RegisterVerifyPayload): Promise<ApiResponse<RegisterVerifyResponse>> {
     return this.makeRequest<ApiResponse<RegisterVerifyResponse>>({
       method: 'POST',
@@ -76,13 +72,45 @@ class AuthService extends BaseService<AuthResponse> {
       data,
     })
   }
-
   register(data: RegisterPayload): Promise<ApiResponse<null>> {
     return this.makeRequest<ApiResponse<null>>({
       method: 'POST',
       url: '/register',
       data,
     })
+  }
+
+  // Password reset related methods
+  passwordForget(user: string): Promise<ApiResponse<null>> {
+    const isEmail = validInput.isValidEmail(user)
+
+    const email = isEmail ? user : ''
+    const username = isEmail ? '' : user
+
+    return this.makeRequest<ApiResponse<null>>({
+      method: 'POST',
+      url: '/password/forget',
+      data: { email, username },
+    })
+  }
+  passwordVerify(data: PasswordVerifyPayload): Promise<ApiResponse<null>> {
+    return this.makeRequest<ApiResponse<null>>({
+      method: 'POST',
+      url: '/password/verify',
+      data,
+    })
+  }
+  passwordReset(data: PasswordResetPayload): Promise<ApiResponse<null>> {
+    return this.makeRequest<ApiResponse<null>>({
+      method: 'POST',
+      url: '/password/reset',
+      data,
+    })
+  }
+
+  async me(): Promise<UserResponse> {
+    const { data } = await apiInstance.get<UserResponse>('/Auth/me')
+    return data
   }
 }
 
