@@ -2,16 +2,37 @@
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { Motion } from 'motion-v'
+import { kGlass, kList, kListItem, kPopover } from 'konsta/vue'
+import { ChevronDownIcon } from 'lucide-vue-next'
 import { useContractStore } from '@/stores/contract.store'
 import { navbarActions } from '@/utils/navbarActions'
 import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
+import { awaitFunction } from '@/helpers/awaitFunction'
 
 const contractStore = useContractStore()
-const { contract, carImage, customerName } = storeToRefs(contractStore)
+const { isLoading, contract, carImage, customerName, currentFolio, contractFolioList } =
+  storeToRefs(contractStore)
 
 const imageLoaded = ref(true)
 const imageError = ref(false)
+const showPopover = ref(false)
+const popoverTarget = ref<HTMLElement>()
+
+function openPopover(targetRef: HTMLElement) {
+  popoverTarget.value = targetRef
+  showPopover.value = true
+}
+async function selectContract(folio: string) {
+  showPopover.value = false
+
+  if (folio === currentFolio.value) return
+  isLoading.value = true
+
+  contractStore.selectFolio(folio)
+  await awaitFunction(150)
+  isLoading.value = false
+}
 
 onMounted(() => {
   contractStore.load()
@@ -29,10 +50,23 @@ onMounted(() => {
           Aquí está la información<br />
           de tu contrato.
         </p>
+
+        <template v-if="contractFolioList && contractFolioList.length > 1">
+          <div class="absolute right-0 top-0">
+            <kGlass
+              class="px-4 py-2 rounded-full flex gap-1 items-center text-fg"
+              @click="openPopover($event.currentTarget)"
+            >
+              <span>{{ currentFolio }}</span>
+              <ChevronDownIcon :size="16" class="ml-2" />
+            </kGlass>
+          </div>
+        </template>
       </div>
+
       <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 max-w-3xl">
         <div
-          v-if="contractStore.isLoading || (carImage && !imageLoaded && !imageError)"
+          v-if="isLoading || (carImage && !imageLoaded && !imageError)"
           role="status"
           class="skeleton absolute right-2 bottom-0 z-10 h-28 w-[70%] max-w-85 rounded-2xl"
         >
@@ -40,7 +74,7 @@ onMounted(() => {
         </div>
         <img
           v-if="carImage"
-          v-show="!contractStore.isLoading && imageLoaded && !imageError"
+          v-show="!isLoading && imageLoaded && !imageError"
           :key="carImage"
           alt="Vehículo del contrato"
           class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85"
@@ -49,7 +83,7 @@ onMounted(() => {
           @error="imageError = true"
         />
         <p
-          v-if="!contractStore.isLoading && (imageError || (contractStore.isLoaded && !carImage))"
+          v-if="!isLoading && (imageError || (contractStore.isLoaded && !carImage))"
           role="alert"
           class="absolute right-2 bottom-4 z-10 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         >
@@ -94,6 +128,18 @@ onMounted(() => {
         </section>
       </template>
     </section>
+
+    <kPopover
+      :opened="showPopover"
+      :target="popoverTarget"
+      @backdropclick="() => (showPopover = false)"
+    >
+      <kList nested>
+        <template v-for="(action, index) in contractFolioList" :key="index">
+          <kListItem :title="`Folio: ${action.folio}`" @click="selectContract(action.folio)" />
+        </template>
+      </kList>
+    </kPopover>
   </div>
 </template>
 

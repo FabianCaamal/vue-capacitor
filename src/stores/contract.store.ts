@@ -8,6 +8,7 @@ interface ContractState {
   contractList: Contrato[]
   isLoading: boolean
   isLoaded: boolean
+  contractIndex: number
 }
 
 let pending: Promise<void> | null = null
@@ -18,11 +19,21 @@ export const useContractStore = defineStore('contract', {
     isLoaded: false,
     customerName: '',
     contractList: [],
+    contractIndex: 0,
   }),
   getters: {
     carImage: () => carImage,
-    contract: (state) => {
-      return state.contractList[0] || null
+    currentFolio: ({ contractList, contractIndex }) => {
+      return contractList[contractIndex]?.folioContrato || null
+    },
+    contractFolioList: ({ contractList }) => {
+      return contractList.map((x, index) => ({
+        index,
+        folio: x.folioContrato,
+      }))
+    },
+    contract: ({ contractList, contractIndex }) => {
+      return contractList[contractIndex] || null
     },
   },
   actions: {
@@ -43,6 +54,12 @@ export const useContractStore = defineStore('contract', {
           pending = null
         })
       return pending
+    },
+    selectFolio(folio: string) {
+      const index = this.contractList.findIndex((x) => x.folioContrato === folio)
+      if (index !== -1) {
+        this.contractIndex = index
+      }
     },
     reset() {
       this.$reset()
