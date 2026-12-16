@@ -18,8 +18,28 @@ const copyContract = async () => {
   <div>
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div class="flex min-w-0 items-center gap-1.5">
-        <span class="text-fg-muted">Contrato</span>
-        <strong class="min-w-0 text-lg break-all">{{ contract.folioContrato }}</strong>
+        <div class="flex flex-col">
+          <div class="flex gap-1">
+            <span class="text-fg-muted">Contrato</span>
+            <strong class="min-w-0 text-lg break-all">{{ contract.folioContrato }}</strong>
+          </div>
+
+          <div class="flex gap-2">
+            <div class="flex gap-1">
+              <span class="text-fg-muted text-sm">Gp:</span>
+              <strong class="min-w-0 text-sm break-all">
+                {{ String(contract.grupo).padStart(4, '0') }}
+              </strong>
+            </div>
+
+            <div class="flex gap-1">
+              <span class="text-fg-muted text-sm">Int:</span>
+              <strong class="min-w-0 text-sm break-all">
+                {{ String(contract.integrante).padStart(3, '0') }}
+              </strong>
+            </div>
+          </div>
+        </div>
 
         <button
           v-if="false"

@@ -5,6 +5,8 @@ export function getApiErrorMessage(
   error: unknown,
   defaultMessage = 'Ocurrió un error inesperado.',
 ): string {
+  console.log(JSON.stringify(error))
+
   if (!axios.isAxiosError<ApiResponse<unknown>>(error)) {
     return defaultMessage
   }

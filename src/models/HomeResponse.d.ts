@@ -9,6 +9,8 @@ export interface Contrato {
   idSituacionContrato: number
   situacionContrato: string
   activo: boolean
+  grupo: number
+  integrante: number
   vehiculo: Vehiculo
   precio: Precio
   ultimoDeposito: UltimoDeposito

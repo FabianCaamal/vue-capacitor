@@ -72,16 +72,22 @@ onMounted(() => {
         >
           <span class="sr-only">Cargando imagen del vehículo</span>
         </div>
-        <img
-          v-if="carImage"
-          v-show="!isLoading && imageLoaded && !imageError"
-          :key="carImage"
-          alt="Vehículo del contrato"
-          class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85"
-          :src="carImage"
-          @load="imageLoaded = true"
-          @error="imageError = true"
-        />
+        <div v-if="carImage" class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85">
+          <div class="w-full h-full relative">
+            <img
+              v-show="!isLoading && imageLoaded && !imageError"
+              :key="carImage"
+              alt="Vehículo del contrato"
+              :src="carImage"
+              @load="imageLoaded = true"
+              @error="imageError = true"
+            />
+
+            <span class="absolute right-19 top-5 z-50 text-sm font-semibold text-white/60">
+              {{ contract?.vehiculo.nombreVehiculo }}
+            </span>
+          </div>
+        </div>
         <p
           v-if="!isLoading && (imageError || (contractStore.isLoaded && !carImage))"
           role="alert"
