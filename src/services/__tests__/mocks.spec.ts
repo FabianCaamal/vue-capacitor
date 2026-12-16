@@ -35,6 +35,7 @@ describe('servicios simulados', () => {
     const validation = await authService.registerValidate({
       folioContrato: 'MOCK-FOLIO',
       curp: 'MOCK-CURP',
+      captcha: 'captchaToken.value',
     })
     expect(validation).toMatchObject({
       success: true,
@@ -55,6 +56,7 @@ describe('servicios simulados', () => {
         registroToken: verification.data.registroToken,
         username: 'mock-user',
         password: 'mock-password',
+        captcha: 'captchaToken.value',
       }),
     ).resolves.toMatchObject({ success: true, data: null })
   })
@@ -111,7 +113,11 @@ describe('servicios simulados', () => {
       const { authService } = await import('../authService')
       const requests: Record<string, () => Promise<unknown>> = {
         'auth.registerValidate': () =>
-          authService.registerValidate({ folioContrato: 'MOCK-FOLIO', curp: 'MOCK-CURP' }),
+          authService.registerValidate({
+            folioContrato: 'MOCK-FOLIO',
+            curp: 'MOCK-CURP',
+            captcha: 'captchaToken.value',
+          }),
         'auth.registerVerify': () =>
           authService.registerVerify({ idVerificacion: 'mock-verification', codigo: '123456' }),
         'auth.register': () =>
@@ -119,6 +125,7 @@ describe('servicios simulados', () => {
             registroToken: 'mock-registration',
             username: 'mock-user',
             password: 'mock-password',
+            captcha: 'captchaToken.value',
           }),
       }
 
