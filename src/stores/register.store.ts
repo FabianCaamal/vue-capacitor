@@ -20,7 +20,7 @@ export const useRegisterStore = defineStore('register', {
   }),
   actions: {
     goToValidateStep() {
-      this.$reset() // Reset the store to its initial state
+      this.$reset()
     },
     async validateContract(captcha: string) {
       const { data } = await authService.registerValidate({
@@ -50,13 +50,6 @@ export const useRegisterStore = defineStore('register', {
         password,
         captcha,
       })
-
-      // await authService.login({
-      //   username,
-      //   password,
-      //   captcha,
-      // })
-      this.$reset()
     },
   },
 })

@@ -18,13 +18,12 @@ const SUCCESS_DISPLAY_MS = 1600
 
 const isLoading = ref(false)
 const isSuccess = ref(false)
+const captchaToken = ref('')
+const captchaRef = ref<InstanceType<typeof AppCaptcha> | null>(null)
 const loginError = ref({
   message: '',
   showDialog: false,
 })
-
-const captchaToken = ref('')
-const captchaRef = ref<InstanceType<typeof AppCaptcha> | null>(null)
 const form = ref({
   username: '',
   password: '',

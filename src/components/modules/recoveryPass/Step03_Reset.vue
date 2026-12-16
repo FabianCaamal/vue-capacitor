@@ -60,9 +60,6 @@ function onPasswordFocusOut(event: FocusEvent) {
   }
   showPasswordRequirements.value = false
 }
-function onClose() {
-  showSuccess.value = false
-}
 async function submitForm() {
   try {
     isLoading.value = true
@@ -89,7 +86,7 @@ function onRedirectToLogin() {
   <div>
     <AlertError v-model="alertError.show" :message="alertError.message" />
 
-    <kDialog v-model:opened="showSuccess" @backdropclick="onClose">
+    <kDialog v-model:opened="showSuccess">
       <template #title>
         <div
           class="flex w-full flex-col items-center gap-3 px-2 pt-2 text-center"

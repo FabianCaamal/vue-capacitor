@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, useId } from 'vue'
 import { useRouter } from 'vue-router'
-import { kPreloader } from 'konsta/vue'
-import { Check, User, X } from 'lucide-vue-next'
+import { kDialog, kDialogButton, kPreloader } from 'konsta/vue'
+import { Check, CheckCircleIcon, User, X } from 'lucide-vue-next'
 import { useRegisterStore } from '@/stores/register.store'
 import { passwordRules } from '@/utils/regexes'
 import { AlertError, AppCaptcha, PasswordInput, TextInput } from '@/components/core'
@@ -16,6 +16,7 @@ const passwordRequirementsId = useId()
 
 const showPasswordRequirements = ref(false)
 const captchaToken = ref('')
+const showSuccess = ref(false)
 const isLoading = ref(false)
 const formRegister = ref({
   username: '',
@@ -76,7 +77,7 @@ async function submitForm() {
     const { username, password } = formRegister.value
     await registerStore.register(username, password, captchaToken.value)
 
-    router.replace({ name: routesNames.login })
+    showSuccess.value = true
   } catch (error) {
     alertError.value = {
       show: true,
@@ -86,11 +87,40 @@ async function submitForm() {
     isLoading.value = false
   }
 }
+function onRedirectToLogin() {
+  showSuccess.value = false
+  router.replace({ name: routesNames.login })
+}
 </script>
 
 <template>
   <div>
     <AlertError v-model="alertError.show" :message="alertError.message" />
+
+    <kDialog v-model:opened="showSuccess">
+      <template #title>
+        <div
+          class="flex w-full flex-col items-center gap-3 px-2 pt-2 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <span
+            class="flex h-16 w-16 items-center justify-center rounded-full bg-success-soft text-success"
+          >
+            <CheckCircleIcon :size="34" aria-hidden="true" />
+          </span>
+          <span class="text-xl font-bold text-fg">Registro exitoso</span>
+        </div>
+      </template>
+
+      <p class="px-2 text-center text-base leading-6 text-fg-muted">
+        Te has registrado correctamente. Ya puedes iniciar sesión con tu nueva cuenta.
+      </p>
+
+      <template #buttons>
+        <kDialogButton strong @click="onRedirectToLogin"> Ir a iniciar sesión </kDialogButton>
+      </template>
+    </kDialog>
 
     <div class="auth-form__intro">
       <h1>Registro</h1>

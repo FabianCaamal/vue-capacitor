@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRecoveryPassStore, RECOVERY_PASS_STEPS } from '@/stores/recoveryPass.store'
 import { usePageTransition } from '@/composables/usePageTransition'
@@ -9,6 +10,10 @@ import Step03_Reset from '@/components/modules/recoveryPass/Step03_Reset.vue'
 const recoveryPassStore = useRecoveryPassStore()
 const { currentStep } = storeToRefs(recoveryPassStore)
 const { transitionName } = usePageTransition()
+
+onBeforeUnmount(() => {
+  recoveryPassStore.$reset()
+})
 </script>
 
 <template>

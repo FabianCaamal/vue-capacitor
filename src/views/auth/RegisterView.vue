@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRegisterStore, REGISTER_STEPS } from '@/stores/register.store'
 import { usePageTransition } from '@/composables/usePageTransition'
@@ -9,6 +10,10 @@ import Step03_Register from '@/components/modules/register/Step03_Register.vue'
 const registerStore = useRegisterStore()
 const { currentStep } = storeToRefs(registerStore)
 const { transitionName } = usePageTransition()
+
+onBeforeUnmount(() => {
+  registerStore.$reset()
+})
 </script>
 
 <template>
