@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
-import { contractService } from '@/services/contractService'
-import type { Contract } from '@/models/Contract'
+import type { Contrato } from '@/models/HomeResponse'
+import { homeService } from '@/services/homeService'
+import carImage from '@/assets/images/car.png'
 
 interface ContractState {
   customerName: string
-  contract: Contract
+  contractList: Contrato[]
   isLoading: boolean
   isLoaded: boolean
 }
@@ -13,29 +14,28 @@ let pending: Promise<void> | null = null
 
 export const useContractStore = defineStore('contract', {
   state: (): ContractState => ({
-    customerName: '',
-    contract: {
-      balance: '',
-      number: '',
-      status: '',
-      nextPayment: '',
-      paymentAmount: '',
-      image: '',
-    },
     isLoading: false,
     isLoaded: false,
+    customerName: '',
+    contractList: [],
   }),
+  getters: {
+    carImage: () => carImage,
+    contract: (state) => {
+      return state.contractList[0] || null
+    },
+  },
   actions: {
     load(force = false) {
       if (pending) return pending
       if (this.isLoaded && !force) return Promise.resolve()
 
       this.isLoading = true
-      pending = contractService
-        .getContract()
-        .then((response) => {
-          this.customerName = response.customerName
-          this.contract = response.contract
+      pending = homeService
+        .get()
+        .then(({ data }) => {
+          this.customerName = data.nombreCliente
+          this.contractList = data.contratos
           this.isLoaded = true
         })
         .finally(() => {

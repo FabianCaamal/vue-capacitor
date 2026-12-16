@@ -41,6 +41,10 @@ pnpm dev
 pnpm build
 ```
 
+The production build type-checks application and configuration files, excluding tests.
+Run `pnpm build-ts` to build with test type-checking, or `pnpm type-check` to
+check all types without building.
+
 ### Run Unit Tests with [Vitest](https://vitest.dev/)
 
 ```sh

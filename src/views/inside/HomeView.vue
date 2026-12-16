@@ -1,32 +1,20 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { Motion } from 'motion-v'
-import { useAuthStore } from '@/stores/auth.store'
 import { useContractStore } from '@/stores/contract.store'
 import { navbarActions } from '@/utils/navbarActions'
-
 import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
 
-const authStore = useAuthStore()
 const contractStore = useContractStore()
-const { contract } = storeToRefs(contractStore)
+const { contract, carImage, customerName } = storeToRefs(contractStore)
 
-const imageLoaded = ref(false)
+const imageLoaded = ref(true)
 const imageError = ref(false)
 
-watch(
-  () => contract.value.image,
-  () => {
-    imageLoaded.value = false
-    imageError.value = false
-  },
-  { flush: 'sync' },
-)
-
 onMounted(() => {
-  contractStore.load().catch(() => {})
+  contractStore.load()
 })
 </script>
 
@@ -36,9 +24,7 @@ onMounted(() => {
       class="home-hero relative min-h-75 px-6 pt-[calc(env(safe-area-inset-top)+48px)] text-on-brand"
     >
       <div class="relative mx-auto w-full max-w-3xl">
-        <h1 class="m-0 text-3xl leading-[1.2] font-bold">
-          Hola, {{ authStore.username || '...' }} 👋
-        </h1>
+        <h1 class="m-0 text-3xl leading-[1.2] font-bold">Hola {{ customerName }} 👋</h1>
         <p class="mt-3 text-lg leading-6 opacity-90">
           Aquí está la información<br />
           de tu contrato.
@@ -46,26 +32,24 @@ onMounted(() => {
       </div>
       <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 max-w-3xl">
         <div
-          v-if="contractStore.isLoading || (contract.image && !imageLoaded && !imageError)"
+          v-if="contractStore.isLoading || (carImage && !imageLoaded && !imageError)"
           role="status"
           class="skeleton absolute right-2 bottom-0 z-10 h-28 w-[70%] max-w-85 rounded-2xl"
         >
           <span class="sr-only">Cargando imagen del vehículo</span>
         </div>
         <img
-          v-if="contract.image"
+          v-if="carImage"
           v-show="!contractStore.isLoading && imageLoaded && !imageError"
-          :key="contract.image"
+          :key="carImage"
           alt="Vehículo del contrato"
           class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85"
-          :src="contract.image"
+          :src="carImage"
           @load="imageLoaded = true"
           @error="imageError = true"
         />
         <p
-          v-if="
-            !contractStore.isLoading && (imageError || (contractStore.isLoaded && !contract.image))
-          "
+          v-if="!contractStore.isLoading && (imageError || (contractStore.isLoaded && !carImage))"
           role="alert"
           class="absolute right-2 bottom-4 z-10 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         >
@@ -83,6 +67,7 @@ onMounted(() => {
 
       <template v-else>
         <Motion
+          v-if="contract"
           :initial="{ opacity: 0, y: 16 }"
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.4, delay: 0 }"
