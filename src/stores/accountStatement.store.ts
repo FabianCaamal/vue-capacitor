@@ -10,7 +10,7 @@ interface AccountStatementState {
   accountMovements: AccountStatement | null
 }
 
-let pending: Promise<void> | null = null
+let pending: { folio: string; promise: Promise<void> } | null = null
 
 export const useAccountStatementStore = defineStore('accountStatement', {
   state: (): AccountStatementState => ({
@@ -47,11 +47,12 @@ export const useAccountStatementStore = defineStore('accountStatement', {
         {
           title: 'Mensualidades',
           after: data?.mensualidades ?? 0,
+          afterClass: 'font-bold!',
         },
         {
           title: 'Pagos realizados',
-          after: `- ${data?.pagosRealizados ?? 0}`,
-          afterClass: 'text-red-500',
+          after: data?.pagosRealizados,
+          afterClass: 'text-red-500 font-bold!',
         },
         {
           title: 'Saldo al corte',
@@ -61,36 +62,50 @@ export const useAccountStatementStore = defineStore('accountStatement', {
         {
           title: 'Saldo por vencer',
           after: data?.saldoPorVencer ?? 0,
-          afterClass: 'font-bold',
+          afterClass: 'font-bold!',
         },
         {
           title: 'Saldo total',
           after: data?.saldoTotal ?? 0,
-          afterClass: 'font-bold',
+          afterClass: 'font-bold!',
         },
       ]
     },
   },
   actions: {
     load(force = false) {
-      if (pending) return pending
-      if (this.isLoaded && !force) return Promise.resolve()
+      const contratoStore = useContractStore()
+      const folio = contratoStore.currentFolio
+
+      if (!folio) return Promise.resolve()
+      if (pending?.folio === folio) return pending.promise
+      if (this.isLoaded && this.folioLoaded === folio && !force) return Promise.resolve()
+
+      if (this.folioLoaded !== folio) {
+        this.accountMovements = null
+        this.isLoaded = false
+      }
 
       this.isLoading = true
 
-      const contratoStore = useContractStore()
-
-      pending = estadoCuentaService
-        .getByFolio(contratoStore.currentFolio!)
+      const promise = estadoCuentaService
+        .getByFolio(folio)
         .then((response) => {
+          if (pending?.promise !== promise || contratoStore.currentFolio !== folio) return
+
           this.accountMovements = response.data
+          this.folioLoaded = folio
           this.isLoaded = true
         })
         .finally(() => {
-          this.isLoading = false
-          pending = null
+          if (pending?.promise === promise) {
+            this.isLoading = false
+            pending = null
+          }
         })
-      return pending
+
+      pending = { folio, promise }
+      return promise
     },
     reset() {
       this.$reset()

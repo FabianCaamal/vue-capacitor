@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
+import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Motion } from 'motion-v'
 import { kBlock, kBlockTitle, kButton, kList, kListItem } from 'konsta/vue'
@@ -9,38 +9,10 @@ import { useAccountStatementStore } from '@/stores/accountStatement.store'
 
 import AccountSkeletonLoader from '@/components/modules/accountStatus/AccountSkeletonLoader.vue'
 import AccountInfoCard from '@/components/modules/accountStatus/AccountInfoCard.vue'
+import { formatCurrency } from '@/helpers/formatCurrency'
 
 const $router = useRouter()
 const accountStore = useAccountStatementStore()
-
-const movementList = computed(() => {
-  return [
-    {
-      title: 'Mensualidades',
-      after: '$237,772.03',
-    },
-    {
-      title: 'Pagos realizados',
-      after: '- $893,625.00',
-      afterClass: 'text-red-500',
-    },
-    {
-      title: 'Saldo al corte',
-      after: '$1,234,567.89',
-      afterClass: 'font-bold!',
-    },
-    {
-      title: 'Saldo por vencer',
-      after: '$456,789.00',
-      afterClass: 'font-bold',
-    },
-    {
-      title: 'Saldo total',
-      after: '$2,345,678.90',
-      afterClass: 'font-bold',
-    },
-  ]
-})
 
 const clickAccountStatement = () => {
   $router.push({ name: routesNames.accountStatementDocument })
@@ -74,10 +46,14 @@ onMounted(() => {
         <kBlockTitle>Resumen de movimientos</kBlockTitle>
 
         <kList strong inset>
-          <kListItem v-for="(movement, index) in movementList" :key="index" :title="movement.title">
+          <kListItem
+            v-for="(movement, index) in accountStore.movementList"
+            :key="index"
+            :title="movement.title"
+          >
             <template #after>
               <span :class="movement.afterClass">
-                {{ movement.after }}
+                {{ formatCurrency(movement.after) }}
               </span>
             </template>
           </kListItem>

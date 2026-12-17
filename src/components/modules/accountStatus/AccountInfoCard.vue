@@ -37,14 +37,14 @@ const { summary, progressPercent, contratoData: dataList } = storeToRefs(account
         <div class="pr-4 relative hairline-r">
           <p class="text-base font-medium">Total pagado</p>
           <p class="mt-1 text-2xl leading-none font-extrabold text-primary sm:text-3xl">
-            {{ summary.totalPagado }}
+            {{ formatCurrency(summary.totalPagado) }}
           </p>
         </div>
 
         <div class="pl-4">
           <p class="text-base font-medium">Total del plan</p>
           <p class="mt-1 text-2xl leading-none font-extrabold text-primary sm:text-3xl">
-            {{ summary.totalPlan }}
+            {{ summary.totalPlan }} meses
           </p>
         </div>
       </div>
