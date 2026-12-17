@@ -47,7 +47,7 @@ const clickAccountStatement = () => {
 }
 
 onMounted(() => {
-  accountStore.load().catch(() => {})
+  accountStore.load()
 })
 </script>
 

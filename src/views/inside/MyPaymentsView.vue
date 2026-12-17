@@ -25,7 +25,7 @@ const progreso = computed(() => {
 const porcentaje = computed(() => Math.round(progreso.value * 100))
 
 onMounted(() => {
-  paymentsStore.load().catch(() => {})
+  paymentsStore.load()
 })
 </script>
 

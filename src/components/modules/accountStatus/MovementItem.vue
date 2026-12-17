@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { CheckIcon } from 'lucide-vue-next'
-import type { Movement } from '@/models/AccountStatement'
+// import type { Movement } from '@/models/AccountStatement'
 import { kListItem } from 'konsta/vue'
 
-defineProps<{ payment: Movement }>()
+defineProps<{ payment: { title: string; amount: string; date: string; balance: string } }>()
 </script>
 
 <template>

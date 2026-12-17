@@ -1,32 +1,74 @@
 import { defineStore } from 'pinia'
-import { accountStatementService } from '@/services/accountStatementService'
-import type { AccountSummary, Movement } from '@/models/AccountStatement'
+import { useContractStore } from '@/stores/contract.store'
+import type { AccountStatement } from '@/models/AccountStatement'
+import { estadoCuentaService } from '@/services/estadoCuentaService'
 
 interface AccountStatementState {
-  summary: AccountSummary
-  movements: Movement[]
+  folioLoaded: string
   isLoading: boolean
   isLoaded: boolean
+  accountMovements: AccountStatement | null
 }
 
 let pending: Promise<void> | null = null
 
 export const useAccountStatementStore = defineStore('accountStatement', {
   state: (): AccountStatementState => ({
-    movements: [],
+    folioLoaded: '',
+    accountMovements: null,
     isLoading: false,
     isLoaded: false,
-    summary: {
-      currency: '',
-      progress: 0,
-      currentBalance: '0',
-      paidTotal: '0',
-      planTotal: '0',
-    },
   }),
   getters: {
-    progressPercent({ summary }: AccountStatementState): number {
-      return Math.round(summary.progress * 100)
+    summary({ accountMovements }) {
+      return {
+        totalPagado: (accountMovements?.resumen.pagosRealizados ?? 0) * -1,
+        totalPlan: accountMovements?.plan.plazo ?? 0,
+      }
+    },
+    progressPercent(): number {
+      const summary = this.summary
+      return Math.round((summary.totalPagado / summary.totalPlan) * 100)
+    },
+    contratoData({ accountMovements: data }) {
+      return [
+        { title: 'Contrato', value: data?.folioContrato },
+        { title: 'Grupo', value: data?.grupo },
+        { title: 'Integrantes', value: data?.integrante },
+        { title: 'Status', status: data?.situacionContrato },
+        { title: 'Plan', value: data?.plan?.nombrePlan },
+        { title: 'Plazo', value: data?.plan?.plazo },
+        { title: 'Distribuidor', value: data?.distribuidora },
+      ]
+    },
+    movementList({ accountMovements }) {
+      const data = accountMovements?.resumen
+      return [
+        {
+          title: 'Mensualidades',
+          after: data?.mensualidades ?? 0,
+        },
+        {
+          title: 'Pagos realizados',
+          after: `- ${data?.pagosRealizados ?? 0}`,
+          afterClass: 'text-red-500',
+        },
+        {
+          title: 'Saldo al corte',
+          after: data?.saldoAlCorte ?? 0,
+          afterClass: 'font-bold!',
+        },
+        {
+          title: 'Saldo por vencer',
+          after: data?.saldoPorVencer ?? 0,
+          afterClass: 'font-bold',
+        },
+        {
+          title: 'Saldo total',
+          after: data?.saldoTotal ?? 0,
+          afterClass: 'font-bold',
+        },
+      ]
     },
   },
   actions: {
@@ -35,11 +77,13 @@ export const useAccountStatementStore = defineStore('accountStatement', {
       if (this.isLoaded && !force) return Promise.resolve()
 
       this.isLoading = true
-      pending = accountStatementService
-        .getAccountStatement()
+
+      const contratoStore = useContractStore()
+
+      pending = estadoCuentaService
+        .getByFolio(contratoStore.currentFolio!)
         .then((response) => {
-          this.summary = response.summary
-          this.movements = response.movements
+          this.accountMovements = response.data
           this.isLoaded = true
         })
         .finally(() => {

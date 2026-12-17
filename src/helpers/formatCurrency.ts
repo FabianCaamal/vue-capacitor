@@ -1,4 +1,4 @@
-export const formatCurrency = (amount: number, withDecimals = true) => {
+export function formatCurrency(amount: number = 0, withDecimals = true) {
   const value = withDecimals ? amount : Math.trunc(amount)
 
   return new Intl.NumberFormat('es-MX', {

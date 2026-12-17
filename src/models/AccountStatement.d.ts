@@ -1,21 +1,53 @@
-export interface AccountSummary {
-  currentBalance: string
-  currency: string
-  progress: number
-  paidTotal: string
-  planTotal: string
+export interface AccountStatement {
+  folioContrato: string
+  nombreCliente: string
+  situacionContrato: string
+  grupo: number
+  integrante: number
+  distribuidora: string
+  plan: Plan
+  vehiculo: Vehiculo
+  ultimoDeposito: UltimoDeposito
+  resumen: Resumen
+  detalle: Detalle[]
 }
 
-export interface Movement {
-  id: number
-  type: 'payment'
-  title: string
-  date: string
-  amount: string
-  balance: string
+export interface Plan {
+  nombreComercialPlan: string
+  nombrePlan: string
+  plazo: number
 }
 
-export interface AccountStatementResponse {
-  summary: AccountSummary
-  movements: Movement[]
+export interface Vehiculo {
+  claveVehiculo: string
+  nombreVehiculo: string
+  anioModelo: number
+  precioVehiculo: number
+}
+
+export interface UltimoDeposito {
+  precioUltimoDeposito: number
+  fechaUltimoDeposito: string
+}
+
+export interface Resumen {
+  mensualidades: number
+  pagosRealizados: number
+  saldoAlCorte: number
+  saldoPorVencer: number
+  saldoTotal: number
+  importeActual: number
+  fechaUltimoDeposito: string
+  fechaVencimiento: string | null
+  fechaEmision: string
+}
+
+export interface Detalle {
+  concepto: string
+  claveConcepto: string
+  mensualidad: number
+  importePagado: number
+  saldoAlCorte: number
+  saldoPorVencer: number
+  saldoTotal: number
 }

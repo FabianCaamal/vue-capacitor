@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { authService } from '@/services/authService'
 import { clearTokens } from '@/services/api.instance'
-import { loadSessionData, resetSessionData } from '@/stores/session'
+import { resetSessionData } from '@/stores/session'
 import type { LoginPayload } from '@/models/AuthResponse'
 
 interface AuthState {
@@ -24,7 +24,7 @@ export const useAuthStore = defineStore('auth', {
       this.username = username
       this.isAuthenticated = true
 
-      void loadSessionData(true)
+      // void loadSessionData(true)
     },
     expireSession() {
       clearTokens()
