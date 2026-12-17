@@ -18,10 +18,9 @@ export interface Contrato {
 }
 
 export interface Vehiculo {
-  idProducto: number
-  claveVehiculo: string
   nombreVehiculo: string
-  descripcionVehiculo: string
+  imgAlmacenamientoBinario: string
+  imgTipoMime: number
 }
 
 export interface Precio {

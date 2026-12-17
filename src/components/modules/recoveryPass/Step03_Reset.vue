@@ -47,7 +47,7 @@ const passwordRequirements = computed(() => [
 ])
 const disabledBtn = computed(() => {
   const { confirmPassword } = formRegister.value
-  return !isValidPassword.value || !confirmPassword || isDiffPassword.value
+  return !isValidPassword.value || !confirmPassword || isDiffPassword.value || isLoading.value
 })
 
 function onPasswordFocusOut(event: FocusEvent) {

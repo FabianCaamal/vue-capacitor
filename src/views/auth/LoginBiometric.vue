@@ -23,6 +23,7 @@ const attemptErrors = ref(1)
 const kindBiometric = ref<BiometricKind>('none')
 
 const biometric = computed(() => biometricMap[kindBiometric.value])
+const disabledBtn = computed(() => pageLoading.isLoading.value)
 
 async function verifyBiometric() {
   try {
@@ -101,7 +102,13 @@ onMounted(async () => {
       </template>
     </kDialog>
 
-    <kButton v-if="biometric && biometric.icon" rounded class="h-14" @click="verifyBiometric()">
+    <kButton
+      v-if="biometric && biometric.icon"
+      :disabled="disabledBtn"
+      rounded
+      class="h-14"
+      @click="verifyBiometric()"
+    >
       <component :is="biometric.icon" class="mr-2" />
       <span>Ingresar con {{ biometric.label }}</span>
     </kButton>

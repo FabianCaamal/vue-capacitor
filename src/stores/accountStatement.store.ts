@@ -35,7 +35,7 @@ export const useAccountStatementStore = defineStore('accountStatement', {
         { title: 'Contrato', value: data?.folioContrato },
         { title: 'Grupo', value: data?.grupo },
         { title: 'Integrantes', value: data?.integrante },
-        { title: 'Status', status: data?.situacionContrato },
+        { title: 'Situación', status: data?.situacionContrato },
         { title: 'Plan', value: data?.plan?.nombrePlan },
         { title: 'Plazo', value: data?.plan?.plazo },
         { title: 'Distribuidor', value: data?.distribuidora },

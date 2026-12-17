@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { Motion } from 'motion-v'
 import { kGlass, kList, kListItem, kPopover } from 'konsta/vue'
@@ -14,7 +14,6 @@ const contractStore = useContractStore()
 const { isLoading, contract, carImage, customerName, currentFolio, contractFolioList } =
   storeToRefs(contractStore)
 
-const imageLoaded = ref(true)
 const imageError = ref(false)
 const showPopover = ref(false)
 const popoverTarget = ref<HTMLElement>()
@@ -33,6 +32,10 @@ async function selectContract(folio: string) {
   await awaitFunction(150)
   isLoading.value = false
 }
+
+watch(carImage, () => {
+  imageError.value = false
+})
 
 onMounted(() => {
   contractStore.load()
@@ -65,21 +68,13 @@ onMounted(() => {
       </div>
 
       <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 max-w-3xl">
-        <div
-          v-if="isLoading || (carImage && !imageLoaded && !imageError)"
-          role="status"
-          class="skeleton absolute right-2 bottom-0 z-10 h-28 w-[70%] max-w-85 rounded-2xl"
-        >
-          <span class="sr-only">Cargando imagen del vehículo</span>
-        </div>
         <div v-if="carImage" class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85">
           <div class="w-full h-full relative">
             <img
-              v-show="!isLoading && imageLoaded && !imageError"
+              v-show="!isLoading && !imageError"
               :key="carImage"
               alt="Vehículo del contrato"
               :src="carImage"
-              @load="imageLoaded = true"
               @error="imageError = true"
             />
 

@@ -17,7 +17,7 @@ const alertError = ref({
   message: '',
 })
 
-const disabled = computed(() => !username.value || !captchaToken.value)
+const disabled = computed(() => !username.value || !captchaToken.value || isLoading.value)
 
 async function handleLogin() {
   try {

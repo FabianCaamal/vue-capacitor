@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Contrato } from '@/models/HomeResponse'
 import { homeService } from '@/services/homeService'
-import carImage from '@/assets/images/car.png'
 
 interface ContractState {
   customerName: string
@@ -22,18 +21,22 @@ export const useContractStore = defineStore('contract', {
     contractIndex: 0,
   }),
   getters: {
-    carImage: () => carImage,
-    currentFolio: ({ contractList, contractIndex }) => {
+    currentFolio({ contractList, contractIndex }) {
       return contractList[contractIndex]?.folioContrato || null
     },
-    contractFolioList: ({ contractList }) => {
+    contractFolioList({ contractList }) {
       return contractList.map((x, index) => ({
         index,
         folio: x.folioContrato,
       }))
     },
-    contract: ({ contractList, contractIndex }) => {
+    contract({ contractList, contractIndex }) {
       return contractList[contractIndex] || null
+    },
+    carImage(): string | undefined {
+      const image = this.contract?.vehiculo.imgAlmacenamientoBinario
+      if (!image) return undefined
+      return image.startsWith('data:') ? image : `data:;base64,${image}`
     },
   },
   actions: {
