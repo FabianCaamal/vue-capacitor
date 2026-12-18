@@ -22,7 +22,7 @@ const statusColors = computed(() =>
     <div class="flex items-start justify-between gap-3">
       <div>
         <p class="text-sm text-slate-500">Mis pagos</p>
-        <p class="text-base font-semibold">¿Voy al corriente?</p>
+        <!-- <p class="text-base font-semibold">¿Voy al corriente?</p> -->
       </div>
       <kBadge :colors="statusColors" class="px-2!">{{ statusLabel }}</kBadge>
     </div>

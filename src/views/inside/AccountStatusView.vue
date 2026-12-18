@@ -46,7 +46,6 @@ onMounted(() => {
         :transition="{ duration: 0.4, delay: 0 }"
       >
         <kCard>
-          <p class="text-sm text-fg-muted">Mi vehículo</p>
           <p class="text-base font-semibold">¿Cuánto llevo del contrato?</p>
 
           <div class="mt-3 flex items-center gap-4">

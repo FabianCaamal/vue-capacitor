@@ -6,7 +6,6 @@ import {
   kCard,
   kList,
   kListItem,
-  kProgressbar,
   kSegmented,
   kSegmentedButton,
 } from 'konsta/vue'
@@ -14,15 +13,16 @@ import { CheckIcon } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
 import { usePaymentsStore } from '@/stores/payments.store'
 import PaymentsSkeletonLoader from '@/components/modules/myPayments/PaymentsSkeletonLoader.vue'
+import { dateFunctions } from '@/helpers/dateFunctions'
+import { formatCurrency } from '@/helpers/formatCurrency'
 
 const activeSegmented = ref(1)
 const paymentsStore = usePaymentsStore()
 
 const progreso = computed(() => {
-  const plan = paymentsStore.plan
-  return plan && plan.total > 0 ? Math.min(plan.paid / plan.total, 1) : 0
+  return paymentsStore.totalPeriodos
 })
-const porcentaje = computed(() => Math.round(progreso.value * 100))
+const porcentaje = computed(() => Math.round((progreso.value / 60) * 100))
 
 onMounted(() => {
   paymentsStore.load()
@@ -53,16 +53,19 @@ onMounted(() => {
         :transition="{ duration: 0.4, delay: 0 }"
       >
         <kCard>
-          <p class="text-sm">{{ paymentsStore.plan.title }}</p>
+          <p class="text-sm">Avance de tu plan</p>
 
           <div class="mt-1 flex items-baseline justify-between">
-            <p class="text-2xl font-extrabold">
-              {{ paymentsStore.plan.paid }} de {{ paymentsStore.plan.total }} pagos
-            </p>
+            <p class="text-2xl font-extrabold">{{ progreso }} de {{ 60 }} pagos</p>
             <span class="text-sm font-semibold text-primary">{{ porcentaje }}%</span>
           </div>
 
-          <kProgressbar class="mt-3" :progress="progreso" />
+          <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-gray-200">
+            <div
+              class="h-full rounded-full bg-primary transition-[width] duration-700 ease-out"
+              :style="{ width: `${porcentaje}%` }"
+            />
+          </div>
         </kCard>
       </Motion>
 
@@ -71,15 +74,15 @@ onMounted(() => {
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.4, delay: 0.1 }"
       >
-        <kBlockTitle>{{ paymentsStore.year }}</kBlockTitle>
+        <kBlockTitle>{{ 2026 }}</kBlockTitle>
 
         <kList strong inset>
           <kListItem
-            v-for="payment in paymentsStore.payments"
-            :key="payment.id"
-            :title="payment.title"
-            :footer="payment.date"
-            :after="payment.amount"
+            v-for="(payment, index) in paymentsStore.paymentRealized"
+            :key="index"
+            :title="`Mensualidad ${payment.numeroPeriodo} de 60`"
+            :footer="dateFunctions.getFormat(payment.fechaMovimiento)"
+            :after="formatCurrency(payment.pagos)"
           >
             <template #media>
               <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
