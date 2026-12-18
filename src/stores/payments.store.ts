@@ -15,6 +15,7 @@ interface PaymentsState {
   isLoaded: boolean
   isLoading: boolean
   folioLoaded: string | null
+  totalPlan: number
   paymentPending: Movimiento[]
   paymentRealized: Movimiento[]
   activeTab: PaymentTab
@@ -29,10 +30,11 @@ export const usePaymentsStore = defineStore('payments', {
     folioLoaded: null,
     paymentPending: [],
     paymentRealized: [],
+    totalPlan: 0,
     activeTab: 'realizados',
   }),
   getters: {
-    totalPlanes(state): number {
+    totalPlanesPagados(state): number {
       return new Set(state.paymentRealized.map((m) => m.numeroPeriodo)).size
     },
     realizedItems(state): PaymentDetailItem[] {
@@ -55,7 +57,8 @@ export const usePaymentsStore = defineStore('payments', {
       this.activeTab = tab
     },
     load(force = false) {
-      const currentFolio = useContractStore().currentFolio
+      const contratoStore = useContractStore()
+      const currentFolio = contratoStore.currentFolio
 
       if (!force && currentFolio === this.folioLoaded) return Promise.resolve()
       if (pending) return pending

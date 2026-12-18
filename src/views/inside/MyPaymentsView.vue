@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, toRaw } from 'vue'
 import {
   kBlock,
   kBlockTitle,
@@ -12,18 +12,51 @@ import {
 import { storeToRefs } from 'pinia'
 import { CheckIcon } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
-import { usePaymentsStore } from '@/stores/payments.store'
+import { usePaymentsStore, type PaymentDetailItem } from '@/stores/payments.store'
 import { dateFunctions } from '@/helpers/dateFunctions'
 import { formatCurrency } from '@/helpers/formatCurrency'
 import PaymentsSkeletonLoader from '@/components/modules/myPayments/PaymentsSkeletonLoader.vue'
 
+const TOTAL_PAGOS = 60
 const paymentsStore = usePaymentsStore()
-const { totalPlanes, isLoading, activeTab } = storeToRefs(paymentsStore)
+const {
+  totalPlanesPagados: totalPlanes,
+  isLoading,
+  activeTab,
+  paymentRealized,
+} = storeToRefs(paymentsStore)
 
-const porcentaje = computed(() => Math.round((totalPlanes.value / 60) * 100))
+const porcentaje = computed(() => Math.round((totalPlanes.value / TOTAL_PAGOS) * 100))
 
-onMounted(() => {
-  paymentsStore.load()
+const realizedFilteredByGroup = computed(() => {
+  const groups: Record<string, typeof paymentRealized.value> = {}
+
+  paymentRealized.value.forEach((payment) => {
+    const key = `Mensualidad ${payment.numeroPeriodo} de ${TOTAL_PAGOS}`
+    if (!groups[key]) groups[key] = []
+    groups[key].push(toRaw(payment))
+  })
+
+  return groups
+})
+const latestMonthlyPayments = computed<PaymentDetailItem[]>(() => {
+  return Object.entries(realizedFilteredByGroup.value)
+    .map(([, movements]) => {
+      const mensualidad = movements.find((m) => m.conceptoMovimiento === 'Mensualidad')
+      if (!mensualidad) return null
+
+      return {
+        label: `Mensualidad ${mensualidad.numeroPeriodo} de ${TOTAL_PAGOS}`,
+        fecha: mensualidad.fechaMovimiento,
+        monto: mensualidad.cargosCuota,
+      }
+    })
+    .filter((item): item is PaymentDetailItem => item !== null)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+})
+
+onMounted(async () => {
+  await paymentsStore.load()
 })
 </script>
 
@@ -60,7 +93,7 @@ onMounted(() => {
           <p class="text-sm">Avance de tu plan</p>
 
           <div class="mt-1 flex items-baseline justify-between">
-            <p class="text-2xl font-extrabold">{{ totalPlanes }} de {{ 60 }} pagos</p>
+            <p class="text-2xl font-extrabold">{{ totalPlanes }} de {{ TOTAL_PAGOS }} pagos</p>
             <span class="text-sm font-semibold text-primary">{{ porcentaje }}%</span>
           </div>
 
@@ -79,16 +112,21 @@ onMounted(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.5, delay: 0.1 }"
         >
-          <kBlockTitle>Movimientos</kBlockTitle>
+          <kBlockTitle>Pagos realizados</kBlockTitle>
 
           <kList strong inset>
             <kListItem
-              v-for="(payment, index) in paymentsStore.realizedItems"
+              v-for="(payment, index) in latestMonthlyPayments"
               :key="index"
-              :title="`Mensualidad: ${payment.label}`"
+              :title="payment.label"
               :footer="dateFunctions.getFormat(payment.fecha)"
-              :after="formatCurrency(payment.monto)"
             >
+              <template #after>
+                <span class="font-semibold text-green-600">
+                  {{ formatCurrency(payment.monto) }}
+                </span>
+              </template>
+
               <template #media>
                 <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
                   <CheckIcon class="w-4 h-4 text-white" />
@@ -105,13 +143,13 @@ onMounted(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.5, delay: 0.1 }"
         >
-          <kBlockTitle>Movimientos Pendientes</kBlockTitle>
+          <kBlockTitle>Movimientos pendientes</kBlockTitle>
 
           <kList strong inset>
             <kListItem
               v-for="(payment, index) in paymentsStore.pendingItems"
               :key="index"
-              :title="`Mensualidad: ${payment.label}`"
+              :title="payment.label"
               :footer="dateFunctions.getFormat(payment.fecha)"
               :after="formatCurrency(payment.monto)"
             >
