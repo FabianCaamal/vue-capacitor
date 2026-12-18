@@ -11,6 +11,27 @@ class EstadoCuentaService extends BaseService<AccountStatement> {
       url: `/${folio}`,
     })
   }
+
+  getMovimientosByFolio(folio: string): ApiPromise<unknown> {
+    return this.makeRequest<unknown>({
+      method: 'GET',
+      url: `/${folio}/movimientos`,
+    })
+  }
+
+  getPagosRealizadosByFolio(folio: string): ApiPromise<unknown> {
+    return this.makeRequest<unknown>({
+      method: 'GET',
+      url: `/${folio}/pagos-realizados`,
+    })
+  }
+
+  getPagosPendientesByFolio(folio: string): ApiPromise<unknown> {
+    return this.makeRequest<unknown>({
+      method: 'GET',
+      url: `/${folio}/pagos-pendientes`,
+    })
+  }
 }
 
 export const estadoCuentaService = new EstadoCuentaService()

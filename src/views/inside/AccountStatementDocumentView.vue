@@ -20,7 +20,7 @@ import {
 } from '@/native/documentShare.native'
 import PdfDocumentViewer from '@/components/modules/accountStatus/PdfDocumentViewer.vue'
 import SpreadsheetViewer from '@/components/modules/accountStatus/SpreadsheetViewer.vue'
-import samplePdfUrl from '@/data/Google.pdf?url'
+import samplePdfUrl from '@/data/estado_cuenta.pdf?url'
 
 const $router = useRouter()
 

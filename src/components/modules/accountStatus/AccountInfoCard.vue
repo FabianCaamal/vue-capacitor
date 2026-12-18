@@ -2,11 +2,9 @@
 import { storeToRefs } from 'pinia'
 import { kBadge, kCard } from 'konsta/vue'
 import { useAccountStatementStore } from '@/stores/accountStatement.store'
-import { useContractStore } from '@/stores/contract.store'
 import { formatCurrency } from '@/helpers/formatCurrency'
 
 const accountStore = useAccountStatementStore()
-const contratoStore = useContractStore()
 const { summary, progressPercent, contratoData: dataList } = storeToRefs(accountStore)
 </script>
 
@@ -14,11 +12,11 @@ const { summary, progressPercent, contratoData: dataList } = storeToRefs(account
   <kCard>
     <div class="space-y-5">
       <div>
-        <p class="text-xs font-semibold tracking-[0.14em] uppercase">Saldo actual</p>
+        <p class="text-xs font-semibold tracking-[0.14em] uppercase">Saldo actual al corte</p>
 
         <div class="mt-2 flex items-end gap-2 text-primary">
           <span class="text-3xl leading-none font-extrabold sm:text-4xl">
-            {{ formatCurrency(contratoStore.contract?.pagos.importeActual) }}
+            {{ formatCurrency(summary.saldoActual) }}
           </span>
           <span class="pb-1 text-xl leading-none font-extrabold"> MXN </span>
         </div>

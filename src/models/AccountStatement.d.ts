@@ -31,14 +31,21 @@ export interface UltimoDeposito {
 }
 
 export interface Resumen {
-  mensualidades: number
+  mensualidadesAlCorte: number
+  mensualidadesPorVencer: number
+  mensualidadesTotales: number
   pagosRealizados: number
+  porcentajePago: number
+  porcentajePagoAlCorte: number
   saldoAlCorte: number
   saldoPorVencer: number
   saldoTotal: number
+  saldoPendienteContrato: number
+  interesesMoratorios: number
+  importeTotal: number
   importeActual: number
   fechaUltimoDeposito: string
-  fechaVencimiento: string | null
+  fechaVencimiento: string
   fechaEmision: string
 }
 

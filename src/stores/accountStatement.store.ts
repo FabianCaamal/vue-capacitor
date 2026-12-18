@@ -22,13 +22,13 @@ export const useAccountStatementStore = defineStore('accountStatement', {
   getters: {
     summary({ accountMovements }) {
       return {
+        saldoActual: accountMovements?.resumen.saldoTotal ?? 0,
         totalPagado: (accountMovements?.resumen.pagosRealizados ?? 0) * -1,
         totalPlan: accountMovements?.plan.plazo ?? 0,
       }
     },
-    progressPercent(): number {
-      const summary = this.summary
-      return Math.round((summary.totalPagado / summary.totalPlan) * 100)
+    progressPercent({ accountMovements }): number {
+      return Math.round(accountMovements?.resumen.porcentajePagoAlCorte ?? 0)
     },
     contratoData({ accountMovements: data }) {
       return [
@@ -46,12 +46,12 @@ export const useAccountStatementStore = defineStore('accountStatement', {
       return [
         {
           title: 'Mensualidades',
-          after: data?.mensualidades ?? 0,
+          after: data?.mensualidadesAlCorte ?? 0,
           afterClass: 'font-bold!',
         },
         {
           title: 'Pagos realizados',
-          after: data?.pagosRealizados,
+          after: data?.pagosRealizados ?? 0,
           afterClass: 'text-red-500 font-bold!',
         },
         {
@@ -65,8 +65,18 @@ export const useAccountStatementStore = defineStore('accountStatement', {
           afterClass: 'font-bold!',
         },
         {
-          title: 'Saldo total',
+          title: 'Saldo total al corte',
           after: data?.saldoTotal ?? 0,
+          afterClass: 'font-bold!',
+        },
+        {
+          title: 'Intereses moratorios',
+          after: data?.interesesMoratorios ?? 0,
+          afterClass: 'font-bold!',
+        },
+        {
+          title: 'Saldo total',
+          after: data?.importeTotal ?? 0,
           afterClass: 'font-bold!',
         },
       ]

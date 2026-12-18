@@ -31,6 +31,6 @@ const { transitionName } = usePageTransition()
   width: 100%;
   background-color: rgb(118, 55, 118);
   top: 0px;
-  z-index: 10;
+  z-index: 100;
 }
 </style>

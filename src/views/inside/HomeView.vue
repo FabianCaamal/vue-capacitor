@@ -67,18 +67,19 @@ onMounted(() => {
         </template>
       </div>
 
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 max-w-3xl">
-        <div v-if="carImage" class="absolute right-2 -bottom-14 z-10 w-[70%] max-w-85">
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-50 max-w-3xl">
+        <div v-if="carImage" class="absolute right-2 -bottom-14 z-10 h-50 w-100 max-w-110">
           <div class="w-full h-full relative">
             <img
               v-show="!isLoading && !imageError"
               :key="carImage"
               alt="Vehículo del contrato"
               :src="carImage"
+              class="h-full w-full object-contain"
               @error="imageError = true"
             />
 
-            <span class="absolute right-19 top-5 z-50 text-sm font-semibold text-white/60">
+            <span class="absolute right-19 top-3 z-50 text-sm font-semibold text-white/60">
               {{ contract?.vehiculo.nombreVehiculo }}
             </span>
           </div>

@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
           </button>
         </template>
 
-        <div class="ml-auto flex items-center gap-1">
+        <div v-if="false" class="ml-auto flex items-center gap-1">
           <button
             type="button"
             class="size-9 rounded-full text-lg text-(--app-accent) disabled:opacity-40"
