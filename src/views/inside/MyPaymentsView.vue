@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import {
   kBlock,
   kBlockTitle,
@@ -9,20 +9,18 @@ import {
   kSegmented,
   kSegmentedButton,
 } from 'konsta/vue'
+import { storeToRefs } from 'pinia'
 import { CheckIcon } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
 import { usePaymentsStore } from '@/stores/payments.store'
-import PaymentsSkeletonLoader from '@/components/modules/myPayments/PaymentsSkeletonLoader.vue'
 import { dateFunctions } from '@/helpers/dateFunctions'
 import { formatCurrency } from '@/helpers/formatCurrency'
+import PaymentsSkeletonLoader from '@/components/modules/myPayments/PaymentsSkeletonLoader.vue'
 
-const activeSegmented = ref(1)
 const paymentsStore = usePaymentsStore()
+const { totalPlanes, isLoading, activeTab } = storeToRefs(paymentsStore)
 
-const progreso = computed(() => {
-  return paymentsStore.totalPeriodos
-})
-const porcentaje = computed(() => Math.round((progreso.value / 60) * 100))
+const porcentaje = computed(() => Math.round((totalPlanes.value / 60) * 100))
 
 onMounted(() => {
   paymentsStore.load()
@@ -33,16 +31,22 @@ onMounted(() => {
   <div class="mx-auto w-full max-w-3xl">
     <kBlock strong inset class="py-1! px-safe-1!">
       <kSegmented rounded>
-        <kSegmentedButton :active="activeSegmented === 1" @click="() => (activeSegmented = 1)">
+        <kSegmentedButton
+          :active="activeTab === 'realizados'"
+          @click="paymentsStore.setTab('realizados')"
+        >
           Realizados
         </kSegmentedButton>
-        <kSegmentedButton :active="activeSegmented === 2" @click="() => (activeSegmented = 2)">
+        <kSegmentedButton
+          :active="activeTab === 'pendientes'"
+          @click="paymentsStore.setTab('pendientes')"
+        >
           Pendientes
         </kSegmentedButton>
       </kSegmented>
     </kBlock>
 
-    <template v-if="paymentsStore.isLoading">
+    <template v-if="isLoading">
       <PaymentsSkeletonLoader />
     </template>
 
@@ -56,7 +60,7 @@ onMounted(() => {
           <p class="text-sm">Avance de tu plan</p>
 
           <div class="mt-1 flex items-baseline justify-between">
-            <p class="text-2xl font-extrabold">{{ progreso }} de {{ 60 }} pagos</p>
+            <p class="text-2xl font-extrabold">{{ totalPlanes }} de {{ 60 }} pagos</p>
             <span class="text-sm font-semibold text-primary">{{ porcentaje }}%</span>
           </div>
 
@@ -69,29 +73,57 @@ onMounted(() => {
         </kCard>
       </Motion>
 
-      <Motion
-        :initial="{ opacity: 0, y: 16 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.4, delay: 0.1 }"
-      >
-        <kBlockTitle>{{ 2026 }}</kBlockTitle>
+      <template v-if="activeTab === 'realizados'">
+        <Motion
+          :initial="{ opacity: 0, y: 16 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :transition="{ duration: 0.5, delay: 0.1 }"
+        >
+          <kBlockTitle>Movimientos</kBlockTitle>
 
-        <kList strong inset>
-          <kListItem
-            v-for="(payment, index) in paymentsStore.paymentRealized"
-            :key="index"
-            :title="`Mensualidad ${payment.numeroPeriodo} de 60`"
-            :footer="dateFunctions.getFormat(payment.fechaMovimiento)"
-            :after="formatCurrency(payment.pagos)"
-          >
-            <template #media>
-              <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
-                <CheckIcon class="w-4 h-4 text-white" />
-              </div>
-            </template>
-          </kListItem>
-        </kList>
-      </Motion>
+          <kList strong inset>
+            <kListItem
+              v-for="(payment, index) in paymentsStore.realizedItems"
+              :key="index"
+              :title="`Mensualidad: ${payment.label}`"
+              :footer="dateFunctions.getFormat(payment.fecha)"
+              :after="formatCurrency(payment.monto)"
+            >
+              <template #media>
+                <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
+                  <CheckIcon class="w-4 h-4 text-white" />
+                </div>
+              </template>
+            </kListItem>
+          </kList>
+        </Motion>
+      </template>
+
+      <template v-else-if="activeTab === 'pendientes'">
+        <Motion
+          :initial="{ opacity: 0, y: 16 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :transition="{ duration: 0.5, delay: 0.1 }"
+        >
+          <kBlockTitle>Movimientos Pendientes</kBlockTitle>
+
+          <kList strong inset>
+            <kListItem
+              v-for="(payment, index) in paymentsStore.pendingItems"
+              :key="index"
+              :title="`Mensualidad: ${payment.label}`"
+              :footer="dateFunctions.getFormat(payment.fecha)"
+              :after="formatCurrency(payment.monto)"
+            >
+              <template #media>
+                <div class="flex items-center justify-center w-7 h-7 bg-check-soft rounded-full">
+                  <CheckIcon class="w-4 h-4 text-white" />
+                </div>
+              </template>
+            </kListItem>
+          </kList>
+        </Motion>
+      </template>
     </template>
   </div>
 </template>
