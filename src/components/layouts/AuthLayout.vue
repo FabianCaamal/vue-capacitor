@@ -1,4 +1,6 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import imgContigoBlanco from '@/assets/images/logo_contigo_blanco.svg'
+</script>
 
 <template>
   <div class="auth-layout">
@@ -13,9 +15,7 @@
       </svg>
 
       <div class="login-hero__brand">
-        <span class="login-hero__oval" aria-hidden="true">H</span>
-        <span class="login-hero__name">HYUNDAI <strong>Contigo</strong></span>
-        <span class="login-hero__tagline">Autofinanciamiento DHM</span>
+        <img :src="imgContigoBlanco" alt="Contigo Blanco" class="h-56" />
       </div>
     </header>
 
@@ -77,7 +77,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: calc(env(safe-area-inset-top) + clamp(1.5rem, 4dvh, 2.5rem));
+  padding-top: calc(env(safe-area-inset-top) + clamp(1rem, 1dvh, 2.5rem));
   line-height: 1;
 }
 

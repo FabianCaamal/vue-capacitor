@@ -41,5 +41,8 @@
   },
   "[yaml]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[xml]": {
+    "editor.defaultFormatter": "redhat.vscode-xml"
   }
 }
