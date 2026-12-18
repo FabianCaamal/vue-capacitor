@@ -9,6 +9,7 @@ import { navbarActions } from '@/utils/navbarActions'
 import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
 import { awaitFunction } from '@/helpers/awaitFunction'
+import AdsCardSlider from '@/components/modules/home/AdsCardSlider.vue'
 
 const contractStore = useContractStore()
 const { isLoading, isLoaded, contract, carImage, customerName, currentFolio, contractFolioList } =
@@ -130,7 +131,7 @@ onMounted(() => {
           <ContractCard :contract="contract" />
         </Motion>
 
-        <section class="mt-5 grid grid-cols-4 gap-1.5 sm:gap-3">
+        <section class="my-5 grid grid-cols-4 gap-1.5 sm:gap-3">
           <template v-for="(action, index) in navbarActions" :key="index">
             <Motion
               :initial="{ opacity: 0, y: 16 }"
@@ -147,6 +148,8 @@ onMounted(() => {
             </Motion>
           </template>
         </section>
+
+        <AdsCardSlider />
       </template>
     </section>
 

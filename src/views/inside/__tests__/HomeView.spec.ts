@@ -67,6 +67,7 @@ describe('HomeView', () => {
           Motion: { template: '<div><slot /></div>' },
           ContractCard: true,
           HomeSkeletonLoader: true,
+          AdsCardSlider: true,
         },
       },
     })
