@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import ad1 from '@/assets/images/ads/img_1.webp'
+import ad1 from '@/assets/images/ads/img_1.jpeg'
 import ad2 from '@/assets/images/ads/img_2.jpeg'
-import ad3 from '@/assets/images/ads/img_3.avif'
+import ad3 from '@/assets/images/ads/img_3.jpeg'
+import ad4 from '@/assets/images/ads/img_4.jpeg'
+import ad5 from '@/assets/images/ads/img_5.jpeg'
 
 interface AdImage {
   src: string
@@ -14,6 +16,8 @@ const props = withDefaults(defineProps<{ images?: AdImage[] }>(), {
     { src: ad1, alt: 'Anuncio 1' },
     { src: ad2, alt: 'Anuncio 2' },
     { src: ad3, alt: 'Anuncio 3' },
+    { src: ad4, alt: 'Anuncio 4' },
+    { src: ad5, alt: 'Anuncio 5' },
   ],
 })
 
@@ -106,13 +110,13 @@ onBeforeUnmount(() => clearTimeout(scrollTimer))
         <div
           v-for="(slide, position) in slides"
           :key="position"
-          class="h-80 w-full shrink-0 snap-start"
+          class="aspect-video w-full shrink-0 snap-start"
           role="group"
           aria-roledescription="diapositiva"
           :aria-label="`${slide.index + 1} de ${images.length}`"
           :aria-hidden="slide.clone ? 'true' : undefined"
         >
-          <img :src="slide.image.src" :alt="slide.image.alt" class="h-full w-full object-contain" />
+          <img :src="slide.image.src" :alt="slide.image.alt" class="h-full w-full object-cover" />
         </div>
       </div>
 
