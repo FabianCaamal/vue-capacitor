@@ -44,11 +44,6 @@ watch(
     @touchcancel.passive="onTouchCancel"
   >
     <kNavbar v-if="!tabSelected?.hideHeader" bg-class="bg-brand">
-      <template #left>
-        <!-- Puedes agregar contenido en el lado izquierdo del navbar si es necesario -->
-        sd
-      </template>
-
       <template #title>
         <span class="text-white">{{ tabSelected?.label }}</span>
       </template>
