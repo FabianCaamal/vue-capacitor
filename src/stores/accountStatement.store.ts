@@ -25,7 +25,11 @@ export const useAccountStatementStore = defineStore('accountStatement', {
         saldoActual: accountMovements?.resumen.saldoTotal ?? 0,
         totalPagado: (accountMovements?.resumen.pagosRealizados ?? 0) * -1,
         totalPlan: accountMovements?.plan.plazo ?? 0,
+        mensualidadesTotales: accountMovements?.resumen.mensualidadesTotales ?? 0,
       }
+    },
+    progressPago({ accountMovements }): number {
+      return Math.round(accountMovements?.resumen.porcentajePago ?? 0)
     },
     progressPercent({ accountMovements }): number {
       return Math.round(accountMovements?.resumen.porcentajePagoAlCorte ?? 0)
@@ -34,7 +38,7 @@ export const useAccountStatementStore = defineStore('accountStatement', {
       return [
         { title: 'Contrato', value: data?.folioContrato },
         { title: 'Grupo', value: data?.grupo },
-        { title: 'Integrantes', value: data?.integrante },
+        { title: 'Estatus', value: data?.integrante },
         { title: 'Situación', status: data?.situacionContrato },
         { title: 'Plan', value: data?.plan?.nombrePlan },
         { title: 'Plazo', value: data?.plan?.plazo },
