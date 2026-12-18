@@ -11,12 +11,17 @@ import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url'
 const props = defineProps<{ source: string | File }>()
 GlobalWorkerOptions.workerSrc = workerUrl
 
+const MIN_ZOOM = 0.5
+const MAX_ZOOM = 3
+
 let width = 0
 let renderTask: RenderTask | null = null
 let renderVersion = 0
 let disposed = false
 let observer: ResizeObserver | null = null
 let loadingTask: ReturnType<typeof getDocument> | null = null
+let touchStartDistance = 0
+let touchStartZoom = 1
 
 const container = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -71,13 +76,38 @@ async function renderPage() {
   }
 }
 function zoomIn() {
-  zoom.value = Math.min(zoom.value + 0.25, 3)
+  zoom.value = Math.min(zoom.value + 0.25, MAX_ZOOM)
 }
 function zoomOut() {
-  zoom.value = Math.max(zoom.value - 0.25, 0.5)
+  zoom.value = Math.max(zoom.value - 0.25, MIN_ZOOM)
 }
 function resetZoom() {
   zoom.value = 1
+}
+function getTouchDistance(touches: TouchList) {
+  const first = touches[0]
+  const second = touches[1]
+  if (!first || !second) return 0
+  return Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
+}
+function handleTouchStart(event: TouchEvent) {
+  if (event.touches.length !== 2) return
+  touchStartDistance = getTouchDistance(event.touches)
+  touchStartZoom = zoom.value
+}
+function handleTouchMove(event: TouchEvent) {
+  if (event.touches.length !== 2 || !touchStartDistance) return
+  event.preventDefault()
+  const distance = getTouchDistance(event.touches)
+  zoom.value = Math.max(MIN_ZOOM, Math.min(touchStartZoom * distance / touchStartDistance, MAX_ZOOM))
+}
+function handleTouchEnd(event: TouchEvent) {
+  if (event.touches.length < 2) {
+    touchStartDistance = 0
+    return
+  }
+  touchStartDistance = getTouchDistance(event.touches)
+  touchStartZoom = zoom.value
 }
 function handleWheel(event: WheelEvent) {
   if (!event.ctrlKey && !event.metaKey) return
@@ -190,7 +220,14 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
-    <div class="min-h-0 flex-1 overflow-auto" @wheel="handleWheel">
+    <div
+      class="min-h-0 flex-1 overflow-auto"
+      @wheel="handleWheel"
+      @touchstart="handleTouchStart"
+      @touchmove="handleTouchMove"
+      @touchend="handleTouchEnd"
+      @touchcancel="handleTouchEnd"
+    >
       <p v-if="loading" class="p-4" role="status">Cargando PDF...</p>
       <p v-if="error" class="p-4 text-red-600" role="alert">{{ error }}</p>
       <div ref="container" class="mx-auto w-full max-w-4xl mt-4">
