@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 export type PageTransition = 'slide' | 'fade' | 'zoom'
 
 interface PreferencesState {
-  theme: 'light' | 'dark' | 'system'
+  theme: 'light' | 'dark'
   language: string
   onboardingCompleted: boolean
   pageTransition: PageTransition
@@ -13,7 +13,7 @@ interface PreferencesState {
 
 export const usePreferencesStore = defineStore('preferences', {
   state: (): PreferencesState => ({
-    theme: 'system',
+    theme: 'light',
     language: 'es',
     onboardingCompleted: false,
     pageTransition: 'zoom',
