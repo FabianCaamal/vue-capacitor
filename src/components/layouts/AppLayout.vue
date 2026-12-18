@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { kPage, kNavbar } from 'konsta/vue'
 import { House, CreditCard, FileText, Settings } from 'lucide-vue-next'
-import type { AppTab } from '@/models/AppTab.js'
+import type { AppTab } from '@/models/AppTab'
 import { useTabTransition } from '@/composables/useTabTransition'
 import { useSwipeTabs } from '@/composables/useSwipeTabs'
 import { routesNames } from '@/router/routesNames'
@@ -44,6 +44,11 @@ watch(
     @touchcancel.passive="onTouchCancel"
   >
     <kNavbar v-if="!tabSelected?.hideHeader" bg-class="bg-brand">
+      <template #left>
+        <!-- Puedes agregar contenido en el lado izquierdo del navbar si es necesario -->
+        sd
+      </template>
+
       <template #title>
         <span class="text-white">{{ tabSelected?.label }}</span>
       </template>
