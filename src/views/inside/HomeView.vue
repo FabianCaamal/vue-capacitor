@@ -11,7 +11,7 @@ import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue
 import { awaitFunction } from '@/helpers/awaitFunction'
 
 const contractStore = useContractStore()
-const { isLoading, contract, carImage, customerName, currentFolio, contractFolioList } =
+const { isLoading, isLoaded, contract, carImage, customerName, currentFolio, contractFolioList } =
   storeToRefs(contractStore)
 
 const imageError = ref(false)
@@ -47,7 +47,7 @@ onMounted(() => {
     <section
       class="home-hero relative min-h-75 px-6 pt-[calc(env(safe-area-inset-top)+48px)] text-on-brand"
     >
-      <div class="relative mx-auto w-full max-w-3xl">
+      <div v-if="!isLoading" class="relative mx-auto w-full max-w-3xl">
         <h1 class="m-0 text-3xl leading-[1.2] font-bold">Hola {{ customerName }} 👋</h1>
         <p class="mt-3 text-lg leading-6 opacity-90">
           Aquí está la información<br />
@@ -85,7 +85,7 @@ onMounted(() => {
           </div>
         </div>
         <p
-          v-if="!isLoading && (imageError || (contractStore.isLoaded && !carImage))"
+          v-if="!isLoading && (imageError || (isLoaded && !carImage))"
           role="alert"
           class="absolute right-2 bottom-4 z-10 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         >
@@ -97,7 +97,7 @@ onMounted(() => {
     <section
       class="relative mx-auto -mt-5 w-full max-w-3xl flex-1 rounded-t-[28px] bg-surface px-5 pt-20 pb-safe-23 text-fg"
     >
-      <template v-if="contractStore.isLoading">
+      <template v-if="isLoading">
         <HomeSkeletonLoader />
       </template>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import { kBadge, kCard } from 'konsta/vue'
+import { kBadge, kCard, kList, kListItem } from 'konsta/vue'
 import { useAccountStatementStore } from '@/stores/accountStatement.store'
 import { formatCurrency } from '@/helpers/formatCurrency'
 
@@ -21,8 +21,7 @@ const statusColors = computed(() =>
   <kCard>
     <div class="flex items-start justify-between gap-3">
       <div>
-        <p class="text-sm text-slate-500">Mis pagos</p>
-        <!-- <p class="text-base font-semibold">¿Voy al corriente?</p> -->
+        <p class="text-lg text-fg-muted">Mis pagos</p>
       </div>
       <kBadge :colors="statusColors" class="px-2!">{{ statusLabel }}</kBadge>
     </div>
@@ -31,7 +30,7 @@ const statusColors = computed(() =>
       <span class="text-3xl leading-none font-extrabold text-emerald-700">
         {{ progressPercent }}%
       </span>
-      <span class="text-sm text-slate-500">pagado al corte</span>
+      <span class="text-sm text-fg-muted">pagado al corte</span>
     </div>
 
     <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-emerald-600/15">
@@ -43,35 +42,33 @@ const statusColors = computed(() =>
 
     <div class="mt-4 grid grid-cols-2 gap-4">
       <div class="relative pr-4 hairline-r">
-        <p class="text-sm text-slate-500">Total pagado</p>
-        <p class="mt-0.5 text-xl leading-none font-bold">
+        <p class="text-sm text-fg-muted">Total pagado</p>
+        <p class="mt-1 text-xl leading-none font-bold">
           {{ formatCurrency(summary.totalPagado) }}
         </p>
       </div>
+
       <div class="pl-2 text-right">
-        <p class="text-sm text-slate-500">Saldo al corte</p>
-        <p class="mt-0.5 text-xl leading-none font-bold">
+        <p class="text-sm text-fg-muted">Saldo al corte</p>
+        <p class="mt-1 text-xl leading-none font-bold">
           {{ formatCurrency(summary.saldoActual) }}
         </p>
       </div>
     </div>
 
-    <div class="relative my-3 h-px hairline-b" />
+    <div class="relative my-4 h-px hairline-b" />
 
-    <div>
-      <template v-for="(item, index) in dataList" :key="index">
-        <div class="flex items-center justify-between py-1">
-          <span class="text-sm text-slate-500">{{ item.title }}</span>
-          <span v-if="item.value" class="text-sm font-semibold">{{ item.value }}</span>
-          <kBadge
-            v-else-if="item.status"
-            :colors="{ bg: 'bg-green-500/20', text: 'text-green-700' }"
-            class="px-2!"
-          >
-            {{ item.status }}
-          </kBadge>
-        </div>
-      </template>
-    </div>
+    <kList strong class="my-0! px-0!">
+      <kListItem v-for="(movement, index) in dataList" :key="index" :title="movement.title">
+        <template #after>
+          <span v-if="movement.value" class="text-md font-bold">{{ movement.value }}</span>
+          <span v-else-if="movement.status">
+            <kBadge :colors="{ bg: 'bg-green-500/20', text: 'text-green-600' }" class="px-2!">
+              {{ movement.status }}
+            </kBadge>
+          </span>
+        </template>
+      </kListItem>
+    </kList>
   </kCard>
 </template>

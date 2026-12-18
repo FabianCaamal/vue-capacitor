@@ -82,7 +82,7 @@ export const usePaymentsStore = defineStore('payments', {
 
       this.folioLoaded = newFolio
       this.paymentPending = responsePendientes.data.movimientos
-      this.paymentRealized = responseRealizados.data.movimientos.toReversed()
+      this.paymentRealized = responseRealizados.data.movimientos.reverse()
     },
     reset() {
       this.$reset()
