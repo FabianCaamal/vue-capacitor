@@ -2,12 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { kPage, kNavbar } from 'konsta/vue'
-import { House, CreditCard, FileText, Settings } from 'lucide-vue-next'
+import { House, CreditCard, FileText, Settings, Copyright } from 'lucide-vue-next'
 import type { AppTab } from '@/models/AppTab'
 import { useTabTransition } from '@/composables/useTabTransition'
 import { useSwipeTabs } from '@/composables/useSwipeTabs'
 import { routesNames } from '@/router/routesNames'
 import AppTabbar from './AppTabbar.vue'
+import empresaLogo from '@/assets/images/logo_contigo_blanco.svg'
 
 const appTabs: AppTab[] = [
   { name: routesNames.home, hideHeader: true, label: 'Inicio', icon: House },
@@ -47,6 +48,24 @@ watch(
       <template #title>
         <span class="text-white">{{ tabSelected?.label }}</span>
       </template>
+
+      <div class="absolute left-4">
+        <img :src="empresaLogo" alt="Logo" class="h-16" />
+      </div>
+
+      <div class="absolute right-4 text-white text-xs font-bold">
+        <a
+          class="flex gap-1 items-center"
+          target="_blank"
+          href="https://www.afhyundai.mx/aviso-privacidad"
+        >
+          <span>AFHyundai</span>
+          <Copyright :size="13" />
+          <span>
+            {{ new Date().getFullYear() }}
+          </span>
+        </a>
+      </div>
     </kNavbar>
 
     <div

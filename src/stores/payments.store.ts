@@ -9,6 +9,7 @@ export interface PaymentDetailItem {
   label: string
   fecha: string
   monto: number
+  classTxt: string
 }
 
 interface PaymentsState {
@@ -42,13 +43,15 @@ export const usePaymentsStore = defineStore('payments', {
         label: m.conceptoMovimiento,
         fecha: m.fechaMovimiento,
         monto: m.pagos,
+        classTxt: 'text-green-600',
       }))
     },
     pendingItems(state): PaymentDetailItem[] {
       return state.paymentPending.map((m) => ({
-        label: m.conceptoMovimiento,
+        label: `Mensualidad ${m.numeroPeriodo}`,
         fecha: m.fechaMovimiento,
-        monto: m.saldo,
+        monto: m.cargosCuota,
+        classTxt: 'text-green-600',
       }))
     },
   },

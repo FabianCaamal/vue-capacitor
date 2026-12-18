@@ -42,13 +42,22 @@ const realizedFilteredByGroup = computed(() => {
 const latestMonthlyPayments = computed<PaymentDetailItem[]>(() => {
   return Object.entries(realizedFilteredByGroup.value)
     .map(([, movements]) => {
-      const mensualidad = movements.find((m) => m.conceptoMovimiento === 'Mensualidad')
+      const mensualidad = movements.find((m) => {
+        if (m.conceptoMovimiento === 'Referenciado' || m.conceptoMovimiento === 'Domiciliado') {
+          return true
+        }
+
+        return true
+      })
       if (!mensualidad) return null
+
+      const isMensualidad = mensualidad.conceptoMovimiento === 'Mensualidad'
 
       return {
         label: `Mensualidad ${mensualidad.numeroPeriodo} de ${TOTAL_PAGOS}`,
         fecha: mensualidad.fechaMovimiento,
-        monto: mensualidad.cargosCuota,
+        monto: isMensualidad ? mensualidad.cargosCuota : mensualidad.pagos,
+        classTxt: isMensualidad ? 'text-red-600' : 'text-green-600',
       }
     })
     .filter((item): item is PaymentDetailItem => item !== null)
@@ -57,6 +66,8 @@ const latestMonthlyPayments = computed<PaymentDetailItem[]>(() => {
 
 onMounted(async () => {
   await paymentsStore.load()
+
+  console.log(realizedFilteredByGroup.value)
 })
 </script>
 
@@ -122,7 +133,7 @@ onMounted(async () => {
               :footer="dateFunctions.getFormat(payment.fecha)"
             >
               <template #after>
-                <span class="font-semibold text-green-600">
+                <span :class="`font-semibold ${payment.classTxt}`">
                   {{ formatCurrency(payment.monto) }}
                 </span>
               </template>
