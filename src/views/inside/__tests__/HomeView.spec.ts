@@ -14,7 +14,7 @@ vi.mock('konsta/vue', () => ({
 }))
 
 describe('HomeView', () => {
-  it('displays base64 images and resets image errors when the contract changes', async () => {
+  it('shows an image skeleton until each vehicle image loads and handles errors', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)
     const store = useContractStore()
@@ -72,13 +72,23 @@ describe('HomeView', () => {
     })
 
     expect(wrapper.get('img').attributes('src')).toBe('data:;base64,aW1hZ2U=')
+    expect(wrapper.get('[aria-label="Cargando imagen del vehículo"]').exists()).toBe(true)
+    expect(wrapper.get('img').isVisible()).toBe(false)
+    await wrapper.get('img').trigger('load')
+    expect(wrapper.find('[aria-label="Cargando imagen del vehículo"]').exists()).toBe(false)
+    expect(wrapper.get('img').isVisible()).toBe(true)
+
     await wrapper.get('img').trigger('error')
     expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo cargar')
     expect(wrapper.get('img').isVisible()).toBe(false)
+    expect(wrapper.find('[aria-label="Cargando imagen del vehículo"]').exists()).toBe(false)
 
     store.contractList[0]!.vehiculo.imgAlmacenamientoBinario = 'data:image/jpeg;base64,bmV3'
     await nextTick()
     expect(wrapper.get('img').attributes('src')).toBe('data:image/jpeg;base64,bmV3')
+    expect(wrapper.get('[aria-label="Cargando imagen del vehículo"]').exists()).toBe(true)
+    expect(wrapper.get('img').isVisible()).toBe(false)
+    await wrapper.get('img').trigger('load')
     expect(wrapper.get('img').isVisible()).toBe(true)
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
 
@@ -86,6 +96,26 @@ describe('HomeView', () => {
     await nextTick()
     expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo cargar')
 
+    wrapper.unmount()
+  })
+
+  it('includes the vehicle placeholder while contract data is loading', () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useContractStore()
+    store.isLoading = true
+    vi.spyOn(store, 'load').mockResolvedValue()
+
+    const wrapper = mount(HomeView, {
+      global: {
+        plugins: [pinia],
+        stubs: { HomeSkeletonLoader: true },
+      },
+    })
+
+    expect(wrapper.find('.home-hero .skeleton.h-32').exists()).toBe(true)
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.findComponent({ name: 'HomeSkeletonLoader' }).exists()).toBe(true)
     wrapper.unmount()
   })
 })

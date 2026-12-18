@@ -15,6 +15,7 @@ const { isLoading, isLoaded, contract, carImage, customerName, currentFolio, con
   storeToRefs(contractStore)
 
 const imageError = ref(false)
+const imageLoaded = ref(false)
 const showPopover = ref(false)
 const popoverTarget = ref<HTMLElement>()
 
@@ -33,9 +34,14 @@ async function selectContract(folio: string) {
   isLoading.value = false
 }
 
-watch(carImage, () => {
-  imageError.value = false
-})
+watch(
+  carImage,
+  () => {
+    imageError.value = false
+    imageLoaded.value = false
+  },
+  { flush: 'sync' },
+)
 
 onMounted(() => {
   contractStore.load()
@@ -44,18 +50,24 @@ onMounted(() => {
 
 <template>
   <div class="flex min-h-dvh flex-col bg-surface">
-    <section
-      class="home-hero relative min-h-75 px-6 pt-[calc(env(safe-area-inset-top)+48px)] text-on-brand"
-    >
-      <div v-if="!isLoading" class="relative mx-auto w-full max-w-3xl">
-        <h1 class="m-0 text-3xl leading-[1.2] font-bold">Hola {{ customerName }} 👋</h1>
-        <p class="mt-3 text-lg leading-6 opacity-90">
-          Aquí está la información<br />
-          de tu contrato.
-        </p>
-
-        <template v-if="contractFolioList && contractFolioList.length > 1">
-          <div class="absolute right-0 top-0">
+    <section class="home-hero relative px-6 pt-[calc(env(safe-area-inset-top)+48px)] text-on-brand">
+      <div class="mx-auto w-full max-w-3xl">
+        <div v-if="isLoading" class="flex flex-col gap-3" aria-hidden="true">
+          <div class="skeleton h-9 w-3/4 max-w-64"></div>
+          <div class="skeleton h-5 w-48 max-w-full"></div>
+          <div class="skeleton h-5 w-36"></div>
+        </div>
+        <div v-else class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <div class="min-w-0 flex-1 basis-48">
+            <h1 class="m-0 text-3xl leading-[1.2] font-bold break-words">
+              Hola {{ customerName }} 👋
+            </h1>
+            <p class="mt-3 text-lg leading-6 opacity-90">
+              Aquí está la información<br />
+              de tu contrato.
+            </p>
+          </div>
+          <div v-if="contractFolioList.length > 1" class="shrink-0">
             <kGlass
               class="px-4 py-2 rounded-full flex gap-1 items-center text-fg"
               @click="openPopover($event.currentTarget)"
@@ -64,38 +76,45 @@ onMounted(() => {
               <ChevronDownIcon :size="16" class="ml-2" />
             </kGlass>
           </div>
-        </template>
-      </div>
+        </div>
 
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-50 max-w-3xl">
-        <div v-if="carImage" class="absolute right-2 -bottom-14 z-10 h-50 w-100 max-w-110">
-          <div class="w-full h-full relative">
+        <div class="pointer-events-none mt-2 ml-auto flex w-72 max-w-full flex-col items-center">
+          <div v-if="isLoading" class="skeleton h-4 w-44 max-w-full" aria-hidden="true"></div>
+          <p v-else class="m-0 text-center text-sm font-semibold text-on-brand/70">
+            {{ contract?.vehiculo.nombreVehiculo }}
+          </p>
+          <div class="relative z-10 flex h-40 w-full translate-y-8 items-center justify-center">
+            <div
+              v-if="isLoading || (carImage && !imageLoaded && !imageError)"
+              class="skeleton h-32 w-64 max-w-full rounded-2xl"
+              :role="isLoading ? undefined : 'status'"
+              :aria-label="isLoading ? undefined : 'Cargando imagen del vehículo'"
+              :aria-hidden="isLoading ? 'true' : undefined"
+            ></div>
             <img
-              v-show="!isLoading && !imageError"
+              v-if="!isLoading && carImage"
+              v-show="imageLoaded && !imageError"
               :key="carImage"
               alt="Vehículo del contrato"
               :src="carImage"
-              class="h-full w-full object-contain"
+              class="absolute inset-0 h-full w-full object-contain"
+              @load="imageLoaded = true"
               @error="imageError = true"
             />
-
-            <span class="absolute right-19 top-3 z-50 text-sm font-semibold text-white/60">
-              {{ contract?.vehiculo.nombreVehiculo }}
-            </span>
+            <p
+              v-if="!isLoading && (imageError || (isLoaded && !carImage))"
+              role="alert"
+              class="rounded-lg bg-surface px-3 py-2 text-center text-sm text-fg"
+            >
+              No se pudo cargar la imagen del vehículo.
+            </p>
           </div>
         </div>
-        <p
-          v-if="!isLoading && (imageError || (isLoaded && !carImage))"
-          role="alert"
-          class="absolute right-2 bottom-4 z-10 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
-        >
-          No se pudo cargar la imagen del vehículo.
-        </p>
       </div>
     </section>
 
     <section
-      class="relative mx-auto -mt-5 w-full max-w-3xl flex-1 rounded-t-[28px] bg-surface px-5 pt-20 pb-safe-23 text-fg"
+      class="relative mx-auto -mt-5 w-full max-w-3xl flex-1 rounded-t-[28px] bg-surface px-5 pt-10 pb-safe-23 text-fg"
     >
       <template v-if="isLoading">
         <HomeSkeletonLoader />
