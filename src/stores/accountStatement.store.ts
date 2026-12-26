@@ -34,17 +34,6 @@ export const useAccountStatementStore = defineStore('accountStatement', {
     progressPercent({ accountMovements }): number {
       return Math.round(accountMovements?.resumen.porcentajePagoAlCorte ?? 0)
     },
-    contratoData({ accountMovements: data }) {
-      return [
-        { title: 'Contrato', value: data?.folioContrato },
-        { title: 'Grupo', value: data?.grupo },
-        { title: 'Estatus', value: data?.integrante },
-        { title: 'Situación', status: data?.situacionContrato },
-        { title: 'Plan', value: data?.plan?.nombrePlan },
-        { title: 'Plazo', value: data?.plan?.plazo },
-        { title: 'Distribuidor', value: data?.distribuidora },
-      ]
-    },
     movementList({ accountMovements }) {
       const data = accountMovements?.resumen
       return [

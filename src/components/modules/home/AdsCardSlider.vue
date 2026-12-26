@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<{ images?: AdImage[] }>(), {
 })
 
 let scrollTimer: ReturnType<typeof setTimeout> | undefined
+let autoAdvanceTimer: ReturnType<typeof setTimeout> | undefined
 let isTouching = false
 
 const carousel = ref<HTMLElement | null>(null)
@@ -38,6 +39,7 @@ function goToSlide(index: number) {
   const element = carousel.value
   if (!element?.clientWidth || props.images.length < 2) return
 
+  resetAutoAdvance()
   const positions = [index + 1]
   if (index === 0) positions.push(props.images.length + 1)
   if (index === props.images.length - 1) positions.push(0)
@@ -47,7 +49,14 @@ function goToSlide(index: number) {
   )
   element.scrollTo({ left: nearest * element.clientWidth })
 }
+function resetAutoAdvance() {
+  clearTimeout(autoAdvanceTimer)
+  if (!carousel.value || props.images.length < 2 || isTouching) return
 
+  autoAdvanceTimer = setTimeout(() => {
+    goToSlide((activeIndex.value + 1) % props.images.length)
+  }, 5000)
+}
 function updateActiveSlide() {
   const element = carousel.value
   const count = props.images.length
@@ -58,6 +67,7 @@ function updateActiveSlide() {
     Math.min(Math.round(element.scrollLeft / element.clientWidth), count + 1),
   )
   activeIndex.value = (position + count - 1) % count
+  resetAutoAdvance()
 
   clearTimeout(scrollTimer)
   scrollTimer = setTimeout(() => {
@@ -71,7 +81,10 @@ function updateActiveSlide() {
     }
   }, 150)
 }
-
+function startTouch() {
+  isTouching = true
+  clearTimeout(autoAdvanceTimer)
+}
 function endTouch() {
   isTouching = false
   updateActiveSlide()
@@ -88,11 +101,15 @@ watch(
       left: props.images.length > 1 ? element.clientWidth : 0,
       behavior: 'instant',
     })
+    resetAutoAdvance()
   },
   { flush: 'post', immediate: true },
 )
 
-onBeforeUnmount(() => clearTimeout(scrollTimer))
+onBeforeUnmount(() => {
+  clearTimeout(scrollTimer)
+  clearTimeout(autoAdvanceTimer)
+})
 </script>
 
 <template>
@@ -103,7 +120,7 @@ onBeforeUnmount(() => clearTimeout(scrollTimer))
         class="ads-carousel flex snap-x snap-mandatory overflow-x-auto rounded-2xl bg-surface-muted"
         data-horizontal-gesture
         @scroll="updateActiveSlide"
-        @touchstart.passive="isTouching = true"
+        @touchstart.passive="startTouch"
         @touchend.passive="endTouch"
         @touchcancel.passive="endTouch"
       >

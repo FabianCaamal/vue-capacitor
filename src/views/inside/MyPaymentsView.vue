@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, toRaw } from 'vue'
-import {
-  kBlock,
-  kBlockTitle,
-  kCard,
-  kList,
-  kListItem,
-  kSegmented,
-  kSegmentedButton,
-} from 'konsta/vue'
+import { kBlockTitle, kCard, kList, kListItem } from 'konsta/vue'
 import { storeToRefs } from 'pinia'
 import { CheckIcon } from 'lucide-vue-next'
 import { Motion } from 'motion-v'
@@ -25,8 +17,6 @@ const {
   activeTab,
   paymentRealized,
 } = storeToRefs(paymentsStore)
-
-const porcentaje = computed(() => Math.round((totalPlanes.value / TOTAL_PAGOS) * 100))
 
 const realizedFilteredByGroup = computed(() => {
   const groups: Record<string, typeof paymentRealized.value> = {}
@@ -72,24 +62,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
-    <kBlock strong inset class="py-1! px-safe-1!">
-      <kSegmented rounded>
-        <kSegmentedButton
-          :active="activeTab === 'realizados'"
-          @click="paymentsStore.setTab('realizados')"
-        >
-          Realizados
-        </kSegmentedButton>
-        <kSegmentedButton
-          :active="activeTab === 'pendientes'"
-          @click="paymentsStore.setTab('pendientes')"
-        >
-          Pendientes
-        </kSegmentedButton>
-      </kSegmented>
-    </kBlock>
-
+  <div class="mx-auto w-full max-w-3xl pt-4!">
     <template v-if="isLoading">
       <PaymentsSkeletonLoader />
     </template>
@@ -105,14 +78,6 @@ onMounted(async () => {
 
           <div class="mt-1 flex items-baseline justify-between">
             <p class="text-2xl font-extrabold">{{ totalPlanes }} de {{ TOTAL_PAGOS }} pagos</p>
-            <span class="text-sm font-semibold text-primary">{{ porcentaje }}%</span>
-          </div>
-
-          <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-gray-200">
-            <div
-              class="h-full rounded-full bg-primary transition-[width] duration-700 ease-out"
-              :style="{ width: `${porcentaje}%` }"
-            />
           </div>
         </kCard>
       </Motion>

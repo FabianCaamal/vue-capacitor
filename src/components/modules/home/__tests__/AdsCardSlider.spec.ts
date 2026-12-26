@@ -89,6 +89,70 @@ describe('AdsCardSlider', () => {
     wrapper.unmount()
   })
 
+  it('advances automatically and restarts the delay after scrolling or selecting a slide', async () => {
+    const wrapper = mount(AdsCardSlider, { props: { images } })
+    await nextTick()
+    const slider = wrapper.get('[data-horizontal-gesture]')
+    const carousel = slider.element as HTMLElement
+    const scrollTo = vi.mocked(carousel.scrollTo)
+    carousel.scrollLeft = 300
+    scrollTo.mockClear()
+
+    vi.advanceTimersByTime(4999)
+    expect(scrollTo).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 600 })
+
+    carousel.scrollLeft = 600
+    await slider.trigger('scroll')
+    vi.advanceTimersByTime(4000)
+    carousel.scrollLeft = 900
+    await slider.trigger('scroll')
+    vi.advanceTimersByTime(4999)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(1)
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 1200 })
+
+    await wrapper.get('[aria-label="Ir al anuncio 2"]').trigger('click')
+    scrollTo.mockClear()
+    vi.advanceTimersByTime(4999)
+    expect(scrollTo).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('pauses while touching and clears the timer when images change or the component unmounts', async () => {
+    const wrapper = mount(AdsCardSlider, { props: { images } })
+    await nextTick()
+    const slider = wrapper.get('[data-horizontal-gesture]')
+    const carousel = slider.element as HTMLElement
+    const scrollTo = vi.mocked(carousel.scrollTo)
+    carousel.scrollLeft = 300
+    scrollTo.mockClear()
+
+    vi.advanceTimersByTime(4000)
+    await slider.trigger('touchstart')
+    vi.advanceTimersByTime(10000)
+    expect(scrollTo).not.toHaveBeenCalled()
+    await slider.trigger('touchend')
+    vi.advanceTimersByTime(4999)
+    expect(scrollTo).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(scrollTo).toHaveBeenCalledWith({ left: 600 })
+
+    await wrapper.setProps({ images: [images[0]!] })
+    scrollTo.mockClear()
+    vi.advanceTimersByTime(10000)
+    expect(scrollTo).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ images })
+    wrapper.unmount()
+    scrollTo.mockClear()
+    vi.advanceTimersByTime(10000)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
   it('renders no carousel when the image list is empty', () => {
     const wrapper = mount(AdsCardSlider, { props: { images: [] } })
     expect(wrapper.find('section').exists()).toBe(false)

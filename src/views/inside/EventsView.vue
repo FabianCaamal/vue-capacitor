@@ -1,17 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { kNavbar, kNavbarBackLink, kPage } from 'konsta/vue'
-import { proximosEventosService } from '@/services/proximosEventosService'
-import type { AppEvento } from '@/models/AppEvento'
+import { onMounted } from 'vue'
+import { useEventsStore } from '@/stores/events.store'
+import { kNavbar, kNavbarBackLink, kPage, kPreloader } from 'konsta/vue'
 import EventCard from '@/components/modules/events/EventCard.vue'
 
-const nextEvents = ref<AppEvento[]>([])
+const eventsStore = useEventsStore()
 
-onMounted(async () => {
-  const response = await proximosEventosService.getProximos()
-
-  console.log(response.data)
-  nextEvents.value = response.data
+onMounted(() => {
+  eventsStore.fetchEvents()
 })
 </script>
 
@@ -24,7 +20,14 @@ onMounted(async () => {
     </kNavbar>
 
     <div class="p-4">
-      <EventCard :events="nextEvents" :duration-minutes="120" />
+      <div v-if="eventsStore.isLoading" class="flex justify-center items-center h-96">
+        <kPreloader />
+      </div>
+
+      <div v-else-if="eventsStore.events.length === 0" class="text-center">
+        No events available.
+      </div>
+      <EventCard v-else :events="eventsStore.events" :duration-minutes="120" />
     </div>
   </kPage>
 </template>
