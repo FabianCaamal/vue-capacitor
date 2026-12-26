@@ -49,7 +49,7 @@ describe('account statement sharing', () => {
     mocks.share.mockResolvedValue(undefined)
     const wrapper = mountView()
     await wrapper.findAll('button').find((button) => button.text() === 'Enviar por correo')!.trigger('click')
-    expect(mocks.share).toHaveBeenCalledWith(expect.stringContaining('Google'), 'pdf')
+    expect(mocks.share).toHaveBeenCalledWith(expect.stringContaining('estado_cuenta'), 'pdf')
     wrapper.unmount()
   })
 

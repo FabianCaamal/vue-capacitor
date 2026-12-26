@@ -7,7 +7,11 @@ import { usePreferencesStore } from '@/stores/preferences.store'
 import RegisterView from '../RegisterView.vue'
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
-vi.mock('konsta/vue', () => ({ kPreloader: { template: '<span />' } }))
+vi.mock('konsta/vue', () => ({
+  kPreloader: { template: '<span />' },
+  kDialog: { template: '<div><slot name="title" /><slot /><slot name="buttons" /></div>' },
+  kDialogButton: { template: '<button><slot /></button>' },
+}))
 vi.mock('@/components/core', () => ({
   TextInput: { template: '<input />' },
   PasswordInput: { template: '<input />' },

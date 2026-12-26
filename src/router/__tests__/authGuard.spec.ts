@@ -23,6 +23,7 @@ vi.mock('@/views', () => ({
   AccountStatusView: { template: '<div />' },
   AccountStatementDocumentView: { template: '<div />' },
   SettingsView: { template: '<div />' },
+  EventsView: { template: '<div />' },
 }))
 
 describe('guardia de autenticación', () => {

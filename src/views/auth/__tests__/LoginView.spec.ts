@@ -4,12 +4,15 @@ import { describe, expect, it, vi } from 'vitest'
 import LoginView from '../LoginView.vue'
 
 const { login, reset } = vi.hoisted(() => ({
-  login: vi.fn<(username: string, password: string) => Promise<void>>(),
+  login: vi.fn<(data: { username: string; password: string; captcha: string }) => Promise<void>>(),
   reset: vi.fn<() => void>(),
 }))
 vi.mock('@/stores/auth.store', () => ({ useAuthStore: () => ({ login }) }))
 vi.mock('@/mocks/config', () => ({ isMockActive: false }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn<() => void>() }) }))
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn<() => void>() }),
+  RouterLink: { template: '<a><slot /></a>' },
+}))
 vi.mock('konsta/vue', () => ({
   kBlockFooter: { template: '<div><slot /></div>' },
   kPreloader: { template: '<span />' },
@@ -69,11 +72,15 @@ describe('LoginView', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(login).toHaveBeenCalledWith('usuario', 'contraseña')
+    expect(login).toHaveBeenCalledWith({
+      username: 'usuario',
+      password: 'contraseña',
+      captcha: 'token',
+    })
     expect(reset).toHaveBeenCalled()
     const alert = wrapper.findComponent({ name: 'AlertError' })
     expect(alert.attributes('modelvalue')).toBe('true')
-    expect(alert.attributes('message')).toContain('No se pudo iniciar sesión')
+    expect(alert.attributes('message')).toContain('Ocurrió un error inesperado.')
     wrapper.unmount()
     log.mockRestore()
   })

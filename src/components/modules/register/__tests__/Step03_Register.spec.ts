@@ -5,10 +5,21 @@ import Step03_Register from '../Step03_Register.vue'
 
 vi.mock('@/components/core', async () => ({
   AlertError: { template: '<div />' },
+  AppCaptcha: (await import('vue')).defineComponent({
+    emits: ['token'],
+    mounted() {
+      this.$emit('token', 'token')
+    },
+    template: '<div />',
+  }),
   PasswordInput: (await import('@/components/core/PasswordInput/PasswordInput.vue')).default,
   TextInput: (await import('@/components/core/TextInput/TextInput.vue')).default,
 }))
-vi.mock('konsta/vue', () => ({ kPreloader: { template: '<span />' } }))
+vi.mock('konsta/vue', () => ({
+  kPreloader: { template: '<span />' },
+  kDialog: { template: '<div><slot name="title" /><slot /><slot name="buttons" /></div>' },
+  kDialogButton: { template: '<button><slot /></button>' },
+}))
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }))
