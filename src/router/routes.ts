@@ -51,6 +51,12 @@ export const routes = [
     meta: { title: 'Estado de cuenta' },
   },
   {
+    path: '/eventos',
+    name: routesNames.events,
+    component: Views.EventsView,
+    meta: { title: 'Eventos' },
+  },
+  {
     path: '/',
     component: () => import('@/components/layouts/AppLayout.vue'),
     redirect: { name: routesNames.home },

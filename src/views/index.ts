@@ -12,3 +12,4 @@ export const AccountStatusView = () => import('./inside/AccountStatusView.vue')
 export const AccountStatementDocumentView = () =>
   import('./inside/AccountStatementDocumentView.vue')
 export const SettingsView = () => import('./inside/SettingsView.vue')
+export const EventsView = () => import('./inside/EventsView.vue')

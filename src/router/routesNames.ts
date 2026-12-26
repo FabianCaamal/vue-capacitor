@@ -6,6 +6,7 @@ export const routesNames = {
   recoveryPass: 'recoveryPass',
 
   home: 'home',
+  events: 'events',
   myPayments: 'myPayments',
   accountStatus: 'accountStatus',
   accountStatementDocument: 'accountStatementDocument',

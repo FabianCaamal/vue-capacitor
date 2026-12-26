@@ -3,7 +3,7 @@ import { routesNames } from '@/router/routesNames'
 
 export const navbarActions = [
   { label: 'Mis pagos', icon: CreditCard, routeName: routesNames.myPayments },
-  { label: 'Calendario', icon: CalendarDays, routeName: null },
+  { label: 'Calendario', icon: CalendarDays, routeName: routesNames.events },
   {
     label: 'Estado de cuenta',
     icon: FileText,

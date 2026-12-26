@@ -10,6 +10,7 @@ import ContractCard from '@/components/modules/home/ContractCard.vue'
 import HomeSkeletonLoader from '@/components/modules/home/HomeSkeletonLoader.vue'
 import { awaitFunction } from '@/helpers/awaitFunction'
 import AdsCardSlider from '@/components/modules/home/AdsCardSlider.vue'
+import { proximosEventosService } from '@/services/proximosEventosService'
 
 const contractStore = useContractStore()
 const { isLoading, isLoaded, contract, carImage, customerName, currentFolio, contractFolioList } =
@@ -46,6 +47,7 @@ watch(
 
 onMounted(() => {
   contractStore.load()
+  proximosEventosService.getProximos()
 })
 </script>
 
