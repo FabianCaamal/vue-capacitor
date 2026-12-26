@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, ref, shallowRef } from 'vue'
+import { storeToRefs } from 'pinia'
 import { Mail, Share } from 'lucide-vue-next'
 import {
   kDialog,
@@ -12,27 +12,30 @@ import {
   kNavbarBackLink,
   kPage,
   kPopover,
+  kPreloader,
 } from 'konsta/vue'
-
 import {
   DocumentShareError,
   shareDocument as shareDocumentNative,
 } from '@/native/documentShare.native'
+import { useAccountStatementStore } from '@/stores/accountStatement.store'
 import PdfDocumentViewer from '@/components/modules/accountStatus/PdfDocumentViewer.vue'
 import SpreadsheetViewer from '@/components/modules/accountStatus/SpreadsheetViewer.vue'
-import samplePdfUrl from '@/data/estado_cuenta.pdf?url'
 
-const $router = useRouter()
+const cuentaStore = useAccountStatementStore()
+const { documentSource } = storeToRefs(cuentaStore)
 
 const viewerKey = ref(0)
+const shareError = ref('')
+const documentError = ref('')
+const sharing = ref(false)
+const documentLoading = ref(true)
 const popoverOpened = ref(false)
 const selectionError = ref(false)
-const shareError = ref('')
-const sharing = ref(false)
+
 const popoverTargetRef = ref<HTMLElement>()
 const documentName = ref('16 de junio, 2024')
 const documentType = ref<'pdf' | 'xlsx'>('pdf')
-const documentSource = shallowRef<string | File>(samplePdfUrl)
 const spreadsheetFile = shallowRef<File | null>(null)
 
 const openPopover = (targetRef: HTMLElement) => {
@@ -63,6 +66,19 @@ const popoverItems = [
   { title: 'Enviar por correo', icon: Mail, click: shareDocument },
   // { title: 'Compartir', icon: Share2, click: () => (popoverOpened.value = false) },
 ]
+
+onMounted(async () => {
+  try {
+    documentLoading.value = true
+
+    await cuentaStore.getEstadoCuentaPDF()
+  } catch (error) {
+    console.error('Error al cargar el estado de cuenta:', error)
+    documentError.value = 'No se pudo cargar el estado de cuenta.'
+  } finally {
+    documentLoading.value = false
+  }
+})
 </script>
 
 <template>
@@ -109,8 +125,15 @@ const popoverItems = [
       Error en la selección del documento.
     </p>
 
+    <div v-else-if="documentLoading" class="flex justify-center items-center h-96" role="status">
+      <kPreloader />
+    </div>
+    <p v-else-if="documentError" class="p-4 text-center text-red-600" role="alert">
+      {{ documentError }}
+    </p>
+
     <PdfDocumentViewer
-      v-else-if="documentType === 'pdf'"
+      v-else-if="documentType === 'pdf' && documentSource"
       :key="`pdf-${viewerKey}`"
       :source="documentSource"
     />

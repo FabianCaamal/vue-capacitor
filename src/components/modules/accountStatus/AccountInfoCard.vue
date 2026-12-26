@@ -21,8 +21,8 @@ const contratoData = computed(() => {
   return [
     { title: 'Contrato', value: data?.folioContrato },
     { title: 'Grupo', value: data?.grupo },
-    { title: 'Situación', value: data?.integrante },
-    { title: 'Estatus', status: data?.situacionContrato },
+    { title: 'Integrante', value: data?.integrante },
+    { title: 'Situación', status: data?.situacionContrato },
     { title: 'Plan', value: data?.plan?.nombrePlan },
     { title: 'Plazo', value: data?.plan?.plazo },
     { title: 'Distribuidor', value: data?.distribuidora },

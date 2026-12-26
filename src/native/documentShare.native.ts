@@ -25,7 +25,7 @@ function toBase64(blob: Blob): Promise<string> {
   })
 }
 
-export async function shareDocument(source: string | File, type: 'pdf' | 'xlsx'): Promise<void> {
+export async function shareDocument(source: string | Blob, type: 'pdf' | 'xlsx'): Promise<void> {
   const platform = Capacitor.getPlatform()
   if (platform !== 'ios' && platform !== 'android') {
     throw new DocumentShareError('El envío de documentos solo está disponible en la aplicación móvil.')

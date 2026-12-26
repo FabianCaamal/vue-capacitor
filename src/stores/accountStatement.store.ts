@@ -8,6 +8,7 @@ interface AccountStatementState {
   isLoading: boolean
   isLoaded: boolean
   accountMovements: AccountStatement | null
+  documentSource: Blob | null
 }
 
 let pending: { folio: string; promise: Promise<void> } | null = null
@@ -18,6 +19,7 @@ export const useAccountStatementStore = defineStore('accountStatement', {
     accountMovements: null,
     isLoading: false,
     isLoaded: false,
+    documentSource: null,
   }),
   getters: {
     summary({ accountMovements }) {
@@ -109,6 +111,13 @@ export const useAccountStatementStore = defineStore('accountStatement', {
 
       pending = { folio, promise }
       return promise
+    },
+    async getEstadoCuentaPDF() {
+      if (!this.folioLoaded) return
+      if (this.documentSource) return
+
+      const response = await estadoCuentaService.getPdfByFolio(this.folioLoaded)
+      this.documentSource = response
     },
     reset() {
       this.$reset()

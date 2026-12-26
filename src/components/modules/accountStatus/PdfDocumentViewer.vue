@@ -8,7 +8,7 @@ import {
 } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url'
 
-const props = defineProps<{ source: string | File }>()
+const props = defineProps<{ source: string | Blob }>()
 GlobalWorkerOptions.workerSrc = workerUrl
 
 const MIN_ZOOM = 0.5

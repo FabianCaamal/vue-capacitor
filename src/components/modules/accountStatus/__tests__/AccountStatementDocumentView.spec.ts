@@ -1,9 +1,14 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AccountStatementDocumentView from '@/views/inside/AccountStatementDocumentView.vue'
 
-const { back } = vi.hoisted(() => ({ back: vi.fn() }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ back }) }))
+const mocks = vi.hoisted(() => ({ back: vi.fn(), getPdfByFolio: vi.fn() }))
+vi.mock('@/services/estadoCuentaService', () => ({
+  estadoCuentaService: { getPdfByFolio: mocks.getPdfByFolio },
+}))
+vi.mock('@/stores/contract.store', () => ({
+  useContractStore: () => ({ currentFolio: 'folio-123' }),
+}))
 vi.mock('konsta/vue', async () => {
   const { defineComponent } = await import('vue')
   const container = defineComponent({ template: '<div><slot /></div>' })
@@ -23,22 +28,37 @@ vi.mock('konsta/vue', async () => {
   }
 })
 
+beforeEach(() => {
+  mocks.back.mockReset()
+  mocks.getPdfByFolio.mockReset()
+})
+
 describe('AccountStatementDocumentView', () => {
-  it('opens the example PDF document', () => {
+  it('opens the PDF returned by the API', async () => {
+    const blob = new Blob(['PDF content'], { type: 'application/pdf' })
+    mocks.getPdfByFolio.mockResolvedValue(blob)
     const wrapper = mount(AccountStatementDocumentView, {
-      global: { stubs: { PdfDocumentViewer: true, SpreadsheetViewer: true } },
+      global: {
+        mocks: { $router: { back: mocks.back } },
+        stubs: { PdfDocumentViewer: true, SpreadsheetViewer: true },
+      },
     })
-    expect(wrapper.find('pdf-document-viewer-stub').exists()).toBe(true)
+    await vi.waitFor(() => expect(wrapper.find('pdf-document-viewer-stub').exists()).toBe(true))
+    expect(wrapper.getComponent({ name: 'PdfDocumentViewer' }).props('source')).toBe(blob)
+    expect(mocks.getPdfByFolio).toHaveBeenCalledWith('folio-123')
     wrapper.unmount()
   })
 
   it('returns to the account status screen', async () => {
-    back.mockClear()
+    mocks.getPdfByFolio.mockResolvedValue(new Blob(['PDF content'], { type: 'application/pdf' }))
     const wrapper = mount(AccountStatementDocumentView, {
-      global: { stubs: { PdfDocumentViewer: true } },
+      global: {
+        mocks: { $router: { back: mocks.back } },
+        stubs: { PdfDocumentViewer: true },
+      },
     })
     await wrapper.get('button[aria-label="Volver"]').trigger('click')
-    expect(back).toHaveBeenCalledOnce()
+    expect(mocks.back).toHaveBeenCalledOnce()
     wrapper.unmount()
   })
 })

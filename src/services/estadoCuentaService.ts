@@ -33,6 +33,15 @@ class EstadoCuentaService extends BaseService<AccountStatement> {
       url: `/${folio}/pagos-pendientes`,
     })
   }
+
+  async getPdfByFolio(folio: string): Promise<Blob> {
+    const response = await this.api.request<Blob>({
+      method: 'GET',
+      url: `/${this.module}/${folio}/pdf`,
+      responseType: 'blob',
+    })
+    return response.data
+  }
 }
 
 export const estadoCuentaService = new EstadoCuentaService()

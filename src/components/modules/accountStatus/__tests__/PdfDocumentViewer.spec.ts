@@ -2,7 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PdfDocumentViewer from '../PdfDocumentViewer.vue'
 
-const { getDocument } = vi.hoisted(() => ({ getDocument: vi.fn<() => unknown>() }))
+const { getDocument } = vi.hoisted(() => ({
+  getDocument: vi.fn<(source: string | { data: Uint8Array }) => unknown>(),
+}))
 
 vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
   getDocument,
@@ -86,6 +88,18 @@ describe('PdfDocumentViewer', () => {
 
     expect(moveEvent.defaultPrevented).toBe(true)
     expect(wrapper.get('canvas').element.style.width).toBe('1200px')
+    wrapper.unmount()
+  })
+
+  it('renders PDF data supplied as a Blob', async () => {
+    const blob = new Blob(['pdf bytes'], { type: 'application/pdf' })
+    const wrapper = mount(PdfDocumentViewer, { props: { source: blob } })
+    await flushPromises()
+
+    expect(getDocument).toHaveBeenCalledWith({
+      data: new Uint8Array(new TextEncoder().encode('pdf bytes')),
+    })
+    expect(wrapper.get('canvas').element.style.width).toBe('600px')
     wrapper.unmount()
   })
 })
