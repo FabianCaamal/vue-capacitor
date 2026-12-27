@@ -2,7 +2,7 @@ import type { AppEvento } from '@/models/AppEvento'
 import type { ApiPromise } from '@/models/ApiResponse'
 import { BaseService } from './baseService'
 
-class ProximosEventosService extends BaseService<AppEvento> {
+class EventosService extends BaseService<AppEvento> {
   protected module = 'Evento'
 
   async getProximos(): ApiPromise<AppEvento[]> {
@@ -13,4 +13,4 @@ class ProximosEventosService extends BaseService<AppEvento> {
   }
 }
 
-export const proximosEventosService = new ProximosEventosService()
+export const eventosService = new EventosService()

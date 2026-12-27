@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import type { AppEvento } from '@/models/AppEvento'
-import { proximosEventosService } from '@/services/proximosEventosService'
+import { eventosService } from '@/services/eventosService'
 
 export const useEventsStore = defineStore('events', {
   state: () => ({
@@ -15,7 +15,7 @@ export const useEventsStore = defineStore('events', {
       try {
         this.isLoading = true
 
-        const { data } = await proximosEventosService.getProximos()
+        const { data } = await eventosService.getProximos()
         this.events = data
         this.isLoaded = true
       } catch (error) {

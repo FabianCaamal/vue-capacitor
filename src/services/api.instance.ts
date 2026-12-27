@@ -2,7 +2,7 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { AuthResponse } from '@/models/AuthResponse'
 import { isNonEmpty } from '@/helpers/isNonEmpty'
 import { isMockActive } from '@/mocks/config'
-import { mockAdapter } from '@/mocks/authService'
+import { mockAdapter } from '@/mocks/mockAdapter'
 
 const config = {
   baseURL: import.meta.env.VITE_BASE_API,

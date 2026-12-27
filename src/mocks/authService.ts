@@ -1,28 +1,29 @@
-import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
+import type { InternalAxiosRequestConfig } from 'axios'
 import type {
   AuthResponse,
   RegisterValidateResponse,
   RegisterVerifyResponse,
 } from '@/models/AuthResponse'
-import type { ApiResponse } from '@/models/ApiResponse'
 import type { UserResponse } from '@/models/UserResponse'
-import { shouldFailMock } from './config'
-import { awaitFunction } from '@/helpers/awaitFunction'
+import {
+  createMockResponse,
+  createMockError,
+  getMockRoute,
+  success,
+  throwIfMockError,
+  type MockService,
+} from './mockHelpers'
 
-type MockResponse =
-  | AuthResponse
-  | UserResponse
-  | ApiResponse<RegisterValidateResponse>
-  | ApiResponse<RegisterVerifyResponse>
-  | ApiResponse<null>
+type AuthOperation =
+  | 'auth.login'
+  | 'auth.refresh'
+  | 'auth.logout'
+  | 'auth.me'
+  | 'auth.registerValidate'
+  | 'auth.registerVerify'
+  | 'auth.register'
 
-const tokens: AuthResponse = {
-  accessToken: 'mock-access',
-  refreshToken: 'mock-refresh',
-  tokenType: 'Bearer',
-  expiresIn: 3600,
-}
-const operations: Record<string, string> = {
+const operations: Record<string, AuthOperation> = {
   'POST /Auth/login': 'auth.login',
   'POST /Auth/refresh': 'auth.refresh',
   'POST /Auth/logout': 'auth.logout',
@@ -32,17 +33,14 @@ const operations: Record<string, string> = {
   'POST /Auth/register': 'auth.register',
 }
 
-let username = ''
-
-function failure(config: InternalAxiosRequestConfig, status: number, message: string): AxiosError {
-  return new AxiosError(message, 'ERR_BAD_RESPONSE', config, undefined, {
-    data: { message },
-    status,
-    statusText: message,
-    headers: {},
-    config,
-  })
+const tokens: AuthResponse = {
+  accessToken: 'mock-access',
+  refreshToken: 'mock-refresh',
+  tokenType: 'Bearer',
+  expiresIn: 3600,
 }
+
+let username = ''
 
 function hasRequiredStrings<const Fields extends readonly string[]>(
   body: unknown,
@@ -56,36 +54,27 @@ function hasRequiredStrings<const Fields extends readonly string[]>(
   })
 }
 
-function success<T>(data: T, message: string): ApiResponse<T> {
-  return {
-    success: true,
-    code: 'OK',
-    message,
-    data,
-    traceId: 'mock-trace',
-    errors: null,
-  }
+function getRequestBody(config: InternalAxiosRequestConfig): unknown {
+  return typeof config.data === 'string' ? JSON.parse(config.data) : config.data
 }
 
-export const mockAdapter: AxiosAdapter = async (config) => {
-  const route = `${config.method?.toUpperCase()} ${config.url}`
-  await awaitFunction(100)
+export const authServiceMock: MockService = (config: InternalAxiosRequestConfig) => {
+  const operation = operations[getMockRoute(config)]
+  if (!operation) return undefined
 
-  const operation = operations[route]
-  if (!operation) throw failure(config, 501, `Mock no implementado: ${route}`)
-  if (shouldFailMock(operation)) throw failure(config, 500, `Error simulado: ${operation}`)
+  throwIfMockError(config, operation)
 
-  let data: MockResponse | undefined
   if (operation === 'auth.login') {
-    const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
+    const body = getRequestBody(config)
     if (
       typeof body !== 'object' ||
       body === null ||
       !hasRequiredStrings(body, ['password']) ||
       (!hasRequiredStrings(body, ['username']) && !hasRequiredStrings(body, ['email']))
     ) {
-      throw failure(config, 400, 'Introduce un usuario y una contraseña.')
+      throw createMockError(config, 400, 'Introduce un usuario y una contraseña.')
     }
+
     const loginBody = body as Record<string, unknown>
     username =
       typeof loginBody.username === 'string' && loginBody.username
@@ -93,38 +82,45 @@ export const mockAdapter: AxiosAdapter = async (config) => {
         : typeof loginBody.email === 'string'
           ? loginBody.email
           : ''
-    data = tokens
-  } else if (operation === 'auth.refresh') {
-    data = tokens
-  } else if (operation === 'auth.me') {
-    if (!config.headers.get('Authorization')) throw failure(config, 401, 'Sin sesión simulada.')
-    data = { idUsuario: 'mock-user', username, email: '', emailVerified: false }
-  } else if (operation === 'auth.registerValidate') {
-    const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-    if (!hasRequiredStrings(body, ['folioContrato', 'curp'])) {
-      throw failure(config, 400, 'Introduce un folio de contrato y una CURP.')
-    }
-    data = success(
-      { idVerificacion: 'mock-verification', expiresIn: 300 },
-      'Datos validados correctamente.',
-    )
-  } else if (operation === 'auth.registerVerify') {
-    const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-    if (!hasRequiredStrings(body, ['idVerificacion', 'codigo'])) {
-      throw failure(config, 400, 'Introduce el código de verificación.')
-    }
-    data = success(
-      { registroToken: 'mock-registration', expiresIn: 300 },
-      'Código verificado correctamente.',
-    )
-  } else if (operation === 'auth.register') {
-    const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-    if (!hasRequiredStrings(body, ['registroToken', 'username', 'password'])) {
-      throw failure(config, 400, 'Completa los datos de registro.')
-    }
-    data = success(null, 'Registro completado correctamente.')
-  } else {
-    username = ''
+    return createMockResponse(config, tokens)
   }
-  return { data, status: 200, statusText: 'OK', headers: {}, config }
+
+  if (operation === 'auth.refresh') return createMockResponse(config, tokens)
+
+  if (operation === 'auth.logout') {
+    username = ''
+    return createMockResponse(config, undefined)
+  }
+
+  if (operation === 'auth.me') {
+    if (!config.headers.get('Authorization')) {
+      throw createMockError(config, 401, 'Sin sesión simulada.')
+    }
+    const user: UserResponse = { idUsuario: 'mock-user', username, email: '', emailVerified: false }
+    return createMockResponse(config, user)
+  }
+
+  if (operation === 'auth.registerValidate') {
+    const body = getRequestBody(config)
+    if (!hasRequiredStrings(body, ['folioContrato', 'curp'])) {
+      throw createMockError(config, 400, 'Introduce un folio de contrato y una CURP.')
+    }
+    const data: RegisterValidateResponse = { idVerificacion: 'mock-verification', expiresIn: 300 }
+    return createMockResponse(config, success(data, 'Datos validados correctamente.'))
+  }
+
+  if (operation === 'auth.registerVerify') {
+    const body = getRequestBody(config)
+    if (!hasRequiredStrings(body, ['idVerificacion', 'codigo'])) {
+      throw createMockError(config, 400, 'Introduce el código de verificación.')
+    }
+    const data: RegisterVerifyResponse = { registroToken: 'mock-registration', expiresIn: 300 }
+    return createMockResponse(config, success(data, 'Código verificado correctamente.'))
+  }
+
+  const body = getRequestBody(config)
+  if (!hasRequiredStrings(body, ['registroToken', 'username', 'password'])) {
+    throw createMockError(config, 400, 'Completa los datos de registro.')
+  }
+  return createMockResponse(config, success(null, 'Registro completado correctamente.'))
 }
