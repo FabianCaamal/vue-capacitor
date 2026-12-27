@@ -12,7 +12,7 @@ const { transitionName } = usePageTransition()
 
 <template>
   <kApp theme="ios" :dark="isDark" safe-areas class="overflow-x-clip relative">
-    <div v-if="IS_DEV" class="overview-dev"></div>
+    <div v-if="IS_DEV" class="overview-dev top-safe-0"></div>
 
     <RouterView v-slot="{ Component }">
       <Transition :name="transitionName('back')" mode="out-in">
@@ -30,7 +30,7 @@ const { transitionName } = usePageTransition()
   height: 0.5rem;
   width: 100%;
   background-color: rgb(118, 55, 118);
-  top: 0px;
+  /* top: 0px; */
   z-index: 100;
 }
 </style>

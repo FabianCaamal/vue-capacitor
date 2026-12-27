@@ -104,11 +104,25 @@ await profileService.post<Profile, ProfileInput>(input)
 
 ### Modo de prueba sin API
 
-Para activar los mocks, añade esto a `.env.local` y reinicia Vite:
+Para activar los mocks durante el desarrollo, añade esto a `.env.local` y
+reinicia Vite:
 
 ```sh
 VITE_USE_MOCKS=true
 ```
+
+Al compilar, Vite usa el modo `production`: `.env.production` tiene prioridad
+sobre `.env` y `.env.local`. Para una compilación de prueba con mocks, pasa la
+variable al comando (las variables del entorno tienen mayor prioridad):
+
+```sh
+VITE_USE_MOCKS=true pnpm build
+```
+
+Para compilar y sincronizar una app nativa de prueba, usa
+`VITE_USE_MOCKS=true make sync-android` o `VITE_USE_MOCKS=true make sync-ios`.
+También puedes definirla en `.env.production.local`, que tiene prioridad sobre
+`.env.production`; recuerda retirarla antes de generar una versión de producción.
 
 En este modo, el inicio de sesión acepta cualquier usuario y contraseña no
 vacíos y no carga Turnstile. Login, renovación, usuario y logout son simulados.
