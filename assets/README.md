@@ -27,8 +27,7 @@ Para generar los recursos de Android e iOS desde la raiz del proyecto:
 pnpm exec capacitor-assets generate --android --ios
 ```
 
-El target `make update-assets` genera solo los recursos de Android mientras
-incluya unicamente la opcion `--android`.
+El target `make update-assets` genera los recursos de Android e iOS.
 
 ## Modo sencillo
 

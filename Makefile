@@ -20,4 +20,4 @@ ios: sync-ios
 	pnpm cap open ios
 
 update-assets:
-	pnpm exec capacitor-assets generate --android
+	pnpm exec capacitor-assets generate --android --ios

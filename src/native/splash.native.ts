@@ -6,7 +6,7 @@ export const splashService = {
     if (!Capacitor.isNativePlatform()) return
 
     await SplashScreen.hide({
-      fadeOutDuration: 300,
+      fadeOutDuration: 3_000,
     })
   },
 }
