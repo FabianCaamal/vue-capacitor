@@ -6,16 +6,21 @@ import EventCard from '../EventCard.vue'
 
 const mocks = vi.hoisted(() => ({
   native: false,
-  createEvent: vi.fn<CalendarPlugin['createEvent']>(),
+  openEventEditor: vi.fn<CalendarPlugin['createEventInteractively']>(),
+  openEventLocation: vi.fn(),
   download: vi.fn<typeof downloadEventIcs>(),
+  CalendarEventCancelledError: class extends Error {},
 }))
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => mocks.native },
 }))
 vi.mock('@/native/calendar.native', () => ({
-  CalendarPermissionError: class CalendarPermissionError extends Error {},
-  calendarService: { createCalendarEvent: mocks.createEvent },
+  CalendarEventCancelledError: mocks.CalendarEventCancelledError,
+  calendarService: { openEventEditor: mocks.openEventEditor },
+}))
+vi.mock('@/native/maps.native', () => ({
+  mapsService: { openEventLocation: mocks.openEventLocation },
 }))
 vi.mock('@/helpers/eventFunctions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/helpers/eventFunctions')>()),
@@ -28,7 +33,10 @@ vi.mock('konsta/vue', async () => {
     kBadge: container,
     kBlockTitle: container,
     kCard: container,
-    kButton: defineComponent({ template: '<button><slot /></button>' }),
+    kButton: defineComponent({
+      props: { href: String },
+      template: '<component :is="href ? \'a\' : \'button\'" :href="href"><slot /></component>',
+    }),
   }
 })
 
@@ -48,7 +56,8 @@ const event = {
 beforeEach(() => {
   vi.resetAllMocks()
   mocks.native = false
-  mocks.createEvent.mockResolvedValue({})
+  mocks.openEventEditor.mockResolvedValue({})
+  mocks.openEventLocation.mockResolvedValue(undefined)
 })
 
 function mountCard(durationMinutes?: number) {
@@ -62,7 +71,50 @@ async function clickCalendar(wrapper: ReturnType<typeof mountCard>) {
   await flushPromises()
 }
 
+async function clickMaps(wrapper: ReturnType<typeof mountCard>) {
+  const link = wrapper.findAll('a').find((item) => item.text().includes('Cómo llegar'))
+  expect(link).toBeDefined()
+  await link!.trigger('click')
+  await flushPromises()
+}
+
 describe('EventCard calendar', () => {
+  it('opens the location in a new web tab without invoking native maps', async () => {
+    const wrapper = mountCard()
+    const link = wrapper.find('a')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('href')).toContain('https://www.google.com/maps/search/')
+    await clickMaps(wrapper)
+    expect(mocks.openEventLocation).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('opens the location through the native maps service', async () => {
+    mocks.native = true
+    const wrapper = mountCard()
+    await clickMaps(wrapper)
+    expect(mocks.openEventLocation).toHaveBeenCalledWith(
+      'Agencia del Valle',
+      'Avenida Insurgentes 123, Int 2, Del Valle, Benito Juarez, Ciudad de Mexico, C.P. 03100',
+    )
+    wrapper.unmount()
+  })
+
+  it('shows an error when the native maps service cannot open the location', async () => {
+    mocks.native = true
+    mocks.openEventLocation.mockRejectedValue(new Error('native failure'))
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mountCard()
+    try {
+      await clickMaps(wrapper)
+      expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo abrir la ubicación')
+      expect(log).toHaveBeenCalledOnce()
+    } finally {
+      wrapper.unmount()
+      log.mockRestore()
+    }
+  })
+
   it('downloads the selected event on web with the configured duration', async () => {
     const wrapper = mountCard(45)
     await clickCalendar(wrapper)
@@ -70,35 +122,50 @@ describe('EventCard calendar', () => {
       expect.objectContaining({ key: event.fechaEvento, date: new Date(event.fechaEvento) }),
       45,
     )
-    expect(mocks.createEvent).not.toHaveBeenCalled()
+    expect(mocks.openEventEditor).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 
-  it('creates the selected event natively with its full details and default duration', async () => {
+  it('opens the native event editor with full details and default duration', async () => {
     mocks.native = true
     const wrapper = mountCard()
     await clickCalendar(wrapper)
     const startDate = new Date(event.fechaEvento).getTime()
-    expect(mocks.createEvent).toHaveBeenCalledWith({
+    expect(mocks.openEventEditor).toHaveBeenCalledWith({
       title: 'Evento de adjudicación Distribuidor',
       location: 'Agencia del Valle, Avenida Insurgentes 123, Int 2, Del Valle, Benito Juarez, Ciudad de Mexico, C.P. 03100',
       startDate,
       endDate: startDate + 120 * 60_000,
     })
     expect(mocks.download).not.toHaveBeenCalled()
-    expect(wrapper.get('[role="status"]').text()).toContain('Evento agregado')
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
   it('shows native errors without downloading an ICS', async () => {
     mocks.native = true
-    mocks.createEvent.mockRejectedValue(new Error('native failure'))
+    mocks.openEventEditor.mockRejectedValue(new Error('native failure'))
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     const wrapper = mountCard()
     try {
       await clickCalendar(wrapper)
       expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo agregar')
       expect(mocks.download).not.toHaveBeenCalled()
+    } finally {
+      wrapper.unmount()
+      log.mockRestore()
+    }
+  })
+
+  it('does not show an error when the user cancels the native editor', async () => {
+    mocks.native = true
+    mocks.openEventEditor.mockRejectedValue(new mocks.CalendarEventCancelledError())
+    const wrapper = mountCard()
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await clickCalendar(wrapper)
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+      expect(log).not.toHaveBeenCalled()
     } finally {
       wrapper.unmount()
       log.mockRestore()

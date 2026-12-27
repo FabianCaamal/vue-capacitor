@@ -14,7 +14,8 @@ import {
   type EventCalendarData,
 } from '@/helpers/eventFunctions'
 import type { AppEvento } from '@/models/AppEvento'
-import { calendarService, CalendarPermissionError } from '@/native/calendar.native'
+import { calendarService, CalendarEventCancelledError } from '@/native/calendar.native'
+import { mapsService } from '@/native/maps.native'
 
 const props = defineProps<{
   events?: AppEvento[]
@@ -25,8 +26,8 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [event: AppEvento] }>()
 
 const calendarPending = ref(false)
-const calendarMessage = ref('')
 const calendarError = ref('')
+const mapsError = ref('')
 
 const normalized = computed(() => {
   const now = new Date()
@@ -54,30 +55,39 @@ const others = computed(() => normalized.value.slice(1))
 async function addEventToCalendar(event: EventCalendarData) {
   if (calendarPending.value) return
   calendarPending.value = true
-  calendarMessage.value = ''
   calendarError.value = ''
 
   try {
     const duration = props.durationMinutes ?? 120
     if (Capacitor.isNativePlatform()) {
-      await calendarService.createCalendarEvent({
+      await calendarService.openEventEditor({
         title: `Evento de adjudicación ${event.distribuidor}`,
         location: `${event.razonSocial}, ${event.address}`,
         startDate: event.date.getTime(),
         endDate: event.date.getTime() + duration * 60_000,
       })
-      calendarMessage.value = 'Evento agregado al calendario.'
     } else {
       downloadEventIcs(event, duration)
     }
   } catch (error) {
+    if (error instanceof CalendarEventCancelledError) return
     console.error('No se pudo agregar el evento al calendario:', error)
-    calendarError.value =
-      error instanceof CalendarPermissionError
-        ? error.message
-        : 'No se pudo agregar el evento al calendario. Inténtalo nuevamente.'
+    calendarError.value = 'No se pudo agregar el evento al calendario. Inténtalo nuevamente.'
   } finally {
     calendarPending.value = false
+  }
+}
+
+async function openEventLocation(clickEvent: MouseEvent, razonSocial: string, address: string) {
+  if (!Capacitor.isNativePlatform()) return
+  clickEvent.preventDefault()
+  mapsError.value = ''
+
+  try {
+    await mapsService.openEventLocation(razonSocial, address)
+  } catch (error) {
+    console.error('No se pudo abrir la ubicación:', error)
+    mapsError.value = 'No se pudo abrir la ubicación. Inténtalo nuevamente.'
   }
 }
 </script>
@@ -139,9 +149,12 @@ async function addEventToCalendar(event: EventCalendarData) {
           rel="noopener noreferrer"
           class="m-0! rounded-lg! border-line! px-3.5! text-fg!"
           :href="getEventMapsUrl(featured.razonSocial, featured.address)"
+          @click="openEventLocation($event, featured.razonSocial, featured.address)"
         >
           Cómo llegar
-          <span class="sr-only">(se abre en una pestaña nueva)</span>
+          <span class="sr-only">{{
+            Capacitor.isNativePlatform() ? '(abre la app de mapas)' : '(se abre en una pestaña nueva)'
+          }}</span>
         </kButton>
         <kButton
           outline
@@ -153,8 +166,8 @@ async function addEventToCalendar(event: EventCalendarData) {
           Agregar al calendario
         </kButton>
       </footer>
+      <p v-if="mapsError" role="alert" class="mt-2 text-sm text-fg">{{ mapsError }}</p>
       <p v-if="calendarError" role="alert" class="mt-2 text-sm text-fg">{{ calendarError }}</p>
-      <p v-if="calendarMessage" role="status" class="mt-2 text-sm text-fg">{{ calendarMessage }}</p>
     </kCard>
 
     <template v-if="others.length">

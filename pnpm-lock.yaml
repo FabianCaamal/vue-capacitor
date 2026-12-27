@@ -30,6 +30,9 @@ importers:
       '@capacitor/android':
         specifier: ^8.6.0
         version: 8.6.0(@capacitor/core@8.6.0)
+      '@capacitor/app-launcher':
+        specifier: ^8.0.2
+        version: 8.0.2(@capacitor/core@8.6.0)
       '@capacitor/calendar':
         specifier: ^1.0.2
         version: 1.0.2(@capacitor/core@8.6.0)
@@ -372,6 +375,11 @@ packages:
     resolution: {integrity: sha512-6IJS0TCfV/F/8+324CCwYd3xL6r+TH0W7zzaxYzPz9IV3YWCNvsZDuCCPHUIBC5iASb9od827ddSJ6rz+9Pu1Q==}
     peerDependencies:
       '@capacitor/core': ^8.6.0
+
+  '@capacitor/app-launcher@8.0.2':
+    resolution: {integrity: sha512-9E4hGPJXk3oq7RJtEysLdqecQK4+wq/VZYu8+sLthHM+clxV5LZxTZBxy0Fd9mBi/FQp5wKTBZrbCOAe5vcYjQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capacitor/assets@3.0.5':
     resolution: {integrity: sha512-ohz/OUq61Y1Fc6aVSt0uDrUdeOA7oTH4pkWDbv/8I3UrPjH7oPkzYhShuDRUjekNp9RBi198VSFdt0CetpEOzw==}
@@ -4534,6 +4542,10 @@ snapshots:
       keyv: 5.6.0
 
   '@capacitor/android@8.6.0(@capacitor/core@8.6.0)':
+    dependencies:
+      '@capacitor/core': 8.6.0
+
+  '@capacitor/app-launcher@8.0.2(@capacitor/core@8.6.0)':
     dependencies:
       '@capacitor/core': 8.6.0
 

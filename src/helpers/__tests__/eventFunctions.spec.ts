@@ -5,6 +5,7 @@ import {
   getEventAddress,
   getEventCountdownLabel,
   getEventMapsUrl,
+  getEventNativeMapsUrl,
   titleCase,
 } from '../eventFunctions'
 
@@ -52,6 +53,12 @@ describe('event helpers', () => {
     expect(getEventCountdownLabel(3)).toBe('Faltan 3 días')
     expect(getEventMapsUrl('Agencia del Valle', 'Av. Reforma 123')).toContain(
       'query=Agencia%20del%20Valle%2C%20Av.%20Reforma%20123',
+    )
+    expect(getEventNativeMapsUrl('Agencia del Valle', 'Av. Reforma 123', 'android')).toBe(
+      'geo:0,0?q=Agencia%20del%20Valle%2C%20Av.%20Reforma%20123',
+    )
+    expect(getEventNativeMapsUrl('Agencia del Valle', 'Av. Reforma 123', 'ios')).toBe(
+      'maps://?q=Agencia%20del%20Valle%2C%20Av.%20Reforma%20123',
     )
   })
 })

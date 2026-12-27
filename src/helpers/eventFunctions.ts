@@ -61,6 +61,15 @@ export function getEventMapsUrl(razonSocial: string, address: string) {
   )}`
 }
 
+export function getEventNativeMapsUrl(
+  razonSocial: string,
+  address: string,
+  platform: 'android' | 'ios',
+) {
+  const query = encodeURIComponent(`${razonSocial}, ${address}`)
+  return platform === 'ios' ? `maps://?q=${query}` : `geo:0,0?q=${query}`
+}
+
 export function downloadEventIcs(event: EventCalendarData, durationMinutes = 120) {
   const end = new Date(event.date.getTime() + durationMinutes * 60_000)
   const escapeIcs = (value: string) => value.replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n')

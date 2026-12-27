@@ -1,24 +1,29 @@
 import { Calendar, type CreateEventOptions } from '@capacitor/calendar'
 
-export class CalendarPermissionError extends Error {
+export class CalendarEventCancelledError extends Error {
   constructor() {
-    super('Permite el acceso al calendario en los ajustes de tu dispositivo para agregar el evento.')
+    super('El usuario canceló la edición del evento.')
   }
 }
 
+function isCalendarEventCancelled(error: unknown) {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'OS-PLUG-CLDR-0006'
+  )
+}
+
 export const calendarService = {
-  async hasCalendarAccess() {
-    let { writeCalendar } = await Calendar.checkPermissions()
-    if (writeCalendar === 'prompt' || writeCalendar === 'prompt-with-rationale') {
-      const permissions = await Calendar.requestPermissions({ permissions: ['writeCalendar'] })
-      writeCalendar = permissions.writeCalendar
+  async openEventEditor(options: CreateEventOptions) {
+    try {
+      return await Calendar.createEventInteractively(options)
+    } catch (error) {
+      if (isCalendarEventCancelled(error)) {
+        throw new CalendarEventCancelledError()
+      }
+      throw error
     }
-    return writeCalendar === 'granted'
-  },
-  async createCalendarEvent(options: CreateEventOptions) {
-    if (!(await calendarService.hasCalendarAccess())) {
-      throw new CalendarPermissionError()
-    }
-    return await Calendar.createEvent(options)
   },
 }
