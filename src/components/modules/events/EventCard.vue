@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { Capacitor } from '@capacitor/core'
 import { kBadge, kBlockTitle, kButton, kCard } from 'konsta/vue'
 import { Building2, ChevronRightIcon, Clock, MapPin } from 'lucide-vue-next'
 import { dateFunctions } from '@/helpers/dateFunctions'
@@ -10,8 +11,10 @@ import {
   getEventMapsUrl,
   getEventShortPlace,
   titleCase,
+  type EventCalendarData,
 } from '@/helpers/eventFunctions'
 import type { AppEvento } from '@/models/AppEvento'
+import { calendarService, CalendarPermissionError } from '@/native/calendar.native'
 
 const props = defineProps<{
   events?: AppEvento[]
@@ -20,6 +23,10 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ select: [event: AppEvento] }>()
+
+const calendarPending = ref(false)
+const calendarMessage = ref('')
+const calendarError = ref('')
 
 const normalized = computed(() => {
   const now = new Date()
@@ -41,9 +48,38 @@ const normalized = computed(() => {
     .filter((e) => props.includePast || !e.isPast)
     .sort((a, b) => a.date.getTime() - b.date.getTime())
 })
-
 const featured = computed(() => normalized.value[0] ?? null)
 const others = computed(() => normalized.value.slice(1))
+
+async function addEventToCalendar(event: EventCalendarData) {
+  if (calendarPending.value) return
+  calendarPending.value = true
+  calendarMessage.value = ''
+  calendarError.value = ''
+
+  try {
+    const duration = props.durationMinutes ?? 120
+    if (Capacitor.isNativePlatform()) {
+      await calendarService.createCalendarEvent({
+        title: `Evento de adjudicación ${event.distribuidor}`,
+        location: `${event.razonSocial}, ${event.address}`,
+        startDate: event.date.getTime(),
+        endDate: event.date.getTime() + duration * 60_000,
+      })
+      calendarMessage.value = 'Evento agregado al calendario.'
+    } else {
+      downloadEventIcs(event, duration)
+    }
+  } catch (error) {
+    console.error('No se pudo agregar el evento al calendario:', error)
+    calendarError.value =
+      error instanceof CalendarPermissionError
+        ? error.message
+        : 'No se pudo agregar el evento al calendario. Inténtalo nuevamente.'
+  } finally {
+    calendarPending.value = false
+  }
+}
 </script>
 
 <template>
@@ -97,12 +133,12 @@ const others = computed(() => normalized.value.slice(1))
 
       <footer class="flex flex-wrap gap-2">
         <kButton
-          :href="getEventMapsUrl(featured.razonSocial, featured.address)"
-          target="_blank"
-          rel="noopener noreferrer"
           outline
           inline
+          target="_blank"
+          rel="noopener noreferrer"
           class="m-0! rounded-lg! border-line! px-3.5! text-fg!"
+          :href="getEventMapsUrl(featured.razonSocial, featured.address)"
         >
           Cómo llegar
           <span class="sr-only">(se abre en una pestaña nueva)</span>
@@ -111,11 +147,14 @@ const others = computed(() => normalized.value.slice(1))
           outline
           inline
           class="m-0! rounded-lg! border-line! px-3.5! text-fg!"
-          @click="downloadEventIcs(featured, props.durationMinutes ?? 120)"
+          :disabled="calendarPending"
+          @click="addEventToCalendar(featured)"
         >
           Agregar al calendario
         </kButton>
       </footer>
+      <p v-if="calendarError" role="alert" class="mt-2 text-sm text-fg">{{ calendarError }}</p>
+      <p v-if="calendarMessage" role="status" class="mt-2 text-sm text-fg">{{ calendarMessage }}</p>
     </kCard>
 
     <template v-if="others.length">

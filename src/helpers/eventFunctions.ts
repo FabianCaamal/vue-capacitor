@@ -4,7 +4,7 @@ import { dateFunctions } from '@/helpers/dateFunctions'
 const LOCALE = 'es-MX'
 const SMALL_WORDS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y'])
 
-type EventCalendarData = {
+export type EventCalendarData = {
   key: string
   date: Date
   distribuidor: string

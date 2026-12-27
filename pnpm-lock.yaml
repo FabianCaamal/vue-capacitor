@@ -30,6 +30,9 @@ importers:
       '@capacitor/android':
         specifier: ^8.6.0
         version: 8.6.0(@capacitor/core@8.6.0)
+      '@capacitor/calendar':
+        specifier: ^1.0.2
+        version: 1.0.2(@capacitor/core@8.6.0)
       '@capacitor/clipboard':
         specifier: ^8.0.1
         version: 8.0.1(@capacitor/core@8.6.0)
@@ -374,6 +377,11 @@ packages:
     resolution: {integrity: sha512-ohz/OUq61Y1Fc6aVSt0uDrUdeOA7oTH4pkWDbv/8I3UrPjH7oPkzYhShuDRUjekNp9RBi198VSFdt0CetpEOzw==}
     engines: {node: '>=10.3.0'}
     hasBin: true
+
+  '@capacitor/calendar@1.0.2':
+    resolution: {integrity: sha512-atolO22EEbw78AvvjHvmaMJVh9xZZmYkPDVAYaa3dywdbQ+ktg7bck0rWPc3KBoqCKxLrHYVH7xuW2oxoG2tPw==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capacitor/cli@5.7.8':
     resolution: {integrity: sha512-qN8LDlREMhrYhOvVXahoJVNkP8LP55/YPRJrzTAFrMqlNJC18L3CzgWYIblFPnuwfbH/RxbfoZT/ydkwgVpMrw==}
@@ -4547,6 +4555,10 @@ snapshots:
       - '@types/node'
       - encoding
       - supports-color
+
+  '@capacitor/calendar@1.0.2(@capacitor/core@8.6.0)':
+    dependencies:
+      '@capacitor/core': 8.6.0
 
   '@capacitor/cli@5.7.8(supports-color@8.1.1)':
     dependencies:
