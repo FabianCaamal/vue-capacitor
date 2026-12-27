@@ -6,8 +6,11 @@ description: Contexto, arquitectura, comandos y límites funcionales de vue-capa
 # Guía del proyecto vue-capacitor
 
 Usa esta skill como contexto inicial para cualquier tarea en este repositorio.
-Confirma en el código los detalles que afecten el cambio; esta guía no sustituye
-la inspección de la implementación actual.
+Lee siempre `package.json` antes de responder o modificar el proyecto para
+conocer las versiones declaradas, los scripts y el requisito de Node vigentes;
+consulta `pnpm-lock.yaml` cuando necesites una versión resuelta exacta. Confirma
+en el código los detalles que afecten el cambio; esta guía no sustituye la
+inspección de la implementación actual.
 
 ## Contexto y stack
 
@@ -39,47 +42,65 @@ la inspección de la implementación actual.
 - `src/main.ts` registra Pinia con persistencia y el router, aplica servicios
   nativos de privacidad y splash, y después monta la aplicación.
 - Las rutas de `src/router/routes.ts` distinguen autenticación, inicio, pagos,
-  estado de cuenta, ajustes y vista del documento. `src/router/index.ts` aplica
-  la redirección según el usuario guardado y la sesión autenticada.
+  estado de cuenta, eventos, ajustes y vista del documento. Las vistas de
+  `src/views/index.ts` se importan de forma diferida para Vue Router; Capacitor
+  empaqueta los chunks generados en `dist`. `src/router/index.ts` aplica la
+  redirección según el usuario guardado y la sesión autenticada.
 - El store de autenticación persiste solo `username`; los tokens no se persisten
   y la sesión no se restaura al reiniciar. `src/stores/session.ts` carga en
-  paralelo los stores de contratos, pagos y estado de cuenta. Aunque
-  `authService.me()` solicita `/Auth/me`, actualmente su resultado no se espera
-  ni se usa en esa carga: no asumas que los datos del usuario se hidratan ahí.
+  paralelo los stores de contratos, pagos y estado de cuenta; no carga
+  `authService.me()` ni espera a que se resuelva primero el contrato.
 - `src/services/api.instance.ts` exporta dos clientes Axios con la misma
   configuración. `apiInstance` añade el access token y, ante un `401`, comparte
-  una renovación en curso y reintenta la petición una vez; si la renovación se
-  rechaza, limpia la sesión. `authApiInstance` no tiene esos interceptores y se
-  reserva para login, refresh y logout, evitando que un `401` al renovar vuelva
-  a disparar otra renovación. `AuthService` extiende `BaseService`, pero usa
+  una renovación en curso y reintenta la petición una vez; si la renovación
+  devuelve `401` o `403`, limpia la sesión. `authApiInstance` no tiene esos
+  interceptores y se reserva para login, refresh y logout, evitando que un
+  `401` al renovar vuelva a disparar otra renovación. `AuthService` extiende
+  `BaseService`, pero usa
   `authApiInstance`; su método `me()` usa explícitamente `apiInstance` porque
   `/Auth/me` requiere autenticación. Los servicios protegidos nuevos deben
   extender `BaseService` sin reemplazar su cliente predeterminado.
 - `BaseService` antepone `/<module>` a la URL, ofrece `makeRequest`, `get` y
   `post`, y devuelve el cuerpo de la respuesta Axios. Con `VITE_USE_MOCKS=true`,
   los clientes Axios usan el adaptador de `src/mocks/` y rechazan rutas no
-  simuladas sin acceder a la red. Contratos, pagos y estado de cuenta usan mocks
-  en ambos modos mientras no existan contratos reales. `VITE_MOCK_ERROR` permite
-  simular fallos; consulta el README para las operaciones disponibles.
+  simuladas con `501` sin acceder a la red. Los handlers están separados por
+  servicio y coordinados por `src/mocks/mockAdapter.ts`; el modo no simulado
+  usa la API configurada. La recuperación de contraseña, los movimientos y el
+  PDF de estado de cuenta no tienen handler mock actualmente. Comprueba los
+  handlers y sus pruebas al agregar endpoints; `VITE_MOCK_ERROR` permite
+  simular fallos en operaciones compatibles.
+- Vite incorpora las variables `VITE_` durante la compilación. Al generar para
+  producción, los archivos del modo de producción tienen prioridad sobre
+  `.env`; las variables presentes en el proceso tienen prioridad sobre ambos.
+  Para una compilación nativa de prueba con mocks, usa
+  `VITE_USE_MOCKS=true make sync-android` o `VITE_USE_MOCKS=true make sync-ios`.
 - El login usa `AppCaptcha`, que carga Cloudflare Turnstile desde
   `VITE_TURNSTILE_SITE_KEY`, emite el token y permite reiniciar o reintentar el
-  widget. Fuera del modo mock, las vistas exigen un token vigente y lo reinician si falla el login,
-  pero no lo envían a la API ni se valida en servidor. No presentes el CAPTCHA
-  del cliente como protección suficiente para autenticar. Para tests de vistas
-  de autenticación, mockea `AppCaptcha` desde `@/components/core` o usa un stub
-  que emita `token` y exponga `reset`. El acceso biométrico está deshabilitado.
+  widget. Fuera del modo mock, las vistas de login exigen un token y lo
+  reinician si falla el login; `AuthService` lo envía en `X-Captcha-Token`.
+  La validación en servidor no puede verificarse en este repositorio: no
+  presentes el CAPTCHA del cliente como protección suficiente para autenticar.
+  Para tests de vistas de autenticación, mockea `AppCaptcha` desde
+  `@/components/core` o usa un stub que emita `token` y exponga `reset`. El
+  acceso biométrico está deshabilitado.
 - En `LoginPasswordView.vue`, «Usar otra cuenta» limpia el `username` guardado,
   cierra/limpia la sesión y reemplaza la ruta por el login para no dejar la
   pantalla anterior en el historial.
 - El visor de documentos usa PDF.js para PDF y ExcelJS para `.xlsx`; estos
-  archivos se procesan localmente. La selección de documentos/API remota y la
-  descarga no están implementadas. La pantalla importa su
-  PDF de ejemplo desde `src/data/Google.pdf`; verifica el archivo antes de
-  cambiar la referencia. Permite compartir el archivo en iOS y enviarlo mediante
+  archivos se procesan localmente. La pantalla solicita el PDF del folio por
+  `estadoCuentaService.getPdfByFolio` y muestra el `Blob` devuelto, sin PDF
+  local de respaldo. La selección de documentos y la descarga no están
+  implementadas. Permite compartir el archivo en iOS y enviarlo mediante
   aplicaciones de correo compatibles en Android, pero no en web.
+- Los eventos se cargan mediante `eventosService` y `events.store.ts`. Las
+  funciones de fechas reutilizables están en `src/helpers/dateFunctions.ts` y
+  las específicas de eventos en `src/helpers/eventFunctions.ts`; prefiere
+  `date-fns` para nueva lógica de fechas. El carrusel de anuncios avanza cada
+  cinco segundos y reinicia el temporizador al cambiar de imagen.
 - Los adaptadores de `src/native/` envuelven capacidades de Capacitor. Comprueba
   la disponibilidad nativa antes de asumir que una función se comporta igual en
-  navegador, Android e iOS.
+  navegador, Android e iOS. `privacy.native.ts` bloquea capturas en Android y
+  configura el desenfoque de privacidad en iOS; no aplica el plugin en web.
 
 ## Jerarquía de `<script setup>`
 
@@ -123,8 +144,7 @@ organización.
    bordes y superficies.
 4. No agregues credenciales ni tokens a código, logs, ejemplos o variables
    `VITE_`. `.env` y `.env.*` están ignorados; no leas ni copies sus valores.
-   Nunca reproduzcas el `console.log` de credenciales que existe actualmente en
-   el servicio de autenticación mock; no añadas logs de datos sensibles.
+   No añadas logs de datos sensibles.
 5. No afirmes que una integración simulada es real. Para convertir una
    simulación a integración, define y valida primero el contrato de backend;
    la verificación de Turnstile debe hacerse en servidor.
@@ -137,7 +157,7 @@ organización.
 ## Comandos
 
 - `pnpm install`: instalar dependencias según el lockfile.
-- `pnpm dev`: servidor Vite con `VITE_PERSIST=true`.
+- `pnpm dev`: servidor Vite.
 - `pnpm build`: verificación de tipos y compilación de producción.
 - `pnpm exec vitest run`: ejecutar tests unitarios una sola vez.
 - `pnpm exec vitest run ruta/al/test.spec.ts`: ejecutar un test puntual.

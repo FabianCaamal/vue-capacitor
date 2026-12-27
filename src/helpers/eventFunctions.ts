@@ -4,7 +4,7 @@ import { dateFunctions } from '@/helpers/dateFunctions'
 const LOCALE = 'es-MX'
 const SMALL_WORDS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y'])
 
-type EventCalendarData = {
+export type EventCalendarData = {
   key: string
   date: Date
   distribuidor: string
@@ -59,6 +59,15 @@ export function getEventMapsUrl(razonSocial: string, address: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${razonSocial}, ${address}`,
   )}`
+}
+
+export function getEventNativeMapsUrl(
+  razonSocial: string,
+  address: string,
+  platform: 'android' | 'ios',
+) {
+  const query = encodeURIComponent(`${razonSocial}, ${address}`)
+  return platform === 'ios' ? `maps://?q=${query}` : `geo:0,0?q=${query}`
 }
 
 export function downloadEventIcs(event: EventCalendarData, durationMinutes = 120) {
