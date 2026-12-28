@@ -29,6 +29,14 @@ pnpm exec capacitor-assets generate --android --ios
 
 El target `make update-assets` genera los recursos de Android e iOS.
 
+El splash actual usa el logo de `src/assets/images/logo_contigo_blanco.svg`
+sobre el fondo `#003366`. Si cambias el diseño, actualiza `splash.png` y
+regenera los recursos. Actualiza también
+`android/app/src/main/res/drawable/splash_logo.png`, que Android usa para el
+splash del sistema, y conserva espacio transparente alrededor del logo.
+El splash se oculta cuando la app está montada y han transcurrido al menos
+3 segundos desde el inicio de su código JavaScript.
+
 ## Modo sencillo
 
 Como alternativa al modo personalizado, puedes proporcionar solo `icon.png` o

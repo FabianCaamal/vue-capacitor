@@ -12,6 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "capacitor-ios", path: "symlinks/capacitor-ios"),
+        .package(name: "AparajitaCapacitorSecureStorage", path: "../../../node_modules/.pnpm/@aparajita+capacitor-secure-storage@9.0.0_@capacitor+core@9.2.1/node_modules/@aparajita/capacitor-secure-storage"),
         .package(name: "CapacitorAppLauncher", path: "../../../node_modules/.pnpm/@capacitor+app-launcher@9.0.3_@capacitor+core@9.2.1/node_modules/@capacitor/app-launcher"),
         .package(name: "CapacitorCalendar", path: "../../../node_modules/.pnpm/@capacitor+calendar@2.0.0_@capacitor+core@9.2.1/node_modules/@capacitor/calendar"),
         .package(name: "CapacitorClipboard", path: "../../../node_modules/.pnpm/@capacitor+clipboard@9.0.3_@capacitor+core@9.2.1/node_modules/@capacitor/clipboard"),
@@ -28,6 +29,7 @@ let package = Package(
             name: "CapApp-SPM",
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-ios"),
+                .product(name: "AparajitaCapacitorSecureStorage", package: "AparajitaCapacitorSecureStorage"),
                 .product(name: "CapacitorAppLauncher", package: "CapacitorAppLauncher"),
                 .product(name: "CapacitorCalendar", package: "CapacitorCalendar"),
                 .product(name: "CapacitorClipboard", package: "CapacitorClipboard"),

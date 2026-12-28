@@ -6,9 +6,9 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     SplashScreen: {
-      launchShowDuration: 0,
+      launchShowDuration: 10_000,
       launchAutoHide: false,
-      backgroundColor: '#0f172a',
+      backgroundColor: '#003366',
       showSpinner: false,
     },
   },
