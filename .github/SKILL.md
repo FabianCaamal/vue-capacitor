@@ -101,6 +101,8 @@ inspección de la implementación actual.
   la disponibilidad nativa antes de asumir que una función se comporta igual en
   navegador, Android e iOS. `privacy.native.ts` bloquea capturas en Android y
   configura el desenfoque de privacidad en iOS; no aplica el plugin en web.
+  En iOS, `SceneDelegate.swift` también oculta la app cuando el sistema detecta
+  grabación o duplicación de pantalla; no bloquea capturas individuales.
 
 ## Jerarquía de `<script setup>`
 

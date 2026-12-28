@@ -171,6 +171,13 @@ make sync build + sync de android e ios
 make android sync android + abre Android Studio
 make ios sync iOS + abre Xcode
 
+## Privacidad de pantalla
+
+En Android se bloquean las capturas y grabaciones con `FLAG_SECURE`. En iOS,
+la app se oculta en el selector de aplicaciones y muestra una pantalla negra
+mientras el sistema detecta grabación o duplicación de pantalla. Esta protección
+depende de la detección del sistema y no bloquea capturas individuales en iOS.
+
 ## Visor de estado de cuenta
 
 El botón «Ver estado de cuenta» abre una pantalla completa con un PDF de ejemplo
